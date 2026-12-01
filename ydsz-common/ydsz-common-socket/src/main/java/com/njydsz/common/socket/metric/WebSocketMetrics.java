@@ -419,57 +419,101 @@ public class WebSocketMetrics implements NetworkMetrics {
 
   // ==================== 漏斗快照（运维诊断 / Admin 接口读取）====================
 
-  /** 推送发起总数快照。 */
+  /**
+   * 推送发起总数快照。
+   *
+   * @return 累计快照值
+   */
   public long getFunnelPushedTotal() {
     return funnelPushedTotal.sum();
   }
 
-  /** 过滤命中快照。 */
+  /**
+   * 过滤命中快照。
+   *
+   * @return 累计快照值
+   */
   public long getFunnelFilterDrop() {
     return funnelFilterDrop.sum();
   }
 
-  /** 去重命中快照。 */
+  /**
+   * 去重命中快照。
+   *
+   * @return 累计快照值
+   */
   public long getFunnelDedupHit() {
     return funnelDedupHit.sum();
   }
 
-  /** 退避降级快照。 */
+  /**
+   * 退避降级快照。
+   *
+   * @return 累计快照值
+   */
   public long getFunnelBackoff() {
     return funnelBackoff.sum();
   }
 
-  /** 重试入队快照。 */
+  /**
+   * 重试入队快照。
+   *
+   * @return 累计快照值
+   */
   public long getFunnelRetryEnqueued() {
     return funnelRetryEnqueued.sum();
   }
 
-  /** 重试成功投递快照。 */
+  /**
+   * 重试成功投递快照。
+   *
+   * @return 累计快照值
+   */
   public long getFunnelRetryFlushed() {
     return funnelRetryFlushed.sum();
   }
 
-  /** 死信快照。 */
+  /**
+   * 死信快照。
+   *
+   * @return 累计快照值
+   */
   public long getFunnelDeadLetter() {
     return funnelDeadLetter.sum();
   }
 
-  /** ACK 接收快照。 */
+  /**
+   * ACK 接收快照。
+   *
+   * @return 累计快照值
+   */
   public long getAckReceived() {
     return ackReceived.sum();
   }
 
-  /** ACK 超时快照。 */
+  /**
+   * ACK 超时快照。
+   *
+   * @return 累计快照值
+   */
   public long getAckTimeout() {
     return ackTimeout.sum();
   }
 
-  /** Presence 上线广播快照。 */
+  /**
+   * Presence 上线广播快照。
+   *
+   * @return 累计快照值
+   */
   public long getPresenceOnline() {
     return presenceOnlineBroadcast.sum();
   }
 
-  /** Presence 下线广播快照。 */
+  /**
+   * Presence 下线广播快照。
+   *
+   * @return 累计快照值
+   */
   public long getPresenceOffline() {
     return presenceOfflineBroadcast.sum();
   }
