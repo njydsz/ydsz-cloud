@@ -2,7 +2,6 @@ package com.njydsz.common.notify.channel;
 
 import java.time.Duration;
 import java.util.List;
-import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 
@@ -20,6 +19,7 @@ import com.njydsz.common.locales.util.I18n;
 import com.njydsz.common.notify.config.NotifyProperties;
 import com.njydsz.common.notify.core.NotifySendResult;
 import com.njydsz.common.notify.enums.NotifyChannel;
+import com.njydsz.common.util.id.IdGenerator;
 
 /**
  * 站内信通知发送器（轻量级默认实现）
@@ -127,7 +127,7 @@ public class InsiteNotifySender implements NotifyChannelStrategy {
       }
 
       InsiteMessage message = new InsiteMessage();
-      message.setId(UUID.randomUUID().toString());
+      message.setId(IdGenerator.nextIdStr());
       message.setTitle(title);
       message.setContent(content);
       message.setTimestamp(System.currentTimeMillis());

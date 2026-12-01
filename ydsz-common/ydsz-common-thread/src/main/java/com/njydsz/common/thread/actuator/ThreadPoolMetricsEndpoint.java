@@ -232,19 +232,33 @@ public class ThreadPoolMetricsEndpoint {
    * 单条线程 dump 信息（轻量级，避免传输过大 payload）。
    */
   public static final class ThreadDumpInfo {
+    /** 采集失败原因（成功时为 null）。 */
     @Nullable public String error;
+    /** 线程名称。 */
     @Nullable public String threadName;
+    /** 线程 ID。 */
     public long threadId;
+    /** 线程状态（RUNNABLE / BLOCKED 等）。 */
     @Nullable public String state;
+    /** 累计阻塞时长（毫秒）。 */
     public long blockedTime;
+    /** 累计阻塞次数。 */
     public long blockedCount;
+    /** 累计等待时长（毫秒）。 */
     public long waitedTime;
+    /** 累计等待次数。 */
     public long waitedCount;
+    /** 堆栈快照。 */
     @Nullable public String[] stackTrace;
+    /** 堆栈是否被截断。 */
     public boolean stackTraceTruncated;
+    /** 完整堆栈深度。 */
     public int fullStackTraceDepth;
+    /** 持有锁名称。 */
     @Nullable public String lockName;
+    /** 锁持有线程名称。 */
     @Nullable public String lockOwnerName;
+    /** 锁持有线程 ID，未知时为 -1。 */
     public long lockOwnerId = -1;
   }
 }

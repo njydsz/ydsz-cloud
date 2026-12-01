@@ -192,7 +192,7 @@ public class QueueHealthIndicator implements HealthIndicator {
       Class<?> producerConfigClazz = Class.forName("org.apache.kafka.clients.producer.ProducerConfig");
       Class<?> stringSerializerClazz =
           Class.forName("org.apache.kafka.common.serialization.StringSerializer");
-      Object props = Class.forName("java.util.Properties").getDeclaredConstructor().newInstance();
+      Object props = Class.forName(Properties.class.getName()).getDeclaredConstructor().newInstance();
       Properties p = (Properties) props;
       p.put(
           configClazz.getField("BOOTSTRAP_SERVERS_CONFIG").get(null),
@@ -206,7 +206,7 @@ public class QueueHealthIndicator implements HealthIndicator {
       p.put(configClazz.getField("REQUEST_TIMEOUT_MS_CONFIG").get(null), 3000);
       p.put(configClazz.getField("DEFAULT_API_TIMEOUT_MS_CONFIG").get(null), 3000);
 
-      Object admin = adminClazz.getMethod("create", java.util.Properties.class).invoke(null, p);
+      Object admin = adminClazz.getMethod("create", Properties.class).invoke(null, p);
       try {
         Object cluster = adminClazz.getMethod("describeCluster").invoke(admin);
         String clusterId = (String) cluster.getClass().getMethod("clusterId").invoke(cluster);
@@ -214,7 +214,7 @@ public class QueueHealthIndicator implements HealthIndicator {
         return new ProtocolCheckResult(ok, ok ? null : I18n.message("common.queue.error.clusterid.empty"),
             "kafka-admin-describe-cluster");
       } finally {
-        adminClazz.getMethod("close", long.class, java.util.concurrent.TimeUnit.class)
+        adminClazz.getMethod("close", long.class, TimeUnit.class)
             .invoke(admin, 1L, TimeUnit.SECONDS);
       }
     } catch (Exception e) {

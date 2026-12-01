@@ -27,6 +27,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 import com.njydsz.common.json.spring.boot.JsonAutoConfiguration;
 import com.njydsz.common.lock.spi.CurrentUserIdResolver;
+import com.njydsz.common.redis.service.ops.ReactiveStringRedisOps;
 import com.njydsz.common.redis.service.ops.RedisStringOps;
 import com.njydsz.common.safe.advice.XssRequestBodyAdvice;
 import com.njydsz.common.safe.alert.SafeAlertProperties;
@@ -124,7 +125,7 @@ public class SafeConfiguration {
    * @param securityHeaderProperties 安全响应头配置
    * @param ipAccessProperties IP 访问控制配置
    * @param apiSignatureProperties API 签名配置
-   * @param autoBlockProperties 自动封禁配置
+   * @param autoBlockPropertiesProvider 自动封禁配置供应器
    */
   public SafeConfiguration(
       SafeXssProperties safeXssProperties,
@@ -525,7 +526,7 @@ public class SafeConfiguration {
    * <p>Bean 名为 {@code safeIdempotentStrategy}，与 {@code ydzs-common-lock} 向后兼容。 当 lock 模块同时存在时，由其
    * {@code @ConditionalOnMissingBean(name="safeIdempotentStrategy")} 跳过旧版注册，以本版为准。
    *
-   * @param stringRedisTemplate Redis 客户端
+   * @param redisTemplateProvider Redis 客户端供应器
    * @return IdempotentStrategy 实例
    */
   @Bean(name = "safeIdempotentStrategy")
@@ -544,7 +545,7 @@ public class SafeConfiguration {
   /**
    * 注册响应式幂等策略 Bean（WebFlux / Reactor 场景专用）。
    *
-   * <p>基于 {@link com.njydsz.common.redis.service.ops.ReactiveStringRedisOps} 实现 SETNX + TTL 语义，
+   * <p>基于 {@link ReactiveStringRedisOps} 实现 SETNX + TTL 语义，
    * 供 ydzz-gateway 等响应式框架使用。Redis 异常时自动 fail-open 降级（返回 true 放行），
    * 避免幂等组件故障导致全链路不可用。
    *
@@ -554,9 +555,9 @@ public class SafeConfiguration {
   @Bean(name = "safeReactiveIdempotentStrategy")
   @ConditionalOnMissingBean(name = "safeReactiveIdempotentStrategy")
   public ReactiveIdempotentStrategy reactiveIdempotentStrategy(
-      ObjectProvider<com.njydsz.common.redis.service.ops.ReactiveStringRedisOps>
+      ObjectProvider<ReactiveStringRedisOps>
           reactiveStringRedisOpsProvider) {
-    com.njydsz.common.redis.service.ops.ReactiveStringRedisOps reactiveOps =
+    ReactiveStringRedisOps reactiveOps =
         reactiveStringRedisOpsProvider.getIfAvailable();
     if (reactiveOps == null) {
       LOG.info("ReactiveStringRedisOps 不可用，跳过响应式幂等策略注册");
@@ -575,7 +576,7 @@ public class SafeConfiguration {
    * <p>Bean 名为 {@code safeIdempotentAspect}，与 {@code ydzs-common-lock} 向后兼容。
    *
    * @param idempotentStrategy 幂等策略
-   * @param safeMetrics 安全指标收集器（可选）
+   * @param safeMetricsProvider 安全指标收集器供应器（可选）
    * @return IdempotentAspect 实例
    */
   @Bean(name = "safeIdempotentAspect")
@@ -597,7 +598,7 @@ public class SafeConfiguration {
    *
    * <p>提供 Token 的生成、校验和删除功能，用于防止表单重复提交。
    *
-   * @param stringRedisTemplate Redis 客户端
+   * @param redisTemplateProvider Redis 客户端供应器
    * @return RepeatSubmitTokenService 实例
    */
   @Bean

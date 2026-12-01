@@ -190,7 +190,7 @@ public class QueueMessage implements Serializable {
     if (safeBytes.length > 0) {
       mergedHeaders.put(HEADER_PAYLOAD_TYPE, PayloadType.BINARY.getCode());
     }
-    String body = safeBytes.length == 0 ? "" : java.util.Base64.getEncoder().withoutPadding().encodeToString(safeBytes);
+    String body = safeBytes.length == 0 ? "" : Base64.getEncoder().withoutPadding().encodeToString(safeBytes);
     return of(body, mergedHeaders, traceId, 0, messageGroupKey);
   }
 
@@ -233,7 +233,9 @@ public class QueueMessage implements Serializable {
    * 载荷类型枚举（文本 or 二进制）。
    */
   public enum PayloadType {
+    /** 文本消息。 */
     TEXT("TEXT"),
+    /** 二进制消息。 */
     BINARY("BINARY");
 
     private final String code;

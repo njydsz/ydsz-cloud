@@ -162,6 +162,38 @@ jobs:
           python3 data/scripts/check-unused-imports.py --self-test
           python3 data/scripts/check-unused-imports.py
 
+      # Step 3g: 内部/管理端点权限门禁
+      # 背景：/api/internal/** 与普通接口共用 JWT 门槛，服务端 RequireInternalAspect 默认关闭，
+      #       需持续盯住敏感 Controller 是否补齐内部凭据/权限校验。脚本输出敏感清单并判红。
+      - name: 内部端点权限门禁
+        working-directory: ydsz-cloud
+        run: |
+          python3 data/scripts/check-internal-api-permission.py --self-test
+          python3 data/scripts/check-internal-api-permission.py
+
+      # Step 3h: 事务回滚边界门禁（@Transactional 必须显式 rollbackFor = Exception.class）
+      # 背景：项目曾存量 148 处写事务缺 rollbackFor（受检异常不回滚）；现整改为 0，需防回归。
+      # 脚本支持 --baseline 存量棘轮，默认按 roots 扫描；接入时先用默认口径，必要时再上 baseline。
+      - name: 事务回滚边界门禁
+        working-directory: ydsz-cloud
+        run: |
+          python3 data/scripts/check-transaction-rollback.py --self-test
+          python3 data/scripts/check-transaction-rollback.py
+
+      # Step 3i: 吞异常门禁（LOG-001：禁止空 catch / 静默吞掉异常）
+      - name: 吞异常门禁
+        working-directory: ydsz-cloud
+        run: |
+          python3 data/scripts/check-swallowed-exception.py --self-test
+          python3 data/scripts/check-swallowed-exception.py
+
+      # Step 3j: Mapper XML 布尔字面量门禁（DB-007：布尔列统一 SMALLINT，禁 true/false 字面量混用）
+      - name: Mapper 布尔字面量门禁
+        working-directory: ydsz-cloud
+        run: |
+          python3 data/scripts/check-mapper-boolean-literals.py --self-test
+          python3 data/scripts/check-mapper-boolean-literals.py
+
       # Step 4: Checkstyle 增量红线 + 存量棘轮（B1-2）
       # 原步骤 `mvn checkstyle:check -B` 断言"全仓 0 违规"，实测存量 4155 条 error → 该步恒红，
       # 把后面的 mvn verify（单测 + 覆盖率）整段遮断，等于全仓从未有过任何静态检查。

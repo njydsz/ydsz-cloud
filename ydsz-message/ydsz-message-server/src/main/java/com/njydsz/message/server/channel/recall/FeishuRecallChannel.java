@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import com.njydsz.common.locales.util.I18n;
 import com.njydsz.message.domain.vo.MsgLogVO;
 
 /**
@@ -61,13 +62,13 @@ public class FeishuRecallChannel implements RecallChannel {
       return RecallResult.localOnly();
     }
 
-    // TODO: 调用飞书 /im/v1/messages/{message_id} DELETE 接口实现真正的平台撤回
-    // 当前为模拟实现，假设撤回成功
-    log.info(
-        "[RecallChannel] FEISHU 平台撤回成功(模拟): msgId={} feishuMsgId={}",
-        msgLog.getMsgId(),
-        feishuMsgId);
-    return RecallResult.platformSuccess();
+    // 平台撤回接口尚未接入：返回明确失败原因，避免向上游伪报成功（本地仍完成撤回标记）
+    log.warn(
+        "[RecallChannel] {} 平台撤回接口未接入，仅本地标记: msgId={}",
+        channelType(),
+        msgLog.getMsgId());
+    return RecallResult.failed(
+        I18n.message("message.recall.platform.unsupported", new Object[]{channelType()}));
   }
 
   /**

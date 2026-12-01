@@ -4,8 +4,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.MessageSource;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.njydsz.common.locales.util.I18nMessages;
 import com.njydsz.common.test.BaseControllerMockTest;
 import com.njydsz.cronjob.server.core.dag.DagInstanceControlService;
 
@@ -24,6 +26,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  *
  * <p>验证路径变量 + 请求参数（{@code jobKey}）绑定、成功信封 {@code data=true}、 失败分支返回 {@code B92103/B92104} 错误码（{@code YdszResponse.error} 直接返回，HTTP 仍 200）。
  *
+ * <p><b>为什么必须注入 {@link I18nMessages}：</b>失败分支由 Controller 调用 {@code i18nMessages.resolve(...)} 生成 msg，
+ * 未注入时该分支直接 NPE。此处注入一个「按 key 原样返回」的 stub（等价于 {@code MessageSourceHolder} 未注入时
+ * {@code I18nMessages.resolve} 的真实兜底行为），使断言与生产在未装配 i18n 时的行为一致。
+ *
  * @author ydsz-smoke-test
  * @since 26.11.06
  */
@@ -34,12 +40,24 @@ class DagInstanceControlControllerSmokeTest extends BaseControllerMockTest {
   @org.mockito.Mock
   private DagInstanceControlService dagInstanceControlService;
 
+  @org.mockito.Mock
+  private I18nMessages i18nMessages;
+
   @org.mockito.InjectMocks
   private DagInstanceControlController controller;
 
   @BeforeEach
   void setUp() {
     mockMvc = standaloneSetup(controller);
+    // 未装配 MessageSource 时 I18nMessages.resolve 的兜底就是「原样返回 key」，
+    // 这里用等价的 stub 让失败分支的 msg 断言与生产行为一致。
+    // lenient：并非每个用例都走到失败分支，避免 Mockito 严格模式报 UnnecessaryStubbing。
+    org.mockito.Mockito.lenient()
+        .when(i18nMessages.resolve(any(String.class)))
+        .thenAnswer(inv -> inv.getArgument(0));
+    org.mockito.Mockito.lenient()
+        .when(i18nMessages.resolve(any(String.class), any(Object[].class)))
+        .thenAnswer(inv -> inv.getArgument(0));
   }
 
   @Nested

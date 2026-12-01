@@ -7,6 +7,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.listener.ChannelTopic;
 import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -54,9 +55,9 @@ public class WebSocketClusterAutoConfiguration {
    * @return 集群广播发布者实例
    */
   @Bean
-  @ConditionalOnBean(value = {org.springframework.data.redis.core.StringRedisTemplate.class, SimpMessagingTemplate.class})
+  @ConditionalOnBean(value = {StringRedisTemplate.class, SimpMessagingTemplate.class})
   public WebSocketClusterPublisher webSocketClusterPublisher(
-      org.springframework.data.redis.core.StringRedisTemplate redisTemplate,
+      StringRedisTemplate redisTemplate,
       WebSocketProperties properties,
       WebSocketCircuitBreaker circuitBreaker) {
     log.info(

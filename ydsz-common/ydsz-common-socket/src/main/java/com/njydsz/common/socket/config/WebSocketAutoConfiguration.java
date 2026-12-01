@@ -3,6 +3,7 @@ package com.njydsz.common.socket.config;
 import java.util.List;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 import io.micrometer.core.instrument.MeterRegistry;
 import lombok.extern.slf4j.Slf4j;
@@ -747,7 +748,7 @@ public class WebSocketAutoConfiguration {
     ThreadPoolExecutor executor = ExecutorUtils.builder()
         .corePoolSize(maxConcurrency)
         .maxPoolSize(maxConcurrency)
-        .keepAliveTime(60, java.util.concurrent.TimeUnit.SECONDS)
+        .keepAliveTime(60, TimeUnit.SECONDS)
         .queueType(BlockingQueueType.LINKED)
         .queueCapacity(queueCapacity)
         .threadNamePrefix("ws-batch-")
@@ -915,7 +916,7 @@ public class WebSocketAutoConfiguration {
    *
    * @param pushTemplate 推送模板，用于 /push/direct 诊断推送
    * @param sessionRegistry 本地会话注册表
-   * @param messageDispatcher C-S 消息分发器（可为 null）
+   * @param messageDispatcherProvider C-S 消息分发器供应器（可为 null）
    * @param webSocketMetrics WebSocket 指标收集器
    * @return Admin REST Controller
    */

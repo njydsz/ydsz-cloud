@@ -12,12 +12,12 @@ import org.springframework.mock.env.MockEnvironment;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import com.njydsz.common.exception.handler.MvcExceptionHandler;
 import com.njydsz.common.file.storage.IFileStorage;
 import com.njydsz.common.test.BaseControllerMockTest;
 import com.njydsz.nextwiki.domain.vo.FileNodeVO;
 import com.njydsz.nextwiki.server.metrics.NextwikiMetrics;
 import com.njydsz.nextwiki.server.service.DownloadApplicationService;
-import com.njydsz.nextwiki.web.handler.NextwikiExceptionHandler;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -52,8 +52,24 @@ class DownloadControllerTest extends BaseControllerMockTest {
     DownloadController controller =
         new DownloadController(downloadApplicationService, nextwikiMetrics);
     mockMvc = MockMvcBuilders.standaloneSetup(controller)
-        .setControllerAdvice(new NextwikiExceptionHandler(new MockEnvironment()))
+        .setControllerAdvice(
+            new MvcExceptionHandler(
+                new MockEnvironment(), null, absentProvider(), absentProvider(), absentProvider()))
         .build();
+  }
+
+  private static <T> org.springframework.beans.factory.ObjectProvider<T> absentProvider() {
+    return new org.springframework.beans.factory.ObjectProvider<>() {
+      @Override
+      public T getIfAvailable() {
+        return null;
+      }
+
+      @Override
+      public T getIfUnique() {
+        return null;
+      }
+    };
   }
 
   @Nested

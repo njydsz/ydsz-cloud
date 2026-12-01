@@ -1,5 +1,7 @@
 package com.njydsz.userinfo.infra.repository;
 
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -37,6 +39,16 @@ public class RolePermissionRepositoryImpl implements RolePermissionRepository {
     wrapper.eq(RolePermission::getRoleId, roleId);
     List<RolePermission> entities = rolePermissionMapper.selectList(wrapper);
     return converter.rolePermissionListToVO(entities);
+  }
+
+  @Override
+  public List<RolePermissionVO> findByRoleIds(Collection<String> roleIds) {
+    if (roleIds == null || roleIds.isEmpty()) {
+      return Collections.emptyList();
+    }
+    LambdaQueryWrapper<RolePermission> wrapper = new LambdaQueryWrapper<>();
+    wrapper.in(RolePermission::getRoleId, roleIds);
+    return converter.rolePermissionListToVO(rolePermissionMapper.selectList(wrapper));
   }
 
   @Override

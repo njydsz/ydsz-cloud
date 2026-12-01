@@ -2,6 +2,7 @@ package com.njydsz.common.file.spi;
 
 import java.awt.AlphaComposite;
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
@@ -12,9 +13,14 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.Iterator;
+import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
+import javax.imageio.ImageWriteParam;
+import javax.imageio.ImageWriter;
+import javax.imageio.plugins.jpeg.JPEGImageWriteParam;
 import javax.imageio.stream.ImageInputStream;
+import javax.imageio.stream.ImageOutputStream;
 
 /**
  * 默认图片处理器实现（基于 Java AWT + ImageIO + TwelveMonkeys SPI）。
@@ -59,7 +65,7 @@ public class DefaultImageProcessor implements ImageProcessor {
   public void scale(
       InputStream input,
       OutputStream output,
-      java.awt.Dimension targetSize,
+      Dimension targetSize,
       boolean keepAspectRatio)
       throws IOException {
     BufferedImage src = ImageIO.read(input);
@@ -207,14 +213,14 @@ public class DefaultImageProcessor implements ImageProcessor {
     if (src == null) {
       throw new IOException("Unrecognized image format or empty input stream");
     }
-    javax.imageio.plugins.jpeg.JPEGImageWriteParam jpegParams =
-        new javax.imageio.plugins.jpeg.JPEGImageWriteParam(null);
-    jpegParams.setCompressionMode(javax.imageio.ImageWriteParam.MODE_EXPLICIT);
+    JPEGImageWriteParam jpegParams =
+        new JPEGImageWriteParam(null);
+    jpegParams.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
     jpegParams.setCompressionQuality(Math.max(0.1f, Math.min(1.0f, quality)));
-    javax.imageio.ImageWriter writer = ImageIO.getImageWritersByFormatName("JPEG").next();
-    try (javax.imageio.stream.ImageOutputStream ios = ImageIO.createImageOutputStream(output)) {
+    ImageWriter writer = ImageIO.getImageWritersByFormatName("JPEG").next();
+    try (ImageOutputStream ios = ImageIO.createImageOutputStream(output)) {
       writer.setOutput(ios);
-      writer.write(null, new javax.imageio.IIOImage(src, null, null), jpegParams);
+      writer.write(null, new IIOImage(src, null, null), jpegParams);
     } finally {
       writer.dispose();
     }

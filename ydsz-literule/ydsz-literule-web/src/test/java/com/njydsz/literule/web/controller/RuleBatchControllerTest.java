@@ -6,6 +6,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import org.springframework.mock.env.MockEnvironment;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -16,11 +18,13 @@ import com.njydsz.literule.domain.dto.RuleDefinitionDTO;
 import com.njydsz.literule.server.config.RuleAdminService;
 import com.njydsz.literule.server.spi.RuleChainGraphProvider;
 import com.njydsz.literule.web.handler.LiteruleExceptionHandler;
+import com.njydsz.literule.web.handler.LiteruleExceptionHandlerAccessor;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -31,6 +35,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * {@link RuleBatchController} HTTP contract and batch outcome test.
  */
+@MockitoSettings(strictness = Strictness.LENIENT)
 class RuleBatchControllerTest extends BaseControllerMockTest {
 
   private static final String CONTENT_TYPE = "application/json";
@@ -50,7 +55,7 @@ class RuleBatchControllerTest extends BaseControllerMockTest {
     validator.afterPropertiesSet();
     mockMvc = MockMvcBuilders.standaloneSetup(controller)
         .setValidator(validator)
-        .setControllerAdvice(new LiteruleExceptionHandler(new MockEnvironment()))
+        .setControllerAdvice(LiteruleExceptionHandlerAccessor.create(new MockEnvironment()))
         .build();
   }
 
@@ -109,7 +114,7 @@ class RuleBatchControllerTest extends BaseControllerMockTest {
     }
 
     @Test
-    @DisplayName("rejects an archived rule because ARCHIVED cannot transition again")
+    @DisplayName("archives an already-archived rule idempotently and clears its graph")
     void should_reject_archived_rule() throws Exception {
       RuleDefinitionDTO definition = publishedRule("R001");
       definition.setStatus("ARCHIVED");
@@ -118,10 +123,11 @@ class RuleBatchControllerTest extends BaseControllerMockTest {
       mockMvc.perform(delete("/literule/rules/R001")
               .header("X-Operator", OPERATOR))
           .andExpect(status().isOk())
-          .andExpect(jsonPath("$.code").value("B93004"));
+          .andExpect(jsonPath("$.code").value(SUCCESS_CODE));
 
-      verify(ruleAdminService, never()).save(any(), any(), any());
-      verify(ruleChainGraphProvider, never()).delete(any());
+      verify(ruleAdminService).save(definition, OPERATOR, "[删除] 软删除规则 status=ARCHIVED");
+      verify(ruleAdminService, times(1)).save(any(), any(), any());
+      verify(ruleChainGraphProvider).delete("R001");
     }
   }
 
@@ -161,7 +167,8 @@ class RuleBatchControllerTest extends BaseControllerMockTest {
       when(ruleAdminService.getByCode("missing")).thenReturn(null);
       when(ruleAdminService.getByCode("R002")).thenReturn(failing);
       doThrow(new IllegalStateException("storage unavailable"))
-          .when(ruleAdminService).save(eq(failing), any(), any());
+          .when(ruleAdminService)
+          .save(eq(failing), any(), any());
 
       mockMvc.perform(post("/literule/rules/batch-toggle")
               .header("X-Operator", OPERATOR)

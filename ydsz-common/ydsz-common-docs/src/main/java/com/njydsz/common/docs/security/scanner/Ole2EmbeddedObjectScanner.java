@@ -9,6 +9,7 @@ import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.poifs.filesystem.DirectoryEntry;
 import org.apache.poi.poifs.filesystem.DocumentEntry;
+import org.apache.poi.poifs.filesystem.DocumentInputStream;
 import org.apache.poi.poifs.filesystem.Entry;
 import org.apache.poi.poifs.filesystem.POIFSFileSystem;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -203,7 +204,7 @@ public class Ole2EmbeddedObjectScanner implements DocumentSecurityScanner {
   private boolean isExecutableSignature(DocumentEntry entry) {
     try {
       byte[] header = new byte[4];
-      try (InputStream is = new org.apache.poi.poifs.filesystem.DocumentInputStream(entry)) {
+      try (InputStream is = new DocumentInputStream(entry)) {
         int read = is.read(header);
         if (read < 4) {
           return false;

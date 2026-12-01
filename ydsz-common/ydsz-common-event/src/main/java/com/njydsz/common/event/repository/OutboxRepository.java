@@ -7,6 +7,7 @@ import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -424,7 +425,7 @@ public class OutboxRepository {
     if (ids == null || ids.isEmpty()) {
       return 0;
     }
-    String placeholders = String.join(",", java.util.Collections.nCopies(ids.size(), "?"));
+    String placeholders = String.join(",", Collections.nCopies(ids.size(), "?"));
     String sql = "DELETE FROM " + tableName
         + " WHERE status = 'SENT' AND id IN (" + placeholders + ")";
     return jdbcTemplate.update(sql, ids.toArray());

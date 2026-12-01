@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -75,7 +76,7 @@ public class ExcelHealthIndicator implements HealthIndicator {
     details.put("totalErrors", ExcelMetrics.getTotalErrors());
     long lastErrorTs = ExcelMetrics.getLastErrorTimestamp();
     if (lastErrorTs > 0) {
-      details.put("lastErrorAt", java.time.Instant.ofEpochMilli(lastErrorTs).toString());
+      details.put("lastErrorAt", Instant.ofEpochMilli(lastErrorTs).toString());
     }
 
     // 真实探测：临时目录可写（写入 + 读回校验 + 清理）

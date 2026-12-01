@@ -195,7 +195,7 @@ public class DocumentProcessorPipeline {
     private Pipeline(Builder builder) {
       this.parseOptions = builder.parseOptions != null
           ? builder.parseOptions
-          : com.njydsz.common.docs.domain.ParseOptions.builder().build();
+          : ParseOptions.builder().build();
       this.securityScanEnabled = builder.securityScanEnabled;
       this.piiDetectEnabled = builder.piiDetectEnabled;
       this.preprocessEnabled = builder.preprocessEnabled;

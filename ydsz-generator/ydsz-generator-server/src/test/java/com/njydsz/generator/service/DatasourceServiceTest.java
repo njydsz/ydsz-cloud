@@ -11,8 +11,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
+import com.njydsz.generator.domain.repository.GenDatasourceRepository;
 import com.njydsz.generator.entity.GenDatasource;
-import com.njydsz.generator.repository.GenDatasourceRepository;
 import com.njydsz.generator.vo.GenDatasourceRespVO;
 
 import static org.assertj.core.api.Assertions.assertThat;

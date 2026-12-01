@@ -384,15 +384,24 @@ public final class ReactiveExcelWriter implements Flow.Publisher<byte[]> {
 
   /** 公式缓存值转义（防止 <v/> 首字符小于号等破坏 XML） */
   private static String escapeCachedFormulaValue(String v) {
-    if (v == null) return "";
+    if (v == null) {
+      return "";
+    }
     StringBuilder sb = new StringBuilder(v.length());
     for (int i = 0; i < v.length(); i++) {
       char c = v.charAt(i);
       switch (c) {
-        case '&': sb.append("&amp;"); break;
-        case '<': sb.append("&lt;"); break;
-        case '>': sb.append("&gt;"); break;
-        default: sb.append(c);
+        case '&':
+          sb.append("&amp;");
+          break;
+        case '<':
+          sb.append("&lt;");
+          break;
+        case '>':
+          sb.append("&gt;");
+          break;
+        default:
+          sb.append(c);
       }
     }
     return sb.toString();
@@ -460,8 +469,8 @@ public final class ReactiveExcelWriter implements Flow.Publisher<byte[]> {
     while (c >= 0) {
       colRef.insert(0, (char) ('A' + c % 26));
       c = c / 26 - 1;
-      if(c < 0) {
-          break;
+      if (c < 0) {
+        break;
       }
     }
     return colRef.toString() + (row + 1);
@@ -512,12 +521,23 @@ public final class ReactiveExcelWriter implements Flow.Publisher<byte[]> {
     for (int i = 0; i < text.length(); i++) {
       char c = text.charAt(i);
       switch (c) {
-        case '&': sb.append("&amp;"); break;
-        case '<': sb.append("&lt;"); break;
-        case '>': sb.append("&gt;"); break;
-        case '"': sb.append("&quot;"); break;
-        case '\'': sb.append("&apos;"); break;
-        default: sb.append(c);
+        case '&':
+          sb.append("&amp;");
+          break;
+        case '<':
+          sb.append("&lt;");
+          break;
+        case '>':
+          sb.append("&gt;");
+          break;
+        case '"':
+          sb.append("&quot;");
+          break;
+        case '\'':
+          sb.append("&apos;");
+          break;
+        default:
+          sb.append(c);
       }
     }
     return sb.toString();

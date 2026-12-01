@@ -500,19 +500,6 @@ public class LiteRuleAutoConfiguration {
   }
 
   /**
-   * A/B 测试策略仓库（默认内存实现，可被数据库实现覆盖）
-   *
-   * @return ABTestRepository 实例
-   * @since 26.10.01
-   */
-  @Bean
-  @ConditionalOnMissingBean
-  public ABTestRepository abTestRepository() {
-    log.info("[LiteRule] A/B 测试仓库已初始化（默认内存实现）");
-    return new DefaultABTestRepository();
-  }
-
-  /**
    * A/B 测试自动回滚提供者
    *
    * @param repository A/B 策略仓库

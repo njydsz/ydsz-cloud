@@ -10,14 +10,18 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.njydsz.common.auth.constant.AuthHeaderConstants;
 import com.njydsz.common.auth.context.AuthContextUtils;
 import com.njydsz.common.auth.model.LoginUser;
 import com.njydsz.common.core.context.RequestContext;
 import com.njydsz.common.core.response.PageResponse;
+import com.njydsz.common.exception.handler.MvcExceptionHandler;
+import com.njydsz.common.socket.trace.WebSocketTraceContext;
 import com.njydsz.common.test.BaseControllerMockTest;
 import com.njydsz.message.domain.dto.NotificationQueryDTO;
 import com.njydsz.message.domain.enums.receipt.ReadStatusEnum;
@@ -67,6 +71,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class NotificationControllerSmokeTest extends BaseControllerMockTest {
 
   private MockMvc mockMvc;
+  private MockMvc adviceMockMvc;
 
   @Mock private NotificationService notificationService;
 
@@ -79,10 +84,45 @@ class NotificationControllerSmokeTest extends BaseControllerMockTest {
   @BeforeEach
   void setUp() {
     mockMvc = standaloneSetup(controller);
+    adviceMockMvc =
+        MockMvcBuilders.standaloneSetup(controller)
+            .setControllerAdvice(
+                new MvcExceptionHandler(
+                    new org.springframework.mock.env.MockEnvironment(),
+                    null,
+                    absentProvider(),
+                    absentProvider(),
+                    absentProvider()))
+            .build();
+  }
+
+  private static <T> ObjectProvider<T> absentProvider() {
+    return new ObjectProvider<>() {
+      @Override
+      public T getIfAvailable() {
+        return null;
+      }
+
+      @Override
+      public T getIfUnique() {
+        return null;
+      }
+
+      @Override
+      public T getObject(Object... args) {
+        return null;
+      }
+
+      @Override
+      public T getObject() {
+        return null;
+      }
+    };
   }
 
   @AfterEach
   void tearDown() {
+    WebSocketTraceContext.clearTraceId();
     RequestContext.clear();
   }
 
@@ -188,9 +228,11 @@ class NotificationControllerSmokeTest extends BaseControllerMockTest {
     }
 
     @Test
-    @DisplayName("未登录 → 401（AuthContextUtils.getUserId 抛 SysException）")
+    @DisplayName("未登录 → 401（AuthContextUtils.getUserId 抛 SysException，MvcExceptionHandler 映射）")
     void should_return_401_when_not_logged_in() throws Exception {
-      mockMvc.perform(get("/message/notifications/inbox")).andExpect(status().isUnauthorized());
+      adviceMockMvc.perform(get("/message/notifications/inbox"))
+          .andExpect(status().isUnauthorized())
+          .andExpect(jsonPath("$.code").value("A20001"));
 
       verify(notificationService, never()).inbox(any(), any());
     }
@@ -238,10 +280,13 @@ class NotificationControllerSmokeTest extends BaseControllerMockTest {
     }
 
     @Test
-    @DisplayName("未登录 → 401")
+    @DisplayName("未登录 → 401（MvcExceptionHandler 已装配）")
     void should_return_401_when_not_logged_in() throws Exception {
-      mockMvc.perform(get("/message/notifications/unreadCount"))
-          .andExpect(status().isUnauthorized());
+      adviceMockMvc.perform(get("/message/notifications/unreadCount"))
+          .andExpect(status().isUnauthorized())
+          .andExpect(jsonPath("$.code").value("A20001"));
+
+      verify(notificationService, never()).countUnread(any());
     }
   }
 
@@ -277,10 +322,11 @@ class NotificationControllerSmokeTest extends BaseControllerMockTest {
     }
 
     @Test
-    @DisplayName("未登录 → 401")
+    @DisplayName("未登录 → 401（MvcExceptionHandler 已装配）")
     void should_return_401_when_not_logged_in() throws Exception {
-      mockMvc.perform(post("/message/notifications/{id}/read", "notif-001"))
-          .andExpect(status().isUnauthorized());
+      adviceMockMvc.perform(post("/message/notifications/{id}/read", "notif-001"))
+          .andExpect(status().isUnauthorized())
+          .andExpect(jsonPath("$.code").value("A20001"));
 
       verify(notificationService, never()).markRead(any(), any());
     }
@@ -318,10 +364,13 @@ class NotificationControllerSmokeTest extends BaseControllerMockTest {
     }
 
     @Test
-    @DisplayName("未登录 → 401")
+    @DisplayName("未登录 → 401（MvcExceptionHandler 已装配）")
     void should_return_401_when_not_logged_in() throws Exception {
-      mockMvc.perform(post("/message/notifications/readAll"))
-          .andExpect(status().isUnauthorized());
+      adviceMockMvc.perform(post("/message/notifications/readAll"))
+          .andExpect(status().isUnauthorized())
+          .andExpect(jsonPath("$.code").value("A20001"));
+
+      verify(notificationService, never()).markAllRead(any());
     }
   }
 
@@ -361,14 +410,15 @@ class NotificationControllerSmokeTest extends BaseControllerMockTest {
     }
 
     @Test
-    @DisplayName("未登录 → 401（服务零调用）")
+    @DisplayName("未登录 → 401（MvcExceptionHandler 已装配，服务零调用）")
     void should_return_401_when_not_logged_in() throws Exception {
-      mockMvc
+      adviceMockMvc
           .perform(
               delete("/message/notifications")
                   .contentType(MediaType.APPLICATION_JSON)
                   .content("[\"notif-001\"]"))
-          .andExpect(status().isUnauthorized());
+          .andExpect(status().isUnauthorized())
+          .andExpect(jsonPath("$.code").value("A20001"));
 
       verify(notificationService, never()).delete(any(), any());
     }
@@ -420,10 +470,11 @@ class NotificationControllerSmokeTest extends BaseControllerMockTest {
     }
 
     @Test
-    @DisplayName("未登录 → 401")
+    @DisplayName("未登录 → 401（MvcExceptionHandler 已装配）")
     void should_return_401_when_not_logged_in() throws Exception {
-      mockMvc.perform(post("/message/notifications/{id}/recall", "notif-001"))
-          .andExpect(status().isUnauthorized());
+      adviceMockMvc.perform(post("/message/notifications/{id}/recall", "notif-001"))
+          .andExpect(status().isUnauthorized())
+          .andExpect(jsonPath("$.code").value("A20001"));
 
       verify(recallService, never()).recallNotification(any(), any());
     }
@@ -486,19 +537,26 @@ class NotificationControllerSmokeTest extends BaseControllerMockTest {
   class Broadcast {
 
     @Test
-    @DisplayName("广播成功 → 200 + topic/traceId")
+    @DisplayName("广播成功 → 200 + success=true/status=SUCCESS/traceId 与上下文一致")
     void should_broadcast() throws Exception {
-      mockMvc
-          .perform(
-              post("/message/notifications/broadcast")
-                  .contentType(MediaType.APPLICATION_JSON)
-                  .content("{\"topic\":\"ALERT\",\"data\":{\"msg\":\"hello\"}}"))
-          .andExpect(status().isOk())
-          .andExpect(jsonPath("$.code").value(SUCCESS_CODE))
-          .andExpect(jsonPath("$.data.success").value(true))
-          .andExpect(jsonPath("$.data.traceId").exists());
+      WebSocketTraceContext.setTraceId("trace-broadcast-001");
 
-      verify(realtimePushService).broadcast(eq("ALERT"), any());
+      try {
+        mockMvc
+            .perform(
+                post("/message/notifications/broadcast")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"topic\":\"ALERT\",\"data\":{\"msg\":\"hello\"}}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.code").value(SUCCESS_CODE))
+            .andExpect(jsonPath("$.data.success").value(true))
+            .andExpect(jsonPath("$.data.status").value("SUCCESS"))
+            .andExpect(jsonPath("$.data.traceId").value("trace-broadcast-001"));
+
+        verify(realtimePushService).broadcast(eq("ALERT"), eq(java.util.Map.of("msg", "hello")));
+      } finally {
+        WebSocketTraceContext.clearTraceId();
+      }
     }
 
     @Test
@@ -520,20 +578,28 @@ class NotificationControllerSmokeTest extends BaseControllerMockTest {
   class PushRealtime {
 
     @Test
-    @DisplayName("单播成功 → 200 + type/traceId")
+    @DisplayName("单播成功 → 200 + success=true/status=SUCCESS/traceId 与上下文一致")
     void should_push_realtime() throws Exception {
-      mockMvc
-          .perform(
-              post("/message/notifications/push-realtime")
-                  .contentType(MediaType.APPLICATION_JSON)
-                  .content(
-                      "{\"userId\":\"user-001\",\"type\":\"TODO_COUNT\",\"data\":{\"count\":3}}"))
-          .andExpect(status().isOk())
-          .andExpect(jsonPath("$.code").value(SUCCESS_CODE))
-          .andExpect(jsonPath("$.data.success").value(true))
-          .andExpect(jsonPath("$.data.traceId").exists());
+      WebSocketTraceContext.setTraceId("trace-realtime-001");
 
-      verify(realtimePushService).pushToUser(eq("user-001"), eq("TODO_COUNT"), any());
+      try {
+        mockMvc
+            .perform(
+                post("/message/notifications/push-realtime")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(
+                        "{\"userId\":\"user-001\",\"type\":\"TODO_COUNT\",\"data\":{\"count\":3}}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.code").value(SUCCESS_CODE))
+            .andExpect(jsonPath("$.data.success").value(true))
+            .andExpect(jsonPath("$.data.status").value("SUCCESS"))
+            .andExpect(jsonPath("$.data.traceId").value("trace-realtime-001"));
+
+        verify(realtimePushService)
+            .pushToUser(eq("user-001"), eq("TODO_COUNT"), eq(java.util.Map.of("count", 3)));
+      } finally {
+        WebSocketTraceContext.clearTraceId();
+      }
     }
 
     @Test

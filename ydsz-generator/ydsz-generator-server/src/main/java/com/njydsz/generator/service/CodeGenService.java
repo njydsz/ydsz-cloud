@@ -27,6 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.njydsz.common.exception.code.CoreExceptionCode;
 import com.njydsz.common.exception.custom.SysException;
 import com.njydsz.common.sentry.SentryObservation;
+import com.njydsz.generator.domain.repository.GenHistoryFileRepository;
+import com.njydsz.generator.domain.repository.GenHistoryRepository;
 import com.njydsz.generator.engine.CodeGenEngine;
 import com.njydsz.generator.entity.GenColumnMeta;
 import com.njydsz.generator.entity.GenDatasource;
@@ -37,8 +39,6 @@ import com.njydsz.generator.entity.GenTemplate;
 import com.njydsz.generator.enums.ConflictStrategyEnum;
 import com.njydsz.generator.enums.GenStatusEnum;
 import com.njydsz.generator.query.GenCodeGenerateQuery;
-import com.njydsz.generator.repository.GenHistoryFileRepository;
-import com.njydsz.generator.repository.GenHistoryRepository;
 import com.njydsz.generator.vo.CodePreviewVO;
 import com.njydsz.generator.vo.GenResultVO;
 

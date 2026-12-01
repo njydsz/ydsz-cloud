@@ -1,6 +1,6 @@
 {
   "_comment": "API 权限注解豁免基线：键=ClassName#methodName，值=豁免理由。只允许减少条目；新增未注解端点会被门禁判红。",
-  "total_exemptions": 566,
+  "total_exemptions": 562,
   "exemptions": {
     "AdminSessionController#banUser": "历史存量未注解端点（ydsz-userinfo/ydsz-userinfo-web/src/main/java/com/njydsz/userinfo/web/controller/AdminSessionController.java:59，路径 /admin/users/{userId}/ban），待补充权限注解后移出基线",
     "AdminSessionController#forceLogout": "历史存量未注解端点（ydsz-userinfo/ydsz-userinfo-web/src/main/java/com/njydsz/userinfo/web/controller/AdminSessionController.java:114，路径 /admin/users/{userId}/sessions/{accessToken}），待补充权限注解后移出基线",
@@ -180,10 +180,6 @@
     "FlowInstanceController#replay": "历史存量未注解端点（ydsz-workflow/ydsz-workflow-web/src/main/java/com/njydsz/workflow/web/controller/FlowInstanceController.java:299，路径 /workflow/engine/instance/{id}/replay），待补充权限注解后移出基线",
     "FlowInstanceController#timeline": "历史存量未注解端点（ydsz-workflow/ydsz-workflow-web/src/main/java/com/njydsz/workflow/web/controller/FlowInstanceController.java:285，路径 /workflow/engine/instance/{id}/timeline），待补充权限注解后移出基线",
     "FlowInstanceController#toggleTrigger": "历史存量未注解端点（ydsz-workflow/ydsz-workflow-web/src/main/java/com/njydsz/workflow/web/controller/FlowInstanceController.java:521，路径 /workflow/engine/instance/trigger/{id}/toggle），待补充权限注解后移出基线",
-    "FlowMonitorDashboardController#approvalTrend": "历史存量未注解端点（ydsz-workflow/ydsz-workflow-web/src/main/java/com/njydsz/workflow/web/controller/FlowMonitorDashboardController.java:377，路径 /workflow/engine/efficiency/trend），待补充权限注解后移出基线",
-    "FlowMonitorDashboardController#approverRanking": "历史存量未注解端点（ydsz-workflow/ydsz-workflow-web/src/main/java/com/njydsz/workflow/web/controller/FlowMonitorDashboardController.java:365，路径 /workflow/engine/efficiency/approverRanking），待补充权限注解后移出基线",
-    "FlowMonitorDashboardController#bottleneckRanking": "历史存量未注解端点（ydsz-workflow/ydsz-workflow-web/src/main/java/com/njydsz/workflow/web/controller/FlowMonitorDashboardController.java:355，路径 /workflow/engine/efficiency/bottleneck），待补充权限注解后移出基线",
-    "FlowMonitorDashboardController#efficiencyStats": "历史存量未注解端点（ydsz-workflow/ydsz-workflow-web/src/main/java/com/njydsz/workflow/web/controller/FlowMonitorDashboardController.java:345，路径 /workflow/engine/efficiency/stats），待补充权限注解后移出基线",
     "FlowTaskController#<unknown>": "历史存量未注解端点（ydsz-workflow/ydsz-workflow-web/src/main/java/com/njydsz/workflow/web/controller/FlowTaskController.java:74，路径 /workflow/engine/task/{taskId}），待补充权限注解后移出基线",
     "FlowTaskController#countersignByInstanceId": "历史存量未注解端点（ydsz-workflow/ydsz-workflow-web/src/main/java/com/njydsz/workflow/web/controller/FlowTaskController.java:696，路径 /workflow/engine/countersign/instance/{instanceId}），待补充权限注解后移出基线",
     "FlowTaskController#countersignByTaskId": "历史存量未注解端点（ydsz-workflow/ydsz-workflow-web/src/main/java/com/njydsz/workflow/web/controller/FlowTaskController.java:710，路径 /workflow/engine/countersign/task/{taskId}），待补充权限注解后移出基线",

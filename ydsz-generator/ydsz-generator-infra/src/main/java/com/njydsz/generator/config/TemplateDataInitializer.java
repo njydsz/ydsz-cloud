@@ -20,11 +20,11 @@ import org.springframework.stereotype.Component;
 
 import com.njydsz.common.tenant.SystemTenantContextRunner;
 import com.njydsz.common.util.security.DigestUtils;
+import com.njydsz.generator.domain.repository.GenTemplateGroupRepository;
+import com.njydsz.generator.domain.repository.GenTemplateRepository;
 import com.njydsz.generator.entity.GenTemplate;
 import com.njydsz.generator.entity.GenTemplateGroup;
 import com.njydsz.generator.enums.TemplateFileTypeEnum;
-import com.njydsz.generator.repository.GenTemplateGroupRepository;
-import com.njydsz.generator.repository.GenTemplateRepository;
 
 /**
  * 模板数据初始化器。

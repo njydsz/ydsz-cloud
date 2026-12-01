@@ -1,5 +1,6 @@
 package com.njydsz.common.notify.provider;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
@@ -136,7 +137,7 @@ public class AliyunSmsProvider implements SmsProvider {
   @Override
   public SmsBalance queryBalance() {
     LOG.warn("Aliyun SMS does not provide public balance query API, queryBalance returns -1");
-    return new SmsBalance(-1, "CNY", java.math.BigDecimal.ZERO);
+    return new SmsBalance(-1, "CNY", BigDecimal.ZERO);
   }
 
   /** 构造公共请求参数 */

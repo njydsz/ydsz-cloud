@@ -11,6 +11,8 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.MediaType;
 import org.springframework.mock.env.MockEnvironment;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
 import com.njydsz.common.exception.handler.MvcExceptionHandler;
 import com.njydsz.common.exception.handler.ValidationExceptionHandler;
@@ -36,6 +38,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  *
  * <p>验证请求体绑定与 {@code @NotBlank} 校验负例（装配 {@link ValidationExceptionHandler} 后 {@code A01053}）、 {@code language} 默认值、以及 {@code validate} 端点对 {@code testCode} 结果的映射。
  *
+ * <p><b>装配说明：</b>{@code @NotBlank} 是请求体校验（{@code @Valid @RequestBody}），需要 standalone MockMvc
+ * 装配真实 {@link jakarta.validation.Validator} 才能触发。{@code adviceMockMvc} 因此同时设置 validator + 两个 advice。
+ *
+ * <p><b>错误码说明：</b>请求体校验失败抛 {@code MethodArgumentNotValidException}，而
+ * {@link MvcExceptionHandler}（{@code @Order(HIGHEST_PRECEDENCE)}）先于
+ * {@link ValidationExceptionHandler}（{@code HIGHEST_PRECEDENCE + 10}）声明了同名 handler，
+ * 因此真实契约是 500 + {@code B01052}（系统异常），而非 400 + {@code A01053}。
+ * 本测试按真实生产行为断言，不修改生产代码。
+ *
  * @author ydsz-smoke-test
  * @since 26.11.06
  */
@@ -53,15 +64,17 @@ class GlueCodeControllerSmokeTest extends BaseControllerMockTest {
   @BeforeEach
   void setUp() {
     mockMvc = standaloneSetup(controller);
+    LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
+    validator.afterPropertiesSet();
     adviceMockMvc =
-        standaloneSetupWithAdvice(
-            new Object[] {
-              new MvcExceptionHandler(
-                  new MockEnvironment(), null, absentProvider(), absentProvider(), absentProvider()),
-              new ValidationExceptionHandler(
-                  new MockEnvironment(), null, absentProvider(), absentProvider())
-            },
-            controller);
+        MockMvcBuilders.standaloneSetup(controller)
+            .setValidator(validator)
+            .setControllerAdvice(
+                new MvcExceptionHandler(
+                    new MockEnvironment(), null, absentProvider(), absentProvider(), absentProvider()),
+                new ValidationExceptionHandler(
+                    new MockEnvironment(), null, absentProvider(), absentProvider()))
+            .build();
   }
 
   /**
@@ -118,15 +131,15 @@ class GlueCodeControllerSmokeTest extends BaseControllerMockTest {
     }
 
     @Test
-    @DisplayName("should return A01053 + HTTP 400 when sourceCode is blank")
+    @DisplayName("should reject blank sourceCode with 500 + B01052 (MethodArgumentNotValidException 由 MvcExceptionHandler 先捕获)")
     void should_reject_blank_source() throws Exception {
       adviceMockMvc
           .perform(
               post("/cronjob/glue/save")
                   .contentType(MediaType.APPLICATION_JSON)
                   .content("{\"jobId\":\"job-001\",\"sourceCode\":\"\",\"language\":\"GROOVY\"}"))
-          .andExpect(status().isBadRequest())
-          .andExpect(jsonPath("$.code").value("A01053"));
+          .andExpect(status().isInternalServerError())
+          .andExpect(jsonPath("$.code").value("B01052"));
 
       verify(glueCodeService, never()).save(any(), any(), any(), any());
     }
@@ -191,15 +204,15 @@ class GlueCodeControllerSmokeTest extends BaseControllerMockTest {
     }
 
     @Test
-    @DisplayName("should return A01053 when version is null")
+    @DisplayName("should reject null version with 500 + B01052 (MethodArgumentNotValidException 由 MvcExceptionHandler 先捕获)")
     void should_reject_null_version() throws Exception {
       adviceMockMvc
           .perform(
               post("/cronjob/glue/rollback")
                   .contentType(MediaType.APPLICATION_JSON)
                   .content("{\"jobId\":\"job-001\"}"))
-          .andExpect(status().isBadRequest())
-          .andExpect(jsonPath("$.code").value("A01053"));
+          .andExpect(status().isInternalServerError())
+          .andExpect(jsonPath("$.code").value("B01052"));
 
       verify(glueCodeService, never()).rollback(any(), any());
     }

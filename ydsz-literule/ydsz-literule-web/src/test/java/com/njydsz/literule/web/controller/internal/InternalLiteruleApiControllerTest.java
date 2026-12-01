@@ -12,13 +12,13 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import com.njydsz.common.exception.handler.MvcExceptionHandler;
 import com.njydsz.common.test.BaseControllerMockTest;
 import com.njydsz.literule.domain.RuleEngine;
 import com.njydsz.literule.domain.vo.RuleContextVO;
 import com.njydsz.literule.domain.vo.RuleResultVO;
 import com.njydsz.literule.server.config.RuleAdminService;
 import com.njydsz.literule.server.converter.LiteruleWebConverter;
-import com.njydsz.literule.web.handler.LiteruleExceptionHandler;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -50,8 +50,24 @@ class InternalLiteruleApiControllerTest extends BaseControllerMockTest {
         new InternalLiteruleApiController(ruleAdminService, ruleEngine);
     ReflectionTestUtils.setField(controller, "literuleWebConverter", literuleWebConverter);
     mockMvc = MockMvcBuilders.standaloneSetup(controller)
-        .setControllerAdvice(new LiteruleExceptionHandler(new MockEnvironment()))
+        .setControllerAdvice(
+            new MvcExceptionHandler(
+                new MockEnvironment(), null, absentProvider(), absentProvider(), absentProvider()))
         .build();
+  }
+
+  private static <T> org.springframework.beans.factory.ObjectProvider<T> absentProvider() {
+    return new org.springframework.beans.factory.ObjectProvider<>() {
+      @Override
+      public T getIfAvailable() {
+        return null;
+      }
+
+      @Override
+      public T getIfUnique() {
+        return null;
+      }
+    };
   }
 
   @Nested
@@ -163,7 +179,7 @@ class InternalLiteruleApiControllerTest extends BaseControllerMockTest {
           .andExpect(status().isBadRequest());
 
       verify(ruleEngine, never()).evaluate(any());
-      verify(literuleWebConverter, never()).entityToVO(any());
+      verify(literuleWebConverter, never()).entityToVO(any(RuleResultVO.class));
     }
 
     @Test

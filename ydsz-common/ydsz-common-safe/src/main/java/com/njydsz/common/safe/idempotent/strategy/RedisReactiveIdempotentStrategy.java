@@ -2,6 +2,7 @@ package com.njydsz.common.safe.idempotent.strategy;
 
 import java.time.Duration;
 
+import org.slf4j.LoggerFactory;
 import reactor.core.publisher.Mono;
 
 import com.njydsz.common.redis.service.ops.ReactiveStringRedisOps;
@@ -52,7 +53,7 @@ public class RedisReactiveIdempotentStrategy implements ReactiveIdempotentStrate
         .setIfAbsent(key, "1", Duration.ofSeconds(expireSeconds))
         .doOnError(
             e ->
-                org.slf4j.LoggerFactory.getLogger(RedisReactiveIdempotentStrategy.class)
+                LoggerFactory.getLogger(RedisReactiveIdempotentStrategy.class)
                     .warn(
                         "[ydsz-safe] [idempotent] [reactive] Redis 异常，fail-open 降级"
                             + " key={} cause={}",

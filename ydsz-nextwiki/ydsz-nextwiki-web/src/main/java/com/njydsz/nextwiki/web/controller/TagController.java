@@ -3,6 +3,7 @@ package com.njydsz.nextwiki.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -89,7 +90,7 @@ import com.njydsz.nextwiki.server.service.TagApplicationService;
 @RestController
 @RequestMapping("/nextwiki/tags")
 @RequiredArgsConstructor
-@io.swagger.v3.oas.annotations.tags.Tag(
+@Tag(
     name = "标签管理",
     description = "标签创建、绑定、智能推荐") // FQN-OK: name conflict with Tag entity
 public class TagController {

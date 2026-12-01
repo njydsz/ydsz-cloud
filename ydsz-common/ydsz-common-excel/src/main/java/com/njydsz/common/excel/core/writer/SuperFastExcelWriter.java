@@ -40,6 +40,7 @@ import com.njydsz.common.excel.core.metadata.WriteMetadata;
 import com.njydsz.common.excel.core.metadata.WriteMetadata.WriteHeaderProperty;
 import com.njydsz.common.excel.core.postprocess.XlsxPostProcessor;
 import com.njydsz.common.excel.core.security.FormulaInjectionGuard;
+import com.njydsz.common.excel.core.util.ColumnOrderResolver;
 import com.njydsz.common.excel.support.mh.MHFieldAccessor;
 
 /**
@@ -810,7 +811,7 @@ public class SuperFastExcelWriter {
       while (temp >= 0) {
         sb.append((char) ('A' + (temp % 26)));
         temp = temp / 26 - 1;
-        if(temp < 0) {
+        if (temp < 0) {
             break;
         }
       }
@@ -1421,6 +1422,8 @@ public class SuperFastExcelWriter {
   }
 
   /** P1-A：ThreadLocal StringBuilder 用于双精度格式化（避免 String 分配） */
+  // CHECKSTYLE.OFF: RegexpSinglelineJava - ThreadLocal 仅缓存 24 字符的 StringBuilder，
+  // 生命周期与线程一致且容量有界，不存在无界膨胀；显式 remove 反而抵消复用收益
   private static final ThreadLocal<StringBuilder> DOUBLE_FORMAT =
       ThreadLocal.withInitial(() -> new StringBuilder(24));
 
@@ -1478,16 +1481,27 @@ public class SuperFastExcelWriter {
 
   /** 公式表达式转义（防 XML 结构破坏） */
   private static String escapeFormula(String formula) {
-    if (formula == null) return "";
+    if (formula == null) {
+      return "";
+    }
     StringBuilder sb = new StringBuilder(formula.length());
     for (int i = 0; i < formula.length(); i++) {
       char c = formula.charAt(i);
       switch (c) {
-        case '&': sb.append("&amp;"); break;
-        case '<': sb.append("&lt;"); break;
-        case '>': sb.append("&gt;"); break;
-        case '"': sb.append("&quot;"); break;
-        default: sb.append(c);
+        case '&':
+          sb.append("&amp;");
+          break;
+        case '<':
+          sb.append("&lt;");
+          break;
+        case '>':
+          sb.append("&gt;");
+          break;
+        case '"':
+          sb.append("&quot;");
+          break;
+        default:
+          sb.append(c);
       }
     }
     return sb.toString();
@@ -1495,15 +1509,24 @@ public class SuperFastExcelWriter {
 
   /** 缓存值转义（防止 <v/> 首字符小于号等破坏 XML） */
   private static String escapeCachedValue(String v) {
-    if (v == null) return "";
+    if (v == null) {
+      return "";
+    }
     StringBuilder sb = new StringBuilder(v.length());
     for (int i = 0; i < v.length(); i++) {
       char c = v.charAt(i);
       switch (c) {
-        case '&': sb.append("&amp;"); break;
-        case '<': sb.append("&lt;"); break;
-        case '>': sb.append("&gt;"); break;
-        default: sb.append(c);
+        case '&':
+          sb.append("&amp;");
+          break;
+        case '<':
+          sb.append("&lt;");
+          break;
+        case '>':
+          sb.append("&gt;");
+          break;
+        default:
+          sb.append(c);
       }
     }
     return sb.toString();
@@ -1522,7 +1545,7 @@ public class SuperFastExcelWriter {
     while (c >= 0) {
       colRef.insert(0, (char) ('A' + c % 26));
       c = c / 26 - 1;
-      if(c < 0) {
+      if (c < 0) {
           break;
       }
     }
@@ -1688,7 +1711,7 @@ public class SuperFastExcelWriter {
     try {
       // 使用统一的列排序解析器
       List<Field> orderedFields =
-          com.njydsz.common.excel.core.util.ColumnOrderResolver.resolveOrderedFields(clazz);
+          ColumnOrderResolver.resolveOrderedFields(clazz);
       if (orderedFields.isEmpty()) {
         return;
       }
@@ -1992,12 +2015,24 @@ public class SuperFastExcelWriter {
       byte[] utf8 = value.getBytes(StandardCharsets.UTF_8);
       for (byte b : utf8) {
         switch (b) {
-          case 0x26:  out.write(AMP_BYTES);  break;  // '&'
-          case 0x3C:  out.write(LT_BYTES);   break;  // '<'
-          case 0x3E:  out.write(GT_BYTES);   break;  // '>'
-          case 0x22:  out.write(QUOT_BYTES); break;  // '"'
-          case 0x27:  out.write(APOS_BYTES); break;  // '\''
-          default:    out.write(b);          break;
+          case 0x26:
+            out.write(AMP_BYTES);
+            break; // '&'
+          case 0x3C:
+            out.write(LT_BYTES);
+            break; // '<'
+          case 0x3E:
+            out.write(GT_BYTES);
+            break; // '>'
+          case 0x22:
+            out.write(QUOT_BYTES);
+            break; // '"'
+          case 0x27:
+            out.write(APOS_BYTES);
+            break; // '\''
+          default:
+            out.write(b);
+            break;
         }
       }
     }
@@ -2011,14 +2046,14 @@ public class SuperFastExcelWriter {
   private static final byte[] SST_HEADER_PART2 = "\" uniqueCount=\""
       .getBytes(StandardCharsets.UTF_8);
   private static final byte[] SST_HEADER_FOOTER = "\">".getBytes(StandardCharsets.UTF_8);
-  private static final byte[] SI_OPEN  = "<si><t>".getBytes(StandardCharsets.UTF_8);
+  private static final byte[] SI_OPEN = "<si><t>".getBytes(StandardCharsets.UTF_8);
   private static final byte[] SI_CLOSE = "</t></si>".getBytes(StandardCharsets.UTF_8);
   private static final byte[] SST_FOOTER = "</sst>".getBytes(StandardCharsets.UTF_8);
 
   /* XML 转义实体字节常量 */
-  private static final byte[] AMP_BYTES  = "&amp;".getBytes(StandardCharsets.UTF_8);
-  private static final byte[] LT_BYTES   = "&lt;".getBytes(StandardCharsets.UTF_8);
-  private static final byte[] GT_BYTES   = "&gt;".getBytes(StandardCharsets.UTF_8);
+  private static final byte[] AMP_BYTES = "&amp;".getBytes(StandardCharsets.UTF_8);
+  private static final byte[] LT_BYTES = "&lt;".getBytes(StandardCharsets.UTF_8);
+  private static final byte[] GT_BYTES = "&gt;".getBytes(StandardCharsets.UTF_8);
   private static final byte[] QUOT_BYTES = "&quot;".getBytes(StandardCharsets.UTF_8);
   private static final byte[] APOS_BYTES = "&apos;".getBytes(StandardCharsets.UTF_8);
 }

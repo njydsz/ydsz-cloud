@@ -11,10 +11,10 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import com.njydsz.common.exception.handler.MvcExceptionHandler;
 import com.njydsz.common.test.BaseControllerMockTest;
 import com.njydsz.nextwiki.domain.vo.FileNodeVO;
 import com.njydsz.nextwiki.server.service.ChunkUploadApplicationService;
-import com.njydsz.nextwiki.web.handler.NextwikiExceptionHandler;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -45,8 +45,24 @@ class FileChunkControllerSmokeTest extends BaseControllerMockTest {
     chunkUploadService = mock(ChunkUploadApplicationService.class);
     FileChunkController controller = new FileChunkController(chunkUploadService);
     mockMvc = MockMvcBuilders.standaloneSetup(controller)
-        .setControllerAdvice(new NextwikiExceptionHandler(new MockEnvironment()))
+        .setControllerAdvice(
+            new MvcExceptionHandler(
+                new MockEnvironment(), null, absentProvider(), absentProvider(), absentProvider()))
         .build();
+  }
+
+  private static <T> org.springframework.beans.factory.ObjectProvider<T> absentProvider() {
+    return new org.springframework.beans.factory.ObjectProvider<>() {
+      @Override
+      public T getIfAvailable() {
+        return null;
+      }
+
+      @Override
+      public T getIfUnique() {
+        return null;
+      }
+    };
   }
 
   @Nested

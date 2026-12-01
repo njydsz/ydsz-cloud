@@ -182,10 +182,18 @@ public class MultiLevelCacheTemplate<K, V> {
    */
   public interface L2Storage<K, V> {
 
-    /** 存储名称（用于日志标识） */
+    /**
+     * 存储名称（用于日志标识）。
+     *
+     * @return 存储名称
+     */
     String name();
 
-    /** 当前 L2 是否可用 */
+    /**
+     * 当前 L2 是否可用。
+     *
+     * @return 是否启用
+     */
     boolean isEnabled();
 
     /**
@@ -235,7 +243,12 @@ public class MultiLevelCacheTemplate<K, V> {
     return new Builder<>();
   }
 
-  /** MultiLevelCacheTemplate 构建器 */
+  /**
+   * MultiLevelCacheTemplate 构建器。
+   *
+   * @param <K> 键类型
+   * @param <V> 值类型
+   */
   public static class Builder<K, V> {
     private String name = "mlevel-cache";
     private CacheType l1Type = CacheType.TINYLFU;
@@ -245,49 +258,88 @@ public class MultiLevelCacheTemplate<K, V> {
     private L2Storage<K, V> l2Storage;
     private Function<K, V> loader;
 
-    /** 设置缓存名称（用于监控标识和日志） */
+    /**
+     * 设置缓存名称（用于监控标识和日志）。
+     *
+     * @param name 缓存名称
+     * @return 当前构建器
+     */
     public Builder<K, V> name(String name) {
       this.name = name;
       return this;
     }
 
-    /** 设置 L1 缓存类型（TINYLFU / STRIPED，默认 TINYLFU） */
+    /**
+     * 设置 L1 缓存类型（TINYLFU / STRIPED，默认 TINYLFU）。
+     *
+     * @param type L1 缓存类型
+     * @return 当前构建器
+     */
     public Builder<K, V> l1Type(CacheType type) {
       this.l1Type = type;
       return this;
     }
 
-    /** 设置 L1 最大条目数 */
+    /**
+     * 设置 L1 最大条目数。
+     *
+     * @param maxSize 最大条目数
+     * @return 当前构建器
+     */
     public Builder<K, V> l1MaxSize(long maxSize) {
       this.l1MaxSize = maxSize;
       return this;
     }
 
-    /** 设置 L1 写入后过期时间 */
+    /**
+     * 设置 L1 写入后过期时间。
+     *
+     * @param ttl 过期时间
+     * @return 当前构建器
+     */
     public Builder<K, V> l1Ttl(Duration ttl) {
       this.l1Ttl = ttl;
       return this;
     }
 
-    /** 设置 L2 TTL */
+    /**
+     * 设置 L2 TTL。
+     *
+     * @param ttl 过期时间
+     * @return 当前构建器
+     */
     public Builder<K, V> l2Ttl(Duration ttl) {
       this.l2Ttl = ttl;
       return this;
     }
 
-    /** 设置 L2 存储 SPI 实现 */
+    /**
+     * 设置 L2 存储 SPI 实现。
+     *
+     * @param storage L2 存储实现
+     * @return 当前构建器
+     */
     public Builder<K, V> l2Storage(L2Storage<K, V> storage) {
       this.l2Storage = storage;
       return this;
     }
 
-    /** 设置数据加载器（DB 回源逻辑） */
+    /**
+     * 设置数据加载器（DB 回源逻辑）。
+     *
+     * @param loader 数据加载器
+     * @return 当前构建器
+     */
     public Builder<K, V> loader(Function<K, V> loader) {
       this.loader = loader;
       return this;
     }
 
-    /** 构建多级缓存模板 */
+    /**
+     * 构建多级缓存模板。
+     *
+     * @return 多级缓存模板实例
+     */
     public MultiLevelCacheTemplate<K, V> build() {
       return new MultiLevelCacheTemplate<>(this);
     }

@@ -120,7 +120,8 @@ public class JwtTokenService implements TokenService {
     this.tokenBlacklistService = tokenBlacklistService;
     if (snowflakeIdGenerator == null) {
       throw new IllegalStateException(
-          "SnowflakeIdGenerator Bean is missing: JWT jti depends on a distributed ID generator, please enable ydsz.util.snowflake or provide an alternative implementation");
+          "SnowflakeIdGenerator Bean is missing: JWT jti depends on a distributed ID generator,"
+              + " please enable ydsz.util.snowflake or provide an alternative implementation");
     }
     this.snowflakeIdGenerator = snowflakeIdGenerator;
     // 校验密钥非空，避免 NPE 或签名失败
@@ -317,7 +318,7 @@ public class JwtTokenService implements TokenService {
    * @param claims JWT Claims 对象
    * @return 终端类型编码（web/app/api），未声明时返回 null
    */
-  public String extractDeviceType(io.jsonwebtoken.Claims claims) {
+  public String extractDeviceType(Claims claims) {
     if (claims == null) {
       return null;
     }

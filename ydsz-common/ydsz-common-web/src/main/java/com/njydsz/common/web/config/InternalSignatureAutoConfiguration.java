@@ -1,5 +1,6 @@
 package com.njydsz.common.web.config;
 
+import jakarta.servlet.Filter;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -37,7 +38,7 @@ import com.njydsz.common.web.filter.InternalSignatureFilter;
  */
 @AutoConfiguration
 @ConditionalOnWebApplication
-@ConditionalOnClass(jakarta.servlet.Filter.class)
+@ConditionalOnClass(Filter.class)
 @ConditionalOnProperty(
     prefix = "ydsz.security.internal-sign",
     name = "enabled",

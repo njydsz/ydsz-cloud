@@ -6,6 +6,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -139,12 +140,12 @@ public class UserLoginHistoryRepositoryImpl implements UserLoginHistoryRepositor
     }
     wrapper.orderByDesc(e -> e.getCreatedAt());
 
-    // 查询总数
-    long total = userLoginHistoryMapper.selectCount(wrapper);
+    // 分页查询（MyBatis-Plus 生成参数化 LIMIT，消除字符串拼接）
+    Page<UserLoginHistory> page = new Page<>(query.getPageNum(), query.getPageSize());
+    Page<UserLoginHistory> result = userLoginHistoryMapper.selectPage(page, wrapper);
 
-    // 分页查询（追加 LIMIT）
-    wrapper.last("LIMIT " + query.getOffset() + ", " + query.getLimit());
-    List<UserLoginHistory> entities = userLoginHistoryMapper.selectList(wrapper);
+    long total = result.getTotal();
+    List<UserLoginHistory> entities = result.getRecords();
 
     // 转换并填充派生字段
     List<UserLoginHistoryVO> voList = converter.userLoginHistoryListToVO(entities);

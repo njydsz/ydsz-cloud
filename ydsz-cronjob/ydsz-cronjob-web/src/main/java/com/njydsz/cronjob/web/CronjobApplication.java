@@ -2,6 +2,7 @@ package com.njydsz.cronjob.web;
 
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 import org.springframework.context.annotation.ComponentScan;
@@ -28,7 +29,10 @@ import com.njydsz.common.safe.annotation.EnableYdszSafe;
  * @author ydsz
  * @since 26.09.24
  */
-@ComponentScan(basePackages = {"com.njydsz.cronjob", "com.njydsz.common", "com.njydsz.message.api"}, excludeFilters = @ComponentScan.Filter(type = FilterType.ANNOTATION, classes = org.springframework.boot.autoconfigure.AutoConfiguration.class))
+@ComponentScan(
+    basePackages = {"com.njydsz.cronjob", "com.njydsz.common", "com.njydsz.message.api"},
+    excludeFilters =
+        @ComponentScan.Filter(type = FilterType.ANNOTATION, classes = AutoConfiguration.class))
 @SpringBootApplication
 @EnableDiscoveryClient
 @EnableYdszAuth

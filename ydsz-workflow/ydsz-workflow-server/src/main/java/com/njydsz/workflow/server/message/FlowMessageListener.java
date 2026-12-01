@@ -9,6 +9,9 @@ import org.springframework.data.redis.connection.Message;
 import org.springframework.data.redis.connection.MessageListener;
 import org.springframework.stereotype.Component;
 
+import com.njydsz.common.auth.context.AuthContextUtils;
+import com.njydsz.common.core.context.TenantContext;
+import com.njydsz.common.core.context.TenantContextHolder;
 import com.njydsz.common.json.YdszJson;
 import com.njydsz.common.locales.util.I18n;
 import com.njydsz.workflow.server.service.FlowEventSubscriptionService;
@@ -22,6 +25,7 @@ import com.njydsz.workflow.server.service.FlowEventSubscriptionService;
  * <pre>{@code
  * {
  *   "messageName": "order_created",
+ *   "tenantId": "1",
  *   "correlationKeys": {"orderId": "12345"},
  *   "timestamp": 1700000000000
  * }
@@ -79,9 +83,23 @@ public class FlowMessageListener implements MessageListener {
         }
       }
 
-      // 调用 eventSubscriptionService 匹配并触发订阅
+      // 提取发布方租户：订阅线程无请求上下文，必须显式恢复，避免回退默认租户造成跨租户误匹配
+      String tenantId = messageMap.get("tenantId") != null
+          ? messageMap.get("tenantId").toString()
+          : AuthContextUtils.getTenantIdOrDefault();
+
+      // 调用 eventSubscriptionService 匹配并触发订阅（在发布方租户上下文中执行）
       String payload = YdszJson.toJson(messageMap);
-      int triggered = eventSubscriptionService.correlateMessage(null, messageName, correlationKey, payload);
+      TenantContext previous = TenantContextHolder.snapshot();
+      int triggered;
+      try {
+        TenantContextHolder.set(TenantContext.builder(tenantId).build());
+        triggered =
+            eventSubscriptionService.correlateMessage(
+                tenantId, messageName, correlationKey, payload);
+      } finally {
+        TenantContextHolder.set(previous);
+      }
 
       log.info(
           "[FlowMessageListener] 消息处理完成: messageName={}, correlationKey={}, triggered={}",

@@ -51,6 +51,16 @@ public class RoleRepositoryImpl implements RoleRepository {
   }
 
   @Override
+  public List<RoleVO> findByRoleCodes(Collection<String> roleCodes) {
+    if (roleCodes == null || roleCodes.isEmpty()) {
+      return Collections.emptyList();
+    }
+    LambdaQueryWrapper<Role> wrapper = new LambdaQueryWrapper<>();
+    wrapper.in(Role::getRoleCode, roleCodes);
+    return converter.roleListToVO(roleMapper.selectList(wrapper));
+  }
+
+  @Override
   public List<RoleVO> findByIds(Collection<String> ids) {
     List<Role> entities = roleMapper.selectByIds(ids);
     return converter.roleListToVO(entities);

@@ -111,7 +111,7 @@ public class MsgPreferenceRepositoryImpl implements MsgPreferenceRepository {
    * @param pageSize 每页条数，null 或 &lt;=0 表示不分页
    */
   protected void applyPagination(
-      com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<?> wrapper,
+      QueryWrapper<?> wrapper,
       Integer pageNum,
       Integer pageSize) {
     if (pageNum == null || pageSize == null || pageNum <= 0 || pageSize <= 0) {

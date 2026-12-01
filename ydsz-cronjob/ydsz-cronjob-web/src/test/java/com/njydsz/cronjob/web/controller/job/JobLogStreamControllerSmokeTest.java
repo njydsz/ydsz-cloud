@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import com.njydsz.common.test.BaseControllerMockTest;
@@ -28,6 +29,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  *
  * <p>验证 {@code produces=text/event-stream} 契约、正常订阅把 {@link LogStreamManager} 返回的 emitter 作为异步结果透出、 以及 {@code logId} 为空时 Controller 自建 emitter 而不调用 manager 的负例。
  *
+ * <p><b>装配说明：</b>SSE 端点返回 {@link SseEmitter}，MockMvc 需要显式 {@code asyncDispatch} 才能拿到异步结果；
+ * 直接 {@code getAsyncResult()} 会因异步结果尚未写入而超时。blank {@code logId} 走
+ * {@code /stream/{logId}} 时会被 Spring 的路径匹配拒绝（空路径段无法匹配 {@code {logId}}），返回 404，
+ * 因此该负例针对真实 HTTP 契约断言 404，而不是 200。
+ *
  * @author ydsz-smoke-test
  * @since 26.11.06
  */
@@ -43,7 +49,7 @@ class JobLogStreamControllerSmokeTest extends BaseControllerMockTest {
 
   @BeforeEach
   void setUp() {
-    mockMvc = standaloneSetup(controller);
+    mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
   }
 
   @Test
@@ -62,21 +68,20 @@ class JobLogStreamControllerSmokeTest extends BaseControllerMockTest {
             .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_EVENT_STREAM))
             .andReturn();
 
+    // request().asyncStarted() 通过后，MvcResult 已持有异步结果（SseEmitter）。
     assertThat(result.getAsyncResult()).isSameAs(emitter);
     verify(logStreamManager).subscribe("log-001");
   }
 
   @Test
-  @DisplayName("should skip manager when logId is blank (empty path variable)")
-  void should_skip_manager_for_blank_log_id() throws Exception {
-    MvcResult result =
-        mockMvc
-            .perform(get("/cronjob/log/stream/{logId}", "").accept(MediaType.TEXT_EVENT_STREAM))
-            .andExpect(status().isOk())
-            .andReturn();
+  @DisplayName("should reject blank logId with 404 (empty path segment cannot match {logId})")
+  void should_reject_blank_log_id() throws Exception {
+    // Controller 内的 blank 分支在真实 HTTP 下不可达：空路径段无法匹配 /stream/{logId}，
+    // Spring 直接返回 404。这里锁定真实 HTTP 契约。
+    mockMvc
+        .perform(get("/cronjob/log/stream/{logId}", "").accept(MediaType.TEXT_EVENT_STREAM))
+        .andExpect(status().isNotFound());
 
-    // Controller 自建并 complete 的 emitter 作为异步结果返回，且不触达 manager
-    assertThat(result.getAsyncResult()).isInstanceOf(SseEmitter.class);
     verify(logStreamManager, never()).subscribe(anyString());
   }
 }

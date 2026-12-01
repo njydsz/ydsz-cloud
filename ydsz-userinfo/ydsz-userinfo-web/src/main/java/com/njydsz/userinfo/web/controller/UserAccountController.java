@@ -32,6 +32,7 @@ import com.njydsz.common.locales.util.I18n;
 import com.njydsz.common.safe.annotation.SensitiveOperation;
 import com.njydsz.common.safe.idempotent.annotation.Idempotent;
 import com.njydsz.common.safe.ratelimit.annotation.RateLimit;
+import com.njydsz.common.web.util.ExportHelper;
 import com.njydsz.userinfo.domain.dto.AssignRolesDTO;
 import com.njydsz.userinfo.domain.dto.BatchUserStatusDTO;
 import com.njydsz.userinfo.domain.dto.ChangePasswordDTO;
@@ -357,7 +358,7 @@ public class UserAccountController {
   public void downloadImportTemplate(HttpServletResponse response) {
     try {
       byte[] templateBytes = userExcelService.getImportTemplate();
-      com.njydsz.common.web.util.ExportHelper.prepareExcelDownload(response, "用户导入模板.xlsx");
+      ExportHelper.prepareExcelDownload(response, "用户导入模板.xlsx");
       response.getOutputStream().write(templateBytes);
       response.getOutputStream().flush();
     } catch (IOException e) {
@@ -389,7 +390,7 @@ public class UserAccountController {
   public void exportUsers(HttpServletResponse response) {
     try {
       byte[] excelBytes = userExcelService.exportUsers();
-      com.njydsz.common.web.util.ExportHelper.prepareExcelDownload(response, "用户列表.xlsx");
+      ExportHelper.prepareExcelDownload(response, "用户列表.xlsx");
       response.getOutputStream().write(excelBytes);
       response.getOutputStream().flush();
     } catch (IOException e) {

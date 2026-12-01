@@ -38,6 +38,14 @@ public interface RoleRepository {
   Optional<RoleVO> findByRoleCode(String roleCode);
 
   /**
+   * 根据角色编码集合批量查询角色。
+   *
+   * @param roleCodes 角色编码集合
+   * @return 命中的角色列表
+   */
+  List<RoleVO> findByRoleCodes(Collection<String> roleCodes);
+
+  /**
    * 根据 ID 集合批量查询角色。
    *
    * @param ids 角色 ID 集合

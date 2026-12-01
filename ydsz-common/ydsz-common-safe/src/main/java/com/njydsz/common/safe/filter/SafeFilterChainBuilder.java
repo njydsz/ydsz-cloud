@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.function.Supplier;
 
+import jakarta.servlet.Filter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
@@ -142,7 +143,7 @@ public class SafeFilterChainBuilder {
    * @param supplier FilterRegistrationBean 供应器（仅在 enabled=true 时调用）
    * @param <T> 过滤器类型
    */
-  public record FilterRegistrationDescriptor<T extends jakarta.servlet.Filter>(
+  public record FilterRegistrationDescriptor<T extends Filter>(
       String name,
       int order,
       List<String> urlPatterns,
@@ -160,7 +161,7 @@ public class SafeFilterChainBuilder {
      * @param <T> 过滤器类型
      * @return 新的描述符实例
      */
-    public static <T extends jakarta.servlet.Filter> FilterRegistrationDescriptor<T> of(
+    public static <T extends Filter> FilterRegistrationDescriptor<T> of(
         String name,
         int order,
         List<String> urlPatterns,

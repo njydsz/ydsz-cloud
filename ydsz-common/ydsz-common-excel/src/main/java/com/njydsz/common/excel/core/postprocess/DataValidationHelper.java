@@ -45,17 +45,29 @@ public final class DataValidationHelper {
    * 数据验证条目。
    */
   public static final class DataValidation {
-    public String sqref; // 应用范围的单元格引用 "A1:A10"
+    /** 应用范围的单元格引用，如 {@code "A1:A10"}。 */
+    public String sqref;
+    /** OOXML 验证类型（list / whole / decimal / date / textLength / custom 等）。 */
     public String type;
+    /** OOXML 操作符（between / equal / greaterThan 等）。 */
     public String operator;
+    /** 公式或下限值。 */
     public String formula1;
+    /** 公式或上限值。 */
     public String formula2;
+    /** 是否忽略空白单元格。 */
     public boolean ignoreBlank;
+    /** 是否显示下拉列表。 */
     public boolean showDropdown;
+    /** 错误提示标题。 */
     public String errorTitle;
+    /** 错误提示内容。 */
     public String errorContent;
+    /** 错误提示样式（stop / warning / information）。 */
     public String errorStyle;
+    /** 输入提示标题。 */
     public String promptTitle;
+    /** 输入提示内容。 */
     public String promptContent;
 
     DataValidation(String sqref) {
@@ -70,7 +82,13 @@ public final class DataValidationHelper {
     }
   }
 
-  /** 创建列表验证（下拉框） */
+  /**
+   * 创建列表验证（下拉框）。
+   *
+   * @param sqref 应用范围的单元格引用
+   * @param items 列表项，以英文逗号分隔
+   * @return 数据验证条目
+   */
   public static DataValidation listValidation(String sqref, String items) {
     DataValidation v = new DataValidation(sqref);
     v.type = "list";
@@ -79,7 +97,16 @@ public final class DataValidationHelper {
     return v;
   }
 
-  /** 创建范围验证（数值/日期） */
+  /**
+   * 创建范围验证（数值/日期）。
+   *
+   * @param sqref 应用范围的单元格引用
+   * @param ooxmlType OOXML 验证类型
+   * @param operator OOXML 操作符
+   * @param formula1 下限值
+   * @param formula2 上限值
+   * @return 数据验证条目
+   */
   public static DataValidation rangeValidation(String sqref, String ooxmlType, String operator,
       String formula1, String formula2) {
     DataValidation v = new DataValidation(sqref);
@@ -90,7 +117,14 @@ public final class DataValidationHelper {
     return v;
   }
 
-  /** 创建文本长度验证 */
+  /**
+   * 创建文本长度验证。
+   *
+   * @param sqref 应用范围的单元格引用
+   * @param minLen 最小长度
+   * @param maxLen 最大长度
+   * @return 数据验证条目
+   */
   public static DataValidation lengthValidation(String sqref, String minLen, String maxLen) {
     DataValidation v = new DataValidation(sqref);
     v.type = "textLength";
@@ -100,7 +134,13 @@ public final class DataValidationHelper {
     return v;
   }
 
-  /** 创建自定义公式验证 */
+  /**
+   * 创建自定义公式验证。
+   *
+   * @param sqref 应用范围的单元格引用
+   * @param formula 校验公式
+   * @return 数据验证条目
+   */
   public static DataValidation customValidation(String sqref, String formula) {
     DataValidation v = new DataValidation(sqref);
     v.type = "custom";

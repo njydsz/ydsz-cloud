@@ -9,6 +9,8 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
+import com.njydsz.common.cache.spring.YdszCacheAutoConfiguration;
+
 /**
  * {@link MultiLevelCacheable} / {@link MultiLevelCacheAspect} 的 Spring Boot 自动配置。
  *
@@ -53,7 +55,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
  * @see MultiLevelCacheable
  * @see MultiLevelCacheAspect
  */
-@AutoConfiguration(after = com.njydsz.common.cache.spring.YdszCacheAutoConfiguration.class)
+@AutoConfiguration(after = YdszCacheAutoConfiguration.class)
 @ConditionalOnClass({Aspect.class, StringRedisTemplate.class})
 @ConditionalOnProperty(prefix = "ydsz.cache.multilevel", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class MultiLevelCacheAutoConfiguration {

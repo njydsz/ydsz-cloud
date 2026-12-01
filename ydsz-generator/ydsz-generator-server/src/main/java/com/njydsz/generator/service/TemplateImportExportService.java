@@ -22,11 +22,11 @@ import com.njydsz.common.json.YdszJson;
 import com.njydsz.common.locales.util.I18n;
 import com.njydsz.common.util.date.DateUtils;
 import com.njydsz.common.util.security.DigestUtils;
+import com.njydsz.generator.domain.repository.GenTemplateGroupRepository;
+import com.njydsz.generator.domain.repository.GenTemplateRepository;
 import com.njydsz.generator.entity.GenTemplate;
 import com.njydsz.generator.entity.GenTemplateGroup;
 import com.njydsz.generator.enums.TemplateFileTypeEnum;
-import com.njydsz.generator.repository.GenTemplateGroupRepository;
-import com.njydsz.generator.repository.GenTemplateRepository;
 import com.njydsz.generator.vo.TemplateZipVO;
 
 /**

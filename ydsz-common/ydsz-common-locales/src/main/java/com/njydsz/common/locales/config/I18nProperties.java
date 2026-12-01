@@ -68,7 +68,7 @@ public class I18nProperties {
    * <p>单一数据源：值由 {@link com.njydsz.common.locales.util.KnownLocaleTags#DEFAULT_SUPPORTED_TAGS} 维护。
    */
   private static final String[] DEFAULT_SUPPORTED_LOCALES =
-      com.njydsz.common.locales.util.KnownLocaleTags.DEFAULT_SUPPORTED_TAGS.toArray(new String[0]);
+      KnownLocaleTags.DEFAULT_SUPPORTED_TAGS.toArray(new String[0]);
   // 默认值即 [zh_CN, en_US]：当前项目仅支持中英文（YDIZ-I18N-007），新增语言需走需求评审
 
   /**

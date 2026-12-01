@@ -10,9 +10,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.njydsz.generator.converter.DatasourceConverter;
+import com.njydsz.generator.domain.repository.GenDatasourceRepository;
 import com.njydsz.generator.entity.GenDatasource;
 import com.njydsz.generator.enums.DbDialectEnum;
-import com.njydsz.generator.repository.GenDatasourceRepository;
 import com.njydsz.generator.vo.GenDatasourceRespVO;
 
 /**

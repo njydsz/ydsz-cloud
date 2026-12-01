@@ -272,9 +272,12 @@ class FlowDefinitionControllerSmokeTest extends BaseControllerMockTest {
               .param("flowCode", "LEAVE_APPLY"))
           .andExpect(status().isOk())
           .andExpect(jsonPath("$.code").value(SUCCESS_CODE))
-          .andExpect(jsonPath("$.data.pageNum").value(2))
-          .andExpect(jsonPath("$.data.pageSize").value(10))
-          .andExpect(jsonPath("$.data.data[0].id").value(DEF_ID));
+          // PageResponse 继承 YdszResponse，分页元信息（pageNum/pageSize/total/pages）是信封顶层字段，
+          // 与 data 平级；data 本身是列表
+          .andExpect(jsonPath("$.pageNum").value(2))
+          .andExpect(jsonPath("$.pageSize").value(10))
+          .andExpect(jsonPath("$.total").value(1))
+          .andExpect(jsonPath("$.data[0].id").value(DEF_ID));
 
       verify(definitionService).page(2, 10, "HR", "LEAVE_APPLY");
     }

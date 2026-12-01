@@ -167,6 +167,7 @@ public interface FlowRunTaskMapper extends BaseMapper<FlowRunTask> {
    * @param comment 审批意见
    * @param finishAt 完成时间
    * @param durationMs 处理耗时毫秒
+   * @param updatedBy 更新人
    * @return 受影响行数
    */
   int completeTask(
@@ -181,6 +182,7 @@ public interface FlowRunTaskMapper extends BaseMapper<FlowRunTask> {
    * 会签计数器 +1
    *
    * @param id 任务 ID
+   * @param updatedBy 更新人
    * @return 受影响行数
    */
   int incrementFinished(@Param("id") String id, @Param("updatedBy") Long updatedBy);
@@ -190,6 +192,7 @@ public interface FlowRunTaskMapper extends BaseMapper<FlowRunTask> {
    *
    * @param instanceId 流程实例 ID
    * @param taskStatus 目标取消状态
+   * @param updatedBy 更新人
    * @return 受影响行数
    */
   int cancelByInstance(
@@ -217,6 +220,7 @@ public interface FlowRunTaskMapper extends BaseMapper<FlowRunTask> {
    * @param instanceId 流程实例 ID
    * @param nodeCode 节点编码
    * @param taskStatus 目标跳过状态
+   * @param updatedBy 更新人
    * @return 受影响行数
    */
   int skipByNode(
@@ -230,6 +234,7 @@ public interface FlowRunTaskMapper extends BaseMapper<FlowRunTask> {
    *
    *
    * @param instanceId 流程实例 ID
+   * @param updatedBy 更新人
    * @return 受影响行数
    */
   int freezeByInstance(@Param("instanceId") String instanceId, @Param("updatedBy") Long updatedBy);
@@ -239,6 +244,7 @@ public interface FlowRunTaskMapper extends BaseMapper<FlowRunTask> {
    *
    *
    * @param instanceId 流程实例 ID
+   * @param updatedBy 更新人
    * @return 受影响行数
    */
   int unfreezeByInstance(@Param("instanceId") String instanceId, @Param("updatedBy") Long updatedBy);
@@ -258,6 +264,7 @@ public interface FlowRunTaskMapper extends BaseMapper<FlowRunTask> {
    *
    * @param id 任务 ID
    * @param approveFinished 会签已完成数
+   * @param updatedBy 更新人
    * @return 受影响行数
    */
   int updateApproveFinished(
@@ -272,6 +279,7 @@ public interface FlowRunTaskMapper extends BaseMapper<FlowRunTask> {
    * @param assigneeId 新办理人 ID
    * @param assigneeName 新办理人姓名
    * @param assigneeType 办理人类型
+   * @param updatedBy 更新人
    * @return 受影响行数
    */
   int updateAssignee(
@@ -366,6 +374,7 @@ public interface FlowRunTaskMapper extends BaseMapper<FlowRunTask> {
    * @param id 任务 ID
    * @param urgeCount 新的催办计数
    * @param lastUrgedAt 最近催办时间
+   * @param updatedBy 更新人
    * @return 受影响行数
    */
   int incrementUrgeCount(
@@ -380,6 +389,7 @@ public interface FlowRunTaskMapper extends BaseMapper<FlowRunTask> {
    * @param id 任务 ID
    * @param slaAction SLA 动作（AUTO_PASS/AUTO_REJECT/ESCALATE）
    * @param slaEscalated 是否已升级
+   * @param updatedBy 更新人
    * @return 受影响行数
    */
   int markSlaAction(
@@ -395,6 +405,7 @@ public interface FlowRunTaskMapper extends BaseMapper<FlowRunTask> {
    * @param userId 办理人 ID
    * @param comment 审批意见
    * @param processedAt 生效时间（补录时间）
+   * @param updatedBy 更新人
    * @return 受影响行数
    */
   int markProcessed(
@@ -411,6 +422,7 @@ public interface FlowRunTaskMapper extends BaseMapper<FlowRunTask> {
    * 不含任务状态守卫——并行会签首个办理人完成后该行即转 COMPLETED，其余办理人仍需计入票数。
    *
    * @param id 任务 ID
+   * @param updatedBy 更新人
    * @return 受影响行数；0 表示任务不存在或计数已饱和
    */
   int incrementApproveFinished(@Param("id") String id, @Param("updatedBy") Long updatedBy);
@@ -420,6 +432,7 @@ public interface FlowRunTaskMapper extends BaseMapper<FlowRunTask> {
    *
    * @param id 任务 ID
    * @param weight 本次累加的权重值
+   * @param updatedBy 更新人
    * @return 受影响行数
    */
   int incrementApproveWeight(

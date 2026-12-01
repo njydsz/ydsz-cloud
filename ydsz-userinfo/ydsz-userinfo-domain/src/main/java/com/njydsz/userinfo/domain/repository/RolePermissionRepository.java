@@ -1,5 +1,6 @@
 package com.njydsz.userinfo.domain.repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,6 +26,14 @@ public interface RolePermissionRepository {
    * @return 角色-权限关联列表
    */
   List<RolePermissionVO> findByRoleId(String roleId);
+
+  /**
+   * 根据角色 ID 集合批量查询角色-权限关联。
+   *
+   * @param roleIds 角色 ID 集合
+   * @return 角色-权限关联列表
+   */
+  List<RolePermissionVO> findByRoleIds(Collection<String> roleIds);
 
   /**
    * 根据角色 ID 查询权限 ID 列表。

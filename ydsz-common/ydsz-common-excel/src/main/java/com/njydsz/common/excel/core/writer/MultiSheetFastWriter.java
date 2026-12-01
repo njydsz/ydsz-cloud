@@ -12,6 +12,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 import com.njydsz.common.excel.annotation.ExcelProperty;
+import com.njydsz.common.excel.core.util.ColumnOrderResolver;
 import com.njydsz.common.excel.support.mh.MHFieldAccessor;
 
 import static com.njydsz.common.excel.core.writer.OoxmlPackShared.SHEET_FOOTER;
@@ -150,7 +151,7 @@ public class MultiSheetFastWriter {
 
     // 使用统一的列排序解析器（替代原 <=10000 魔法数判断）
     List<Field> orderedFields =
-        com.njydsz.common.excel.core.util.ColumnOrderResolver.resolveOrderedFields(clazz);
+        ColumnOrderResolver.resolveOrderedFields(clazz);
 
     int compactIdx = 0;
     for (Field field : orderedFields) {
@@ -262,15 +263,24 @@ public class MultiSheetFastWriter {
 
   /** 缓存值转义（防止 <v/> 首字符小于号等破坏 XML） */
   private static String escapeCachedValue(String v) {
-    if (v == null) return "";
+    if (v == null) {
+      return "";
+    }
     StringBuilder sb = new StringBuilder(v.length());
     for (int i = 0; i < v.length(); i++) {
       char c = v.charAt(i);
       switch (c) {
-        case '&': sb.append("&amp;"); break;
-        case '<': sb.append("&lt;"); break;
-        case '>': sb.append("&gt;"); break;
-        default: sb.append(c);
+        case '&':
+          sb.append("&amp;");
+          break;
+        case '<':
+          sb.append("&lt;");
+          break;
+        case '>':
+          sb.append("&gt;");
+          break;
+        default:
+          sb.append(c);
       }
     }
     return sb.toString();

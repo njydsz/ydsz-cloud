@@ -1,6 +1,8 @@
 package com.njydsz.message.web.controller;
 
+import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -12,14 +14,13 @@ import org.mockito.Mock;
 import org.springframework.http.MediaType;
 import org.springframework.http.codec.ServerSentEvent;
 import org.springframework.test.web.servlet.MockMvc;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Sinks;
 
 import com.njydsz.common.core.response.YdszResponse;
 import com.njydsz.common.test.BaseControllerMockTest;
 import com.njydsz.message.server.reactive.ReactiveEvent;
 import com.njydsz.message.server.reactive.ReactiveSseRegistry;
-
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Sinks;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -237,25 +238,60 @@ class ReactiveNotificationControllerSmokeTest extends BaseControllerMockTest {
   class StreamEvents {
 
     @Test
-    @DisplayName("订阅端点返回非空 Flux（无限 SSE 流，直接调用验证方法契约）")
-    void should_return_flux_for_stream() {
-      Flux<ServerSentEvent<ReactiveEvent>> flux = controller.streamEvents("user-001");
-      assertThat(flux).isNotNull();
+    @DisplayName("按用户过滤事件并映射为 SSE，且可有限消费")
+    void should_filter_and_map_business_event_without_infinite_wait() {
+      when(reactiveSseRegistry.getEventStream())
+          .thenReturn(
+              Flux.just(
+                  ReactiveEvent.builder()
+                      .eventId("evt-001")
+                      .eventType("notification")
+                      .targetUserId("user-001")
+                      .title("通知")
+                      .build(),
+                  ReactiveEvent.builder()
+                      .eventId("evt-002")
+                      .eventType("notification")
+                      .targetUserId("user-002")
+                      .build()));
+
+      List<ServerSentEvent<ReactiveEvent>> events =
+          controller.streamEvents("user-001").take(1).collectList().block(Duration.ofSeconds(2));
+
+      assertThat(events).hasSize(1);
+      assertThat(events.get(0).id()).isEqualTo("evt-001");
+      assertThat(events.get(0).event()).isEqualTo("notification");
+      assertThat(events.get(0).data().getTargetUserId()).isEqualTo("user-001");
     }
 
     @Test
-    @DisplayName("X-User-Id 头缺省时返回非空 Flux（可选参数绑定）")
-    void should_return_flux_when_header_absent() {
-      Flux<ServerSentEvent<ReactiveEvent>> flux = controller.streamEvents(null);
-      assertThat(flux).isNotNull();
+    @DisplayName("X-User-Id 缺省时保留 targetUserId 为空的广播事件")
+    void should_keep_broadcast_event_when_header_absent() {
+      when(reactiveSseRegistry.getEventStream())
+          .thenReturn(
+              Flux.just(
+                  ReactiveEvent.builder()
+                      .eventId("evt-broadcast")
+                      .eventType("notification")
+                      .build()));
+
+      List<ServerSentEvent<ReactiveEvent>> events =
+          controller.streamEvents(null).take(1).collectList().block(Duration.ofSeconds(2));
+
+      assertThat(events).hasSize(1);
+      assertThat(events.get(0).id()).isEqualTo("evt-broadcast");
+      assertThat(events.get(0).data().getTargetUserId()).isNull();
     }
 
     @Test
-    @DisplayName("订阅 Flux 可被消费：take(1) 在 15s 内心跳事件前完成订阅（不阻塞）")
-    void should_allow_subscribe_without_blocking() {
+    @DisplayName("注册表事件流为空时仍返回可订阅的非阻塞 Flux")
+    void should_return_non_empty_flux_without_events() {
+      when(reactiveSseRegistry.getEventStream()).thenReturn(Flux.empty());
+
       Flux<ServerSentEvent<ReactiveEvent>> flux = controller.streamEvents("user-001");
-      // 无限流：仅验证可订阅（dispose 立即完成），不等待心跳
-      flux.subscribe().dispose();
+
+      assertThat(flux).isNotNull();
+      assertThat(flux.subscribe().isDisposed()).isFalse();
     }
   }
 }

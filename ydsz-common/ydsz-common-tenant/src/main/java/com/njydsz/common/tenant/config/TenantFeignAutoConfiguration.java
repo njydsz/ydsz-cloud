@@ -10,6 +10,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 
+import com.njydsz.common.core.context.TenantContextHolder;
 import com.njydsz.common.tenant.feign.TenantContextFeignInterceptor;
 import com.njydsz.common.tenant.feign.TenantContextPropagationStrategy;
 
@@ -62,7 +63,7 @@ public class TenantFeignAutoConfiguration {
     return new TenantContextPropagationStrategy() {
       @Override
       public void propagate(Map<String, String> transportCarrier) {
-        var ctx = com.njydsz.common.core.context.TenantContextHolder.get();
+        var ctx = TenantContextHolder.get();
         if (ctx == null) {
           return;
         }

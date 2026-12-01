@@ -2,6 +2,7 @@ package com.njydsz.system.web;
 
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 import org.springframework.cloud.openfeign.EnableFeignClients;
@@ -26,7 +27,10 @@ import com.njydsz.common.safe.annotation.EnableYdszSafe;
  * @author ydsz-team
  * @since 26.10.01
  */
-@ComponentScan(basePackages = {"com.njydsz.system", "com.njydsz.common"}, excludeFilters = @ComponentScan.Filter(type = FilterType.ANNOTATION, classes = org.springframework.boot.autoconfigure.AutoConfiguration.class))
+@ComponentScan(
+    basePackages = {"com.njydsz.system", "com.njydsz.common"},
+    excludeFilters =
+        @ComponentScan.Filter(type = FilterType.ANNOTATION, classes = AutoConfiguration.class))
 @SpringBootApplication
 @EnableDiscoveryClient
 @EnableYdszAuth

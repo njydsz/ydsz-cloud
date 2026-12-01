@@ -2,9 +2,11 @@ package com.njydsz.userinfo.server.service.impl;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -29,6 +31,8 @@ import com.njydsz.userinfo.domain.repository.RoleRepository;
 import com.njydsz.userinfo.domain.vo.MenuRouteVO;
 import com.njydsz.userinfo.domain.vo.MenuTreeVO;
 import com.njydsz.userinfo.domain.vo.MenuVO;
+import com.njydsz.userinfo.domain.vo.RolePermissionVO;
+import com.njydsz.userinfo.domain.vo.RoleVO;
 import com.njydsz.userinfo.server.auth.DbRolePermissionLoader;
 import com.njydsz.userinfo.server.service.MenuService;
 
@@ -313,17 +317,47 @@ public class MenuServiceImpl implements MenuService {
    * @return 菜单权限 ID 并集（可能为空）
    */
   private Set<String> collectPermissionIds(Collection<String> roleCodes) {
-    Set<String> permissionIds = new HashSet<>(CAPACITY);
-    for (String roleCode : roleCodes) {
-      if (roleCode == null || roleCode.isBlank()) {
+    if (roleCodes == null || roleCodes.isEmpty()) {
+      return Collections.emptySet();
+    }
+
+    List<String> normalizedCodes =
+        roleCodes.stream()
+            .filter(code -> code != null && !code.isBlank())
+            .map(String::trim)
+            .distinct()
+            .toList();
+    if (normalizedCodes.isEmpty()) {
+      return Collections.emptySet();
+    }
+
+    // 批量查询角色与关联权限，避免逐角色两次查库（N+1）
+    List<RoleVO> roles = roleRepository.findByRoleCodes(normalizedCodes);
+    if (roles.isEmpty()) {
+      return Collections.emptySet();
+    }
+    Map<String, RoleVO> roleByCode =
+        roles.stream().collect(Collectors.toMap(RoleVO::getRoleCode, role -> role, (a, b) -> a));
+    Set<String> roleIds =
+        roles.stream().map(RoleVO::getId).collect(Collectors.toCollection(LinkedHashSet::new));
+    Map<String, List<String>> permissionIdsByRole =
+        rolePermissionRepository.findByRoleIds(roleIds).stream()
+            .filter(vo -> vo.getPermissionId() != null)
+            .collect(
+                Collectors.groupingBy(
+                    RolePermissionVO::getRoleId,
+                    Collectors.mapping(RolePermissionVO::getPermissionId, Collectors.toList())));
+
+    Set<String> permissionIds = new LinkedHashSet<>(CAPACITY);
+    for (String roleCode : normalizedCodes) {
+      RoleVO role = roleByCode.get(roleCode);
+      if (role == null) {
         continue;
       }
-      roleRepository
-          .findByRoleCode(roleCode.trim())
-          .ifPresent(
-              role ->
-                  permissionIds.addAll(
-                      rolePermissionRepository.findPermissionIdsByRoleId(role.getId())));
+      List<String> perms = permissionIdsByRole.get(role.getId());
+      if (perms != null) {
+        permissionIds.addAll(perms);
+      }
     }
     return permissionIds;
   }

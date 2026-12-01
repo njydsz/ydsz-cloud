@@ -8,6 +8,7 @@ import jakarta.annotation.Nonnull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import com.njydsz.common.core.context.TenantContextHolder;
 import com.njydsz.common.tenant.config.TenantProperties;
 
 /**
@@ -61,7 +62,7 @@ public class SchemaSearchPathExecutor {
     }
 
     // 仅在有租户上下文时设置；无上下文时（定时任务/内部调用）保持默认 search_path
-    var context = com.njydsz.common.core.context.TenantContextHolder.get();
+    var context = TenantContextHolder.get();
     if (context == null
         || context.isSkipIsolation()
         || context.isSuperAdmin()) {

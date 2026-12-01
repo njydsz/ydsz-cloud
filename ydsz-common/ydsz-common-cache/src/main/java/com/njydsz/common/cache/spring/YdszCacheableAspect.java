@@ -24,6 +24,7 @@ import org.springframework.util.StringUtils;
 
 import com.njydsz.common.cache.api.Cache;
 import com.njydsz.common.cache.api.CacheProtectionGuard;
+import com.njydsz.common.cache.support.CacheKeyBuilder;
 
 /**
  * {@link YdszCacheable} 注解的 AOP 切面实现。
@@ -247,7 +248,7 @@ public class YdszCacheableAspect {
 
     if (tenantKey) {
       // 租户感知：追加当前租户 ID
-      String tenant = com.njydsz.common.cache.support.CacheKeyBuilder.currentTenantId();
+      String tenant = CacheKeyBuilder.currentTenantId();
       resolved = tenant + ":" + resolved;
     }
 

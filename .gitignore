@@ -88,3 +88,10 @@ __pycache__/
 
 # ===== 本地代码备份快照（历史遗留，不再入库） =====
 data/scripts/backup_logs/
+
+# ===== 一次性临时产物（构建日志/表清单/worktree 脚本/解包目录，不入库） =====
+/A
+/entities.txt
+/.worktrees/
+/BOOT-INF/
+/work/

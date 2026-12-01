@@ -53,14 +53,14 @@ final class DddLayerArchTest {
         "com.njydsz.generator.query..",
         "com.njydsz.generator.enums..",
         "com.njydsz.generator.converter..",
-        "com.njydsz.generator.repository"
+        "com.njydsz.generator.domain.repository"
     };
 
     /** infra 层真实包（仅列 generator-infra 独有、不会与 domain/server 重名的包）。 */
     private static final String[] INFRA_PACKAGES = {
         "com.njydsz.generator.mapper..",
         "com.njydsz.generator.po..",
-        "com.njydsz.generator.repository.impl.."
+        "com.njydsz.generator.infra.repository.."
     };
 
     /** server 层真实包。 */

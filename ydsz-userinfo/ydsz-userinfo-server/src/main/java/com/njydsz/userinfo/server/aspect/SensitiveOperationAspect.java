@@ -4,6 +4,7 @@ import java.lang.reflect.Method;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
 import org.aspectj.lang.annotation.Pointcut;
@@ -51,7 +52,7 @@ public class SensitiveOperationAspect {
    * @throws BusinessException 未通过二次认证时抛出
    */
   @Before("sensitiveOperationPointcut()")
-  public void beforeSensitiveOperation(org.aspectj.lang.JoinPoint joinPoint) {
+  public void beforeSensitiveOperation(JoinPoint joinPoint) {
     MethodSignature signature = (MethodSignature) joinPoint.getSignature();
     Method method = signature.getMethod();
     SensitiveOperation annotation = method.getAnnotation(SensitiveOperation.class);

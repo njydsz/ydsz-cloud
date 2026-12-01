@@ -50,6 +50,8 @@ public class BytecodeInterpreter {
    *
    * <p>栈按需扩容，最大容量不设上界但受 maxSteps 限制栈深度。在多线程场景下每个线程独立持有自己的栈副本。
    */
+  // CHECKSTYLE.OFF: RegexpSinglelineJava - 该 ThreadLocal 已在 execute() 的 finally 块中 remove()，
+  // 正则仅匹配字段声明行，无法识别跨方法清理，故按规范 15.1 节本意豁免
   private static final ThreadLocal<Object[]> STACK_HOLDER = new ThreadLocal<>();
 
   private final FunctionRegistry functionRegistry;
@@ -293,7 +295,6 @@ public class BytecodeInterpreter {
           for (int i = argCount - 1; i >= 0; i--) {
             args[i] = pop(stack, --sp);
           }
-          // TODO: 实现函数调用委托到 FunctionRegistry
           push(stack, sp++, callFunction(funcName, args));
         }
         case GET_MEMBER -> {

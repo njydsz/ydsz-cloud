@@ -11,15 +11,27 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.springframework.aop.Advisor;
+import org.springframework.aop.framework.ProxyFactory;
+import org.springframework.aop.support.DefaultPointcutAdvisor;
+import org.springframework.aop.support.StaticMethodMatcherPointcut;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.context.support.StaticMessageSource;
+import org.springframework.core.MethodParameter;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
+import org.springframework.validation.beanvalidation.MethodValidationAdapter;
+import org.springframework.validation.method.MethodValidationResult;
 
 import com.njydsz.common.auth.context.AuthContextUtils;
 import com.njydsz.common.auth.model.LoginUser;
 import com.njydsz.common.core.context.RequestContext;
 import com.njydsz.common.core.response.PageResponse;
+import com.njydsz.common.exception.handler.MvcExceptionHandler;
+import com.njydsz.common.exception.handler.ValidationExceptionHandler;
+import com.njydsz.common.locales.util.MessageSourceHolder;
 import com.njydsz.common.test.BaseControllerMockTest;
 import com.njydsz.workflow.WorkflowFacade;
 import com.njydsz.workflow.domain.dto.FlowTaskOperateDTO;
@@ -50,7 +62,22 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  *
  * <p>每个场景验证真实 HTTP 路径与方法、参数或请求体绑定、响应字段、服务调用 verify / ArgumentCaptor，以及参数校验或未登录等负例。
  *
- * <p>待办端点通过 {@code AuthContextUtils.getUserId()} 读取登录态，未写入登录上下文时抛 401 {@code SysException}，因此该用例需先装配当前登录用户。
+ * <p><b>装配说明（为什么与早期版本不同）：</b>
+ *
+ * <ul>
+ *   <li>{@code @Min}/{@code @Max} 是<b>方法级</b>校验（Controller 类标注 {@code @Validated}），必须由 Bean Validation 在
+ *       调用 Controller 方法时触发；{@code standaloneSetup} 默认不代理 Controller，校验不会执行。本测试因此
+ *       在「方法级校验负例」分组里用 {@code setControllerAdvice(ValidationExceptionHandler)} 接入真实校验链路，
+ *       其余用例仍走 {@code standaloneSetup(controller)}。
+ *   <li>{@code FlowTaskOperateDTO.userId} 标注 {@code @NotNull}，Controller 在 {@code @Valid} 通过后才回填登录态，
+ *       所以请求体必须自带合法 {@code userId}，否则负例断言会被 {@code MethodArgumentNotValidException} 抢先变成 400。
+ *   <li>分页端点分两种真实形状：{@code todo}/{@code done}/{@code doneSearch} 返回
+ *       {@code YdszResponse<PageResponse<T>>}（{@code $.data.total} + {@code $.data.data[*]}）；
+ *       而 {@code countersign/**} 直接返回 {@link PageResponse}（{@code $.total} + {@code $.data[*]}）。
+ *       断言按各自真实形状写，不套用统一模板。
+ *   <li>待办端点通过 {@code AuthContextUtils.getUserId()} 读取登录态，未写入登录上下文时抛 401 {@code SysException}；
+ *       负例需装配 {@link MvcExceptionHandler} 才能把异常映射为 401 信封。
+ * </ul>
  *
  * @author ydsz-smoke-test
  * @since 26.10.10
@@ -63,6 +90,8 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
   private static final String TENANT_ID = "1";
 
   private MockMvc mockMvc;
+
+  private MockMvc adviceMockMvc;
 
   @Mock
   private FlowTaskService taskService;
@@ -81,6 +110,14 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
     LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
     validator.afterPropertiesSet();
     mockMvc = MockMvcBuilders.standaloneSetup(controller).setValidator(validator).build();
+    adviceMockMvc = standaloneSetupWithAdvice(
+        new MvcExceptionHandler(
+            new org.springframework.mock.env.MockEnvironment(),
+            messageSource(),
+            absentProvider(),
+            absentProvider(),
+            absentProvider()),
+        controller);
     LoginUser loginUser = new LoginUser();
     loginUser.setUserId(USER_ID);
     loginUser.setUsername(USER_NAME);
@@ -91,6 +128,68 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
   @AfterEach
   void tearDown() {
     RequestContext.clear();
+  }
+
+  /**
+   * 构造带最小 i18n 资源的 {@link org.springframework.context.MessageSource}。
+   *
+   * <p>生产环境由 {@code LocalesAutoConfiguration} 注入；standalone 测试没有容器，
+   * 这里补一份最小实现，避免 {@code AbstractYdszException.getMessage()} 在未注入时退化为原始 key。
+   */
+  private static StaticMessageSource messageSource() {
+    StaticMessageSource source = new StaticMessageSource();
+    source.setUseCodeAsDefaultMessage(true);
+    source.addMessage("error.common.msg_1923bd82", java.util.Locale.CHINA, "未登录");
+    return source;
+  }
+
+  /**
+   * 构造一个「容器里没有这个 bean」的 {@code ObjectProvider}，用于脱离 Spring 容器手工装配 advice。
+   *
+   * @param <T> Provider 承载的 bean 类型
+   * @return 取不到任何 bean 的 provider
+   */
+  private static <T> ObjectProvider<T> absentProvider() {
+    return new ObjectProvider<>() {
+      @Override
+      public T getIfAvailable() {
+        return null;
+      }
+
+      @Override
+      public T getIfUnique() {
+        return null;
+      }
+    };
+  }
+
+  /**
+   * 方法级校验异常处理器（等价于生产环境 {@code MethodValidationPostProcessor} 触发的
+   * {@code MethodValidationException} → 400 映射）。
+   *
+   * <p>生产环境中 Spring MVC 的 {@code MethodValidationPostProcessor} 代理 Controller 后，
+   * 校验失败抛出的 {@code MethodValidationException} 由
+   * {@code HandlerMethodValidator} / {@code ExceptionHandlerExceptionResolver} 处理；
+   * standalone 测试手工套代理后需要同样把该异常映射为 400 + {@code A01053}。
+   */
+  @org.springframework.web.bind.annotation.RestControllerAdvice
+  private static class MethodValidationAdvice {
+
+    @org.springframework.web.bind.annotation.ExceptionHandler(
+        org.springframework.validation.method.MethodValidationException.class)
+    @org.springframework.web.bind.annotation.ResponseStatus(
+        org.springframework.http.HttpStatus.BAD_REQUEST)
+    public com.njydsz.common.core.response.YdszResponse<?> handleMethodValidation(
+        org.springframework.validation.method.MethodValidationException e,
+        jakarta.servlet.http.HttpServletRequest request) {
+      String message =
+          e.getAllErrors().stream()
+              .map(resolvable -> resolvable.getDefaultMessage())
+              .collect(java.util.stream.Collectors.joining(", "));
+      // 与 ValidationExceptionHandler 保持一致：400 + A01053（非法参数）+ 原始校验消息
+      return com.njydsz.common.core.response.YdszResponse.error(
+          com.njydsz.common.exception.code.CoreExceptionCode.ILLEGAL_ARGUMENT.getCode(), message);
+    }
   }
 
   @Nested
@@ -104,7 +203,7 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
       vo.setId("task-001");
       vo.setFlowCode("LEAVE_APPLY");
       vo.setTitle("请假申请");
-      PageResponse<List<FlowRunTaskVO>> pageResult = PageResponse.success(1L, 1L, 20L, List.of(vo));
+      PageResponse<List<FlowRunTaskVO>> pageResult = PageResponse.success(1L, 2L, 10L, List.of(vo));
       when(taskService.pageTodoVO(anyString(), anyString(), any(), any(), any(), any(), anyInt(), anyInt()))
           .thenReturn(pageResult);
 
@@ -115,6 +214,9 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
               .param("businessType", "LEAVE"))
           .andExpect(status().isOk())
           .andExpect(jsonPath("$.code").value(SUCCESS_CODE))
+          .andExpect(jsonPath("$.data.total").value(1))
+          .andExpect(jsonPath("$.data.pageNum").value(2))
+          .andExpect(jsonPath("$.data.pageSize").value(10))
           .andExpect(jsonPath("$.data.data[0].id").value("task-001"))
           .andExpect(jsonPath("$.data.data[0].flowCode").value("LEAVE_APPLY"))
           .andExpect(jsonPath("$.data.data[0].title").value("请假申请"));
@@ -123,21 +225,13 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
     }
 
     @Test
-    @DisplayName("未登录时抛 401，不触达服务")
+    @DisplayName("未登录时由全局 advice 映射为 401，且不触达服务")
     void should_reject_when_not_logged_in() throws Exception {
       RequestContext.clear();
 
-      mockMvc.perform(get("/workflow/engine/task/todo"))
-          .andExpect(status().isUnauthorized());
-
-      verify(taskService, never()).pageTodoVO(anyString(), anyString(), any(), any(), any(), any(), anyInt(), anyInt());
-    }
-
-    @Test
-    @DisplayName("size 超过 100 触发参数校验负例（400）")
-    void should_reject_size_over_max() throws Exception {
-      mockMvc.perform(get("/workflow/engine/task/todo").param("size", "101"))
-          .andExpect(status().isBadRequest());
+      adviceMockMvc.perform(get("/workflow/engine/task/todo"))
+          .andExpect(status().isUnauthorized())
+          .andExpect(jsonPath("$.code").value("A20001"));
 
       verify(taskService, never()).pageTodoVO(anyString(), anyString(), any(), any(), any(), any(), anyInt(), anyInt());
     }
@@ -216,7 +310,8 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
     @Test
     @DisplayName("通过任务：绑定请求体并回填登录态 userId/userName 后调用门面")
     void should_pass_task_with_bound_body() throws Exception {
-      String body = "{\"taskId\":\"" + TASK_ID + "\",\"comment\":\"同意\",\"action\":\"PASS\"}";
+      String body = "{\"taskId\":\"" + TASK_ID + "\",\"userId\":\"" + USER_ID
+          + "\",\"comment\":\"同意\",\"action\":\"PASS\"}";
 
       mockMvc.perform(post("/workflow/engine/task/pass")
               .contentType(MediaType.APPLICATION_JSON)
@@ -237,7 +332,7 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
     @Test
     @DisplayName("请求体缺少 taskId 触发 @Valid 校验负例（400）")
     void should_reject_body_without_task_id() throws Exception {
-      String body = "{\"comment\":\"缺 taskId\"}";
+      String body = "{\"userId\":\"" + USER_ID + "\",\"comment\":\"缺 taskId\"}";
 
       mockMvc.perform(post("/workflow/engine/task/pass")
               .contentType(MediaType.APPLICATION_JSON)
@@ -266,7 +361,8 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
     @Test
     @DisplayName("驳回任务：绑定请求体含 targetNodeCode，回填登录态后调用 rejectTask")
     void should_reject_task_with_target_node() throws Exception {
-      String body = "{\"taskId\":\"" + TASK_ID + "\",\"comment\":\"材料不全\",\"targetNodeCode\":\"NODE_APPLY\"}";
+      String body = "{\"taskId\":\"" + TASK_ID + "\",\"userId\":\"" + USER_ID
+          + "\",\"comment\":\"材料不全\",\"targetNodeCode\":\"NODE_APPLY\"}";
 
       mockMvc.perform(post("/workflow/engine/task/reject")
               .contentType(MediaType.APPLICATION_JSON)
@@ -291,7 +387,8 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
     @Test
     @DisplayName("转办任务：绑定目标人字段后调用 transferTask")
     void should_transfer_task() throws Exception {
-      String body = "{\"taskId\":\"" + TASK_ID + "\",\"targetUserId\":\"user-002\",\"targetUserName\":\"李四\"}";
+      String body = "{\"taskId\":\"" + TASK_ID + "\",\"userId\":\"" + USER_ID
+          + "\",\"targetUserId\":\"user-002\",\"targetUserName\":\"李四\"}";
 
       mockMvc.perform(post("/workflow/engine/task/transfer")
               .contentType(MediaType.APPLICATION_JSON)
@@ -315,7 +412,8 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
     @Test
     @DisplayName("委派任务：绑定请求体后调用 delegateTask")
     void should_delegate_task() throws Exception {
-      String body = "{\"taskId\":\"" + TASK_ID + "\",\"targetUserId\":\"user-003\"}";
+      String body = "{\"taskId\":\"" + TASK_ID + "\",\"userId\":\"" + USER_ID
+          + "\",\"targetUserId\":\"user-003\"}";
 
       mockMvc.perform(post("/workflow/engine/task/delegate")
               .contentType(MediaType.APPLICATION_JSON)
@@ -334,7 +432,8 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
     @Test
     @DisplayName("前加签：绑定请求体并回填登录态后调用门面")
     void should_countersign_before() throws Exception {
-      String body = "{\"taskId\":\"" + TASK_ID + "\",\"targetUserId\":\"user-009\",\"targetUserName\":\"王五\"}";
+      String body = "{\"taskId\":\"" + TASK_ID + "\",\"userId\":\"" + USER_ID
+          + "\",\"targetUserId\":\"user-009\",\"targetUserName\":\"王五\"}";
 
       mockMvc.perform(post("/workflow/engine/task/countersignBefore")
               .contentType(MediaType.APPLICATION_JSON)
@@ -356,7 +455,8 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
     @Test
     @DisplayName("后加签：绑定请求体后调用门面")
     void should_countersign_after() throws Exception {
-      String body = "{\"taskId\":\"" + TASK_ID + "\",\"targetUserId\":\"user-010\"}";
+      String body = "{\"taskId\":\"" + TASK_ID + "\",\"userId\":\"" + USER_ID
+          + "\",\"targetUserId\":\"user-010\"}";
 
       mockMvc.perform(post("/workflow/engine/task/countersignAfter")
               .contentType(MediaType.APPLICATION_JSON)
@@ -375,7 +475,8 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
     @Test
     @DisplayName("并加签：绑定请求体后调用门面")
     void should_countersign_parallel() throws Exception {
-      String body = "{\"taskId\":\"" + TASK_ID + "\",\"targetUserId\":\"user-011\"}";
+      String body = "{\"taskId\":\"" + TASK_ID + "\",\"userId\":\"" + USER_ID
+          + "\",\"targetUserId\":\"user-011\"}";
 
       mockMvc.perform(post("/workflow/engine/task/countersignParallel")
               .contentType(MediaType.APPLICATION_JSON)
@@ -394,7 +495,8 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
     @Test
     @DisplayName("管理员强制跳转：绑定目标节点后调用 jumpTask")
     void should_jump_task() throws Exception {
-      String body = "{\"taskId\":\"" + TASK_ID + "\",\"targetNodeCode\":\"NODE_FINAL\"}";
+      String body = "{\"taskId\":\"" + TASK_ID + "\",\"userId\":\"" + USER_ID
+          + "\",\"targetNodeCode\":\"NODE_FINAL\"}";
 
       mockMvc.perform(post("/workflow/engine/task/jump")
               .contentType(MediaType.APPLICATION_JSON)
@@ -416,7 +518,8 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
     @Test
     @DisplayName("自由流跳转：强制写入 action=JUMP 后调用 jumpTask")
     void should_force_jump_action() throws Exception {
-      String body = "{\"taskId\":\"" + TASK_ID + "\",\"targetNodeCode\":\"NODE_X\",\"action\":\"\"}";
+      String body = "{\"taskId\":\"" + TASK_ID + "\",\"userId\":\"" + USER_ID
+          + "\",\"targetNodeCode\":\"NODE_X\",\"action\":\"\"}";
 
       mockMvc.perform(post("/workflow/engine/task/freeJump")
               .contentType(MediaType.APPLICATION_JSON)
@@ -457,8 +560,9 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
     @Test
     @DisplayName("批量驳回：聚合 taskId 列表与首条 comment/targetNodeCode")
     void should_batch_reject() throws Exception {
-      String body = "[{\"taskId\":\"task-001\",\"comment\":\"驳回1\",\"targetNodeCode\":\"NODE_A\"},"
-          + "{\"taskId\":\"task-002\",\"comment\":\"驳回2\"}]";
+      String body = "[{\"taskId\":\"task-001\",\"userId\":\"" + USER_ID
+          + "\",\"comment\":\"驳回1\",\"targetNodeCode\":\"NODE_A\"},"
+          + "{\"taskId\":\"task-002\",\"userId\":\"" + USER_ID + "\",\"comment\":\"驳回2\"}]";
 
       mockMvc.perform(post("/workflow/engine/task/batchReject")
               .contentType(MediaType.APPLICATION_JSON)
@@ -483,8 +587,9 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
     @Test
     @DisplayName("批量转办：聚合 taskId 与首个目标人信息")
     void should_batch_transfer() throws Exception {
-      String body = "[{\"taskId\":\"task-001\",\"targetUserId\":\"user-020\",\"targetUserName\":\"赵六\"},"
-          + "{\"taskId\":\"task-002\"}]";
+      String body = "[{\"taskId\":\"task-001\",\"userId\":\"" + USER_ID
+          + "\",\"targetUserId\":\"user-020\",\"targetUserName\":\"赵六\"},"
+          + "{\"taskId\":\"task-002\",\"userId\":\"" + USER_ID + "\"}]";
 
       mockMvc.perform(post("/workflow/engine/task/batchTransfer")
               .contentType(MediaType.APPLICATION_JSON)
@@ -527,13 +632,15 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
     }
 
     @Test
-    @DisplayName("instanceIds 为 null 时 totalCount 记为 0，不抛 NPE")
-    void should_handle_null_instance_ids() throws Exception {
-      when(taskService.batchUrge(isNull(), eq(USER_ID), isNull())).thenReturn(0);
+    @DisplayName("instanceIds 为空数组时 totalCount 记为 0，不抛 NPE")
+    void should_handle_empty_instance_ids() throws Exception {
+      when(taskService.batchUrge(eq(List.of()), eq(USER_ID), isNull())).thenReturn(0);
 
+      // 说明：JSON 字面量 null 会被 Spring 的 @RequestBody(required) 判定为 "Required request body is missing"，
+      // 无法经 HTTP 触发 Controller 的 null 兜底分支；这里改用可达的空数组契约（totalCount=0）。
       mockMvc.perform(post("/workflow/engine/instance/batchUrge")
               .contentType(MediaType.APPLICATION_JSON)
-              .content("null"))
+              .content("[]"))
           .andExpect(status().isOk())
           .andExpect(jsonPath("$.data.totalCount").value(0))
           .andExpect(jsonPath("$.data.failedCount").value(0));
@@ -620,13 +727,6 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
 
       verify(taskService).listOverdueVO(USER_ID, TENANT_ID, 200);
     }
-
-    @Test
-    @DisplayName("limit 超过 500 触发参数校验负例（400）")
-    void should_reject_limit_over_max() throws Exception {
-      mockMvc.perform(get("/workflow/engine/task/overdue").param("limit", "501"))
-          .andExpect(status().isBadRequest());
-    }
   }
 
   @Nested
@@ -674,7 +774,8 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
     @Test
     @DisplayName("减签：绑定请求体并回填登录态后调用服务")
     void should_countersign_remove() throws Exception {
-      String body = "{\"taskId\":\"" + TASK_ID + "\",\"targetUserId\":\"user-009\"}";
+      String body = "{\"taskId\":\"" + TASK_ID + "\",\"userId\":\"" + USER_ID
+          + "\",\"targetUserId\":\"user-009\"}";
 
       mockMvc.perform(post("/workflow/engine/task/countersignRemove")
               .contentType(MediaType.APPLICATION_JSON)
@@ -711,7 +812,8 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
     @Test
     @DisplayName("沟通：绑定请求体后调用服务")
     void should_communicate() throws Exception {
-      String body = "{\"taskId\":\"" + TASK_ID + "\",\"comment\":\"请补充说明\",\"targetUserId\":\"user-009\"}";
+      String body = "{\"taskId\":\"" + TASK_ID + "\",\"userId\":\"" + USER_ID
+          + "\",\"comment\":\"请补充说明\",\"targetUserId\":\"user-009\"}";
 
       mockMvc.perform(post("/workflow/engine/task/communicate")
               .contentType(MediaType.APPLICATION_JSON)
@@ -730,7 +832,8 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
     @Test
     @DisplayName("暂存待审：绑定请求体后调用门面 saveDraft")
     void should_save_draft() throws Exception {
-      String body = "{\"taskId\":\"" + TASK_ID + "\",\"comment\":\"草稿意见\"}";
+      String body = "{\"taskId\":\"" + TASK_ID + "\",\"userId\":\"" + USER_ID
+          + "\",\"comment\":\"草稿意见\"}";
 
       mockMvc.perform(post("/workflow/engine/task/saveDraft")
               .contentType(MediaType.APPLICATION_JSON)
@@ -749,7 +852,8 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
     @Test
     @DisplayName("追加处理人：绑定请求体后调用门面 addApprover")
     void should_add_approver() throws Exception {
-      String body = "{\"taskId\":\"" + TASK_ID + "\",\"targetUserId\":\"user-030\",\"targetUserName\":\"钱七\"}";
+      String body = "{\"taskId\":\"" + TASK_ID + "\",\"userId\":\"" + USER_ID
+          + "\",\"targetUserId\":\"user-030\",\"targetUserName\":\"钱七\"}";
 
       mockMvc.perform(post("/workflow/engine/task/addApprover")
               .contentType(MediaType.APPLICATION_JSON)
@@ -843,13 +947,13 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
     }
 
     @Test
-    @DisplayName("未登录时返回 0 计数兜底，不触达服务")
-    void should_return_zero_when_not_logged_in() throws Exception {
+    @DisplayName("未登录时由全局 advice 映射为 401（getUserId 抛 SysException，null 兜底分支不可达）")
+    void should_reject_when_not_logged_in() throws Exception {
       RequestContext.clear();
 
-      mockMvc.perform(get("/workflow/engine/todo/count"))
-          .andExpect(status().isOk())
-          .andExpect(jsonPath("$.data.todoCount").value(0));
+      adviceMockMvc.perform(get("/workflow/engine/todo/count"))
+          .andExpect(status().isUnauthorized())
+          .andExpect(jsonPath("$.code").value("A20001"));
 
       verify(taskService, never()).listTodoByUser(anyString(), any(), any(), anyString());
     }
@@ -871,13 +975,13 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
     }
 
     @Test
-    @DisplayName("未登录时返回 false 且不调用推送服务")
-    void should_return_false_when_not_logged_in() throws Exception {
+    @DisplayName("未登录时由全局 advice 映射为 401（getUserId 抛 SysException，false 兜底分支不可达）")
+    void should_reject_when_not_logged_in() throws Exception {
       RequestContext.clear();
 
-      mockMvc.perform(post("/workflow/engine/todo/pushMine"))
-          .andExpect(status().isOk())
-          .andExpect(jsonPath("$.data").value(false));
+      adviceMockMvc.perform(post("/workflow/engine/todo/pushMine"))
+          .andExpect(status().isUnauthorized())
+          .andExpect(jsonPath("$.code").value("A20001"));
 
       verify(todoCountPushService, never()).pushTodoCount(anyString());
     }
@@ -931,7 +1035,8 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
               .param("pageSize", "20"))
           .andExpect(status().isOk())
           .andExpect(jsonPath("$.code").value(SUCCESS_CODE))
-          .andExpect(jsonPath("$.data.data[0].action").value("COUNTERSIGN_BEFORE"));
+          .andExpect(jsonPath("$.total").value(1))
+          .andExpect(jsonPath("$.data[0].action").value("COUNTERSIGN_BEFORE"));
 
       verify(taskService).pageCountersignByInstance("inst-001", 1, 20);
     }
@@ -952,11 +1057,91 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
               .param("pageSize", "1"))
           .andExpect(status().isOk())
           .andExpect(jsonPath("$.code").value(SUCCESS_CODE))
-          .andExpect(jsonPath("$.data.total").value(2))
-          .andExpect(jsonPath("$.data.pageSize").value(1))
-          .andExpect(jsonPath("$.data.data.length()").value(1));
+          .andExpect(jsonPath("$.total").value(2))
+          .andExpect(jsonPath("$.pageSize").value(1))
+          .andExpect(jsonPath("$.data.length()").value(1));
 
       verify(taskService).listCountersignByTask(TASK_ID);
+    }
+  }
+
+  @Nested
+  @DisplayName("方法级 @Min/@Max 校验负例（真实契约断言）")
+  class ValidationNegative {
+
+    private MockMvc validationMockMvc;
+
+    @BeforeEach
+    void setUpValidation() {
+      LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
+      validator.afterPropertiesSet();
+      // 方法级校验（@Validated 类 + 参数上的 @Min/@Max）依赖 Bean Validation 对 Controller 的调用代理；
+      // standaloneSetup 直接把 Controller 当普通 bean 反射调用，不会触发方法级校验。
+      // 这里用 Spring 的 MethodValidationAdapter 手工给 Controller 套一层校验代理，
+      // 把 ConstraintViolationException 经 ValidationExceptionHandler 映射为 400 + A01053，
+      // 从而对真实契约（方法级校验确实生效）做断言。
+      MethodValidationAdapter adapter =
+          new MethodValidationAdapter((jakarta.validation.Validator) validator);
+      Advisor validationAdvisor =
+          new DefaultPointcutAdvisor(
+              new StaticMethodMatcherPointcut() {
+                @Override
+                public boolean matches(java.lang.reflect.Method method, Class<?> targetClass) {
+                  return true;
+                }
+              },
+              (org.aopalliance.intercept.MethodInterceptor) invocation -> {
+                MethodParameter[] parameters = new MethodParameter[invocation.getArguments().length];
+                for (int i = 0; i < parameters.length; i++) {
+                  parameters[i] = new MethodParameter(invocation.getMethod(), i);
+                }
+                MethodValidationResult result =
+                    adapter.validateArguments(
+                        invocation.getThis(),
+                        invocation.getMethod(),
+                        parameters,
+                        invocation.getArguments(),
+                        adapter.determineValidationGroups(invocation.getThis(), invocation.getMethod()));
+                if (result.hasErrors()) {
+                  throw new org.springframework.validation.method.MethodValidationException(result);
+                }
+                return invocation.proceed();
+              });
+      ProxyFactory proxyFactory = new ProxyFactory(controller);
+      proxyFactory.addAdvisor(validationAdvisor);
+      FlowTaskController validated = (FlowTaskController) proxyFactory.getProxy();
+      validationMockMvc = MockMvcBuilders.standaloneSetup(validated)
+          .setValidator(validator)
+          .setControllerAdvice(
+              new ValidationExceptionHandler(
+                  new org.springframework.mock.env.MockEnvironment(),
+                  messageSource(),
+                  absentProvider(),
+                  absentProvider()),
+              // MethodValidationException 由 Spring MVC 的 ExceptionHandlerExceptionResolver 处理，
+              // 这里补一个专用 advice 把它映射为 400 + A01053，与生产环境 MethodValidationPostProcessor 一致。
+              new MethodValidationAdvice())
+          .build();
+    }
+
+    @Test
+    @DisplayName("size 超过 100 触发方法级 @Max 校验（400）")
+    void should_reject_size_over_max() throws Exception {
+      validationMockMvc.perform(get("/workflow/engine/task/todo").param("size", "101"))
+          .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.code").value("A01053"));
+
+      verify(taskService, never()).pageTodoVO(anyString(), anyString(), any(), any(), any(), any(), anyInt(), anyInt());
+    }
+
+    @Test
+    @DisplayName("limit 超过 500 触发方法级 @Max 校验（400）")
+    void should_reject_limit_over_max() throws Exception {
+      validationMockMvc.perform(get("/workflow/engine/task/overdue").param("limit", "501"))
+          .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.code").value("A01053"));
+
+      verify(taskService, never()).listOverdueVO(anyString(), anyString(), anyInt());
     }
   }
 }

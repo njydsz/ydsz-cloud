@@ -11,7 +11,9 @@ import org.springframework.beans.factory.NoSuchBeanDefinitionException;
 import org.springframework.context.ApplicationContext;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import com.njydsz.common.json.spring.JsonHttpMessageConverter;
 import com.njydsz.common.test.BaseControllerMockTest;
 import com.njydsz.cronjob.domain.job.MapContext;
 import com.njydsz.cronjob.domain.job.MapProcessor;
@@ -46,6 +48,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  *
  * <p>验证请求体绑定（{@link RemoteTaskRequest} / {@link RemoteSubTaskRequest}）、成功响应信封字段、 参数校验负例（{@code A10002}），以及「执行异常吞掉返回 success(null)」的契约语义。
  *
+ * <p><b>序列化说明：</b>{@code ProcessResult} 的布尔字段名为 {@code isSuccess}（YDIZ-OOP-006），
+ * 生产环境由 {@code JsonHttpMessageConverter}（YdszJson）序列化为 {@code "isSuccess"}；
+ * standalone MockMvc 默认装配 Jackson 转换器，会把 {@code isSuccess()} 规范化为 {@code "success"}。
+ * 本测试显式装配 {@link
+ * com.njydsz.common.json.spring.JsonHttpMessageConverter}，使断言针对真实生产报文形状。
+ *
  * @author ydsz-smoke-test
  * @since 26.11.06
  */
@@ -64,7 +72,10 @@ class InternalJobControllerSmokeTest extends BaseControllerMockTest {
 
   @BeforeEach
   void setUp() {
-    mockMvc = standaloneSetup(controller);
+    // 生产环境走 YdszJson 转换器；standalone 默认是 Jackson，会把 isSuccess 规范化成 success。
+    mockMvc = MockMvcBuilders.standaloneSetup(controller)
+        .setMessageConverters(new JsonHttpMessageConverter())
+        .build();
   }
 
   private RemoteTaskRequest taskRequest(String jobKey) {

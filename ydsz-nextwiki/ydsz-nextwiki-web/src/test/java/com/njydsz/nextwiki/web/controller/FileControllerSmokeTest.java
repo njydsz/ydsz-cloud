@@ -15,11 +15,11 @@ import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
 import com.njydsz.common.core.response.PageResponse;
 import com.njydsz.common.core.response.YdszResponse;
+import com.njydsz.common.exception.handler.MvcExceptionHandler;
 import com.njydsz.common.test.BaseControllerMockTest;
 import com.njydsz.nextwiki.domain.vo.FileNodeVO;
 import com.njydsz.nextwiki.server.metrics.NextwikiMetrics;
 import com.njydsz.nextwiki.server.service.FileApplicationService;
-import com.njydsz.nextwiki.web.handler.NextwikiExceptionHandler;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -60,8 +60,24 @@ class FileControllerSmokeTest extends BaseControllerMockTest {
     validator.afterPropertiesSet();
     mockMvc = MockMvcBuilders.standaloneSetup(controller)
         .setValidator(validator)
-        .setControllerAdvice(new NextwikiExceptionHandler(new MockEnvironment()))
+        .setControllerAdvice(
+            new MvcExceptionHandler(
+                new MockEnvironment(), null, absentProvider(), absentProvider(), absentProvider()))
         .build();
+  }
+
+  private static <T> org.springframework.beans.factory.ObjectProvider<T> absentProvider() {
+    return new org.springframework.beans.factory.ObjectProvider<>() {
+      @Override
+      public T getIfAvailable() {
+        return null;
+      }
+
+      @Override
+      public T getIfUnique() {
+        return null;
+      }
+    };
   }
 
   @Nested

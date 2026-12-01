@@ -20,13 +20,13 @@ import org.springframework.transaction.annotation.Transactional;
 import com.njydsz.common.exception.custom.SysException;
 import com.njydsz.common.locales.util.I18n;
 import com.njydsz.common.util.string.StringUtils;
+import com.njydsz.generator.domain.repository.GenColumnMetaRepository;
+import com.njydsz.generator.domain.repository.GenTableMetaRepository;
 import com.njydsz.generator.engine.GeneratorTypeMapper;
 import com.njydsz.generator.entity.GenColumnMeta;
 import com.njydsz.generator.entity.GenDatasource;
 import com.njydsz.generator.entity.GenTableMeta;
 import com.njydsz.generator.enums.DbDialectEnum;
-import com.njydsz.generator.repository.GenColumnMetaRepository;
-import com.njydsz.generator.repository.GenTableMetaRepository;
 
 /**
  * 表&列元数据领域服务。

@@ -16,8 +16,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.njydsz.common.locales.util.I18n;
+import com.njydsz.generator.domain.repository.GenTemplateRepository;
 import com.njydsz.generator.entity.GenTemplate;
-import com.njydsz.generator.repository.GenTemplateRepository;
 import com.njydsz.generator.vo.DiffLineVO;
 import com.njydsz.generator.vo.TemplateValidateVO;
 
@@ -236,10 +236,20 @@ public class TemplateService {
   public List<DiffLineVO> diffTemplate(String oldContent, String newContent) {
     String[] oldLines = oldContent == null ? new String[0] : oldContent.split("\n", -1);
     String[] newLines = newContent == null ? new String[0] : newContent.split("\n", -1);
+    int[][] lcs = buildLcsTable(oldLines, newLines);
+    return backtrackDiffLines(oldLines, newLines, lcs);
+  }
+
+  /**
+   * 构建 LCS 长度表（动态规划）。
+   *
+   * @param oldLines 旧内容行数组
+   * @param newLines 新内容行数组
+   * @return LCS 长度表
+   */
+  private int[][] buildLcsTable(String[] oldLines, String[] newLines) {
     int oldLen = oldLines.length;
     int newLen = newLines.length;
-
-    // 动态规划求 LCS 长度表
     int[][] lcs = new int[oldLen + 1][newLen + 1];
     for (int i = oldLen - 1; i >= 0; i--) {
       for (int j = newLen - 1; j >= 0; j--) {
@@ -250,8 +260,20 @@ public class TemplateService {
         }
       }
     }
+    return lcs;
+  }
 
-    // 回溯生成 diff
+  /**
+   * 回溯 LCS 长度表生成差异行。
+   *
+   * @param oldLines 旧内容行数组
+   * @param newLines 新内容行数组
+   * @param lcs LCS 长度表
+   * @return 差异行列表
+   */
+  private List<DiffLineVO> backtrackDiffLines(String[] oldLines, String[] newLines, int[][] lcs) {
+    int oldLen = oldLines.length;
+    int newLen = newLines.length;
     List<DiffLineVO> diffLines = new ArrayList<>(Math.max(oldLen, newLen));
     int i = 0;
     int j = 0;

@@ -10,6 +10,7 @@ import io.opentelemetry.sdk.resources.Resource;
 import io.opentelemetry.sdk.trace.SpanProcessor;
 import io.opentelemetry.sdk.trace.export.SpanExporter;
 import io.opentelemetry.sdk.trace.samplers.Sampler;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
@@ -314,7 +315,7 @@ public class OtelAutoConfiguration {
    *
    * @param sentryProperties 监控配置
    */
-  @jakarta.annotation.PostConstruct
+  @PostConstruct
   public void validateConfigConsistency(SentryProperties sentryProperties) {
     SentryProperties.OtelConfig otelConfig = sentryProperties.getTracing().getOtel();
     if (otelConfig.isEnabled()) {

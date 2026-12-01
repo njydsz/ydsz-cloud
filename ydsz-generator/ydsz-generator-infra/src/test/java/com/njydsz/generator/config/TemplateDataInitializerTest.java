@@ -6,10 +6,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import com.njydsz.generator.domain.repository.GenTemplateGroupRepository;
+import com.njydsz.generator.domain.repository.GenTemplateRepository;
 import com.njydsz.generator.entity.GenTemplate;
 import com.njydsz.generator.entity.GenTemplateGroup;
-import com.njydsz.generator.repository.GenTemplateGroupRepository;
-import com.njydsz.generator.repository.GenTemplateRepository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;

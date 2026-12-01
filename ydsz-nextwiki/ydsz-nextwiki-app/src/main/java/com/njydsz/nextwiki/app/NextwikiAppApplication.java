@@ -1,6 +1,7 @@
 package com.njydsz.nextwiki.app;
 
 import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 import org.springframework.cloud.openfeign.EnableFeignClients;
@@ -22,7 +23,10 @@ import org.springframework.context.annotation.FilterType;
  * @author ydsz-team
  * @since 26.10.01
  */
-@ComponentScan(basePackages = {"com.njydsz.nextwiki", "com.njydsz.common"}, excludeFilters = @ComponentScan.Filter(type = FilterType.ANNOTATION, classes = org.springframework.boot.autoconfigure.AutoConfiguration.class))
+@ComponentScan(
+    basePackages = {"com.njydsz.nextwiki", "com.njydsz.common"},
+    excludeFilters =
+        @ComponentScan.Filter(type = FilterType.ANNOTATION, classes = AutoConfiguration.class))
 @SpringBootApplication
 @EnableDiscoveryClient
 @EnableFeignClients(basePackages = "com.njydsz.nextwiki.api.client")

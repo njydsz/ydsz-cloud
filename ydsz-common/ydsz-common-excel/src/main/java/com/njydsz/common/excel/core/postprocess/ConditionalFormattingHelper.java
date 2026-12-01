@@ -37,11 +37,17 @@ public final class ConditionalFormattingHelper {
 
   /** 条件格式规则 */
   public static final class ConditionalRule {
+    /** 应用范围的单元格引用。 */
     public String sqref;
+    /** OOXML 规则类型（cellIs / containsText / notContainsText / colorScale）。 */
     public String type;
+    /** OOXML 比较操作符。 */
     public String operator;
+    /** 比较公式或文本。 */
     public String formula;
-    public String color; // ARGB 格式 如 "FFFF0000"（红）
+    /** 颜色，ARGB 格式如 {@code "FFFF0000"}（红）。 */
+    public String color;
+    /** 规则优先级，数值越小越优先。 */
     public int priority = 1;
 
     ConditionalRule(String sqref) {
@@ -49,7 +55,15 @@ public final class ConditionalFormattingHelper {
     }
   }
 
-  /** 创建单元格值比较规则 */
+  /**
+   * 创建单元格值比较规则。
+   *
+   * @param sqref 应用范围的单元格引用
+   * @param operator OOXML 比较操作符
+   * @param value 比较值
+   * @param color 命中时颜色（ARGB）
+   * @return 条件格式规则
+   */
   public static ConditionalRule cellValueRule(String sqref, String operator, String value,
       String color) {
     ConditionalRule r = new ConditionalRule(sqref);
@@ -60,7 +74,14 @@ public final class ConditionalFormattingHelper {
     return r;
   }
 
-  /** 创建文本包含规则 */
+  /**
+   * 创建文本包含规则。
+   *
+   * @param sqref 应用范围的单元格引用
+   * @param text 待匹配文本
+   * @param color 命中时颜色（ARGB）
+   * @return 条件格式规则
+   */
   public static ConditionalRule textContainsRule(String sqref, String text, String color) {
     ConditionalRule r = new ConditionalRule(sqref);
     r.type = "containsText";
@@ -70,7 +91,13 @@ public final class ConditionalFormattingHelper {
     return r;
   }
 
-  /** 创建空值规则 */
+  /**
+   * 创建空值规则。
+   *
+   * @param sqref 应用范围的单元格引用
+   * @param color 命中时颜色（ARGB）
+   * @return 条件格式规则
+   */
   public static ConditionalRule isBlankRule(String sqref, String color) {
     ConditionalRule r = new ConditionalRule(sqref);
     r.type = "notContainsText";
@@ -80,7 +107,13 @@ public final class ConditionalFormattingHelper {
     return r;
   }
 
-  /** 应用范围着色规则 (color scale) */
+  /**
+   * 应用范围着色规则（color scale）。
+   *
+   * @param sqref 应用范围的单元格引用
+   * @param color 渐变起始颜色（ARGB）
+   * @return 条件格式规则
+   */
   public static ConditionalRule colorScaleRule(String sqref, String color) {
     ConditionalRule r = new ConditionalRule(sqref);
     r.type = "colorScale";

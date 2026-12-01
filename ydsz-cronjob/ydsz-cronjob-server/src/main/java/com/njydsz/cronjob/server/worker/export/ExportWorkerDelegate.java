@@ -7,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import com.njydsz.common.thread.util.ExecutorUtils;
+import com.njydsz.cronjob.domain.entity.export.ExportTask;
 import com.njydsz.cronjob.domain.enums.export.ExportTaskStatusEnum;
 import com.njydsz.cronjob.domain.repository.export.ExportTaskRepository;
 import com.njydsz.cronjob.server.service.export.ExportTaskService;
@@ -69,7 +70,7 @@ public class ExportWorkerDelegate {
    *
    * @param task 任务实体
    */
-  private void handleExport(com.njydsz.cronjob.domain.entity.export.ExportTask task) {
+  private void handleExport(ExportTask task) {
     // 框架级别：由业务模块实现 ExportTaskHandler 接口并注册为 Spring Bean
     // 默认实现：标记为成功（业务模块应覆盖此逻辑）
     exportTaskService.updateProgress(task.getId(), ExportTaskStatusEnum.SUCCEEDED, 100);

@@ -31,6 +31,7 @@ import com.njydsz.common.excel.core.config.ExcelConfig;
 import com.njydsz.common.excel.core.context.AnalysisContext;
 import com.njydsz.common.excel.core.listener.ReadListener;
 import com.njydsz.common.excel.core.reader.ColumnMetadata;
+import com.njydsz.common.excel.core.util.XmlSecurityUtils;
 import com.njydsz.common.excel.exception.ExcelReadException;
 import com.njydsz.common.excel.support.mh.MHFieldAccessor.ObjectInstantiator;
 
@@ -515,7 +516,7 @@ public class SuperFastExcelReader {
     try (InputStream is = bounded(zipFile.getInputStream(workbookEntry))) {
       byte[] workbookBytes = readAll(is);
       // XXE 防护：检测并拒绝外部实体声明
-      com.njydsz.common.excel.core.util.XmlSecurityUtils.detectXxeAndThrow(workbookBytes, "xl/workbook.xml");
+      XmlSecurityUtils.detectXxeAndThrow(workbookBytes, "xl/workbook.xml");
       sheets = parseWorkbookSheets(new String(workbookBytes, StandardCharsets.UTF_8));
     }
     if (sheets.isEmpty()) {
@@ -528,7 +529,7 @@ public class SuperFastExcelReader {
       try (InputStream is = bounded(zipFile.getInputStream(relsEntry))) {
         byte[] relsBytes = readAll(is);
         // XXE 防护：检测并拒绝 rels 中的外部实体声明
-        com.njydsz.common.excel.core.util.XmlSecurityUtils.detectXxeAndThrow(relsBytes, "xl/_rels/workbook.xml.rels");
+        XmlSecurityUtils.detectXxeAndThrow(relsBytes, "xl/_rels/workbook.xml.rels");
         rels = parseRelationships(new String(relsBytes, StandardCharsets.UTF_8));
       }
     }

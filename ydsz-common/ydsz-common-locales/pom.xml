@@ -59,12 +59,6 @@
             <artifactId>spring-webmvc</artifactId>
             <optional>true</optional>
         </dependency>
-        <!-- swagger-annotations-jakarta（I18nAdminController 使用 @Operation 等注解） -->
-        <dependency>
-            <groupId>io.swagger.core.v3</groupId>
-            <artifactId>swagger-annotations-jakarta</artifactId>
-            <optional>true</optional>
-        </dependency>
         <!-- JUnit Jupiter (单元测试) -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>

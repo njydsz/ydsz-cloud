@@ -1,5 +1,6 @@
 package com.njydsz.common.excel.spring;
 
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.Flow;
@@ -82,7 +83,7 @@ public final class ReactiveExcelHelper {
         "attachment; filename=\""
             + filename.replaceAll("[^\\x20-\\x7E]", "_")
             + "\"; filename*=UTF-8''"
-            + java.net.URLEncoder.encode(filename, StandardCharsets.UTF_8).replace("+", "%20");
+            + URLEncoder.encode(filename, StandardCharsets.UTF_8).replace("+", "%20");
 
     return ResponseEntity.ok()
         .header(HttpHeaders.CONTENT_DISPOSITION, encoded)

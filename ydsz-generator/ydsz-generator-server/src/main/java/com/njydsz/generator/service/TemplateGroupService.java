@@ -8,8 +8,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.njydsz.common.locales.util.I18n;
+import com.njydsz.generator.domain.repository.GenTemplateGroupRepository;
 import com.njydsz.generator.entity.GenTemplateGroup;
-import com.njydsz.generator.repository.GenTemplateGroupRepository;
 
 /**
  * 模板分组领域服务。

@@ -188,7 +188,7 @@ class InternalApiControllerTest extends BaseControllerMockTest {
     mockMvc
         .perform(
             org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request(
-                    RequestMethod.PATCH, "/internal/dict/list")
+                    org.springframework.http.HttpMethod.PATCH, "/internal/dict/list")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"typeCode\":\"status\"}"))
         .andExpect(status().isMethodNotAllowed());

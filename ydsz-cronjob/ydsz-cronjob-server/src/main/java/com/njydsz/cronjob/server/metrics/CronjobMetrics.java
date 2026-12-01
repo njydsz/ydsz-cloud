@@ -112,7 +112,7 @@ public class CronjobMetrics extends SentryMetricsAdapter {
   private final AtomicInteger poolActivePct = new AtomicInteger(0);
 
   private final MemoryMXBean memoryMXBean = ManagementFactory.getMemoryMXBean();
-  private final OperatingSystemMXBean osMXBean = (com.sun.management.OperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean();
+  private final OperatingSystemMXBean osMXBean = (OperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean();
 
   // ============================== Gauge 数据源（可选注入，避免循环依赖） ==============================
   /** 调度引擎配置属性 */
@@ -488,7 +488,7 @@ public class CronjobMetrics extends SentryMetricsAdapter {
   /**
    * 获取 CPU 使用率（百分比，0-100）。
    *
-   * <p>使用 {@link com.sun.management.OperatingSystemMXBean#getCpuLoad()}，返回 -1 时回退为 0。
+   * <p>使用 {@link OperatingSystemMXBean#getCpuLoad()}，返回 -1 时回退为 0。
    */
   private BigDecimal getCpuUsage() {
     try {

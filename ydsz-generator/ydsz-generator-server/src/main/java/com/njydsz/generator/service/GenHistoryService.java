@@ -11,10 +11,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.njydsz.generator.domain.repository.GenHistoryFileRepository;
+import com.njydsz.generator.domain.repository.GenHistoryRepository;
 import com.njydsz.generator.entity.GenHistory;
 import com.njydsz.generator.entity.GenHistoryFile;
-import com.njydsz.generator.repository.GenHistoryFileRepository;
-import com.njydsz.generator.repository.GenHistoryRepository;
 
 /**
  * 代码生成历史领域服务（含回滚能力）。

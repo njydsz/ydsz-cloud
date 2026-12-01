@@ -68,8 +68,8 @@ public class HealthDashboardQueryServiceImpl implements HealthDashboardQueryServ
   private final ObjectProvider<LeaderElector> leaderElectorProvider;
 
   private final MemoryMXBean memoryMXBean = ManagementFactory.getMemoryMXBean();
-  private final com.sun.management.OperatingSystemMXBean osMXBean =
-      (com.sun.management.OperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean();
+  private final OperatingSystemMXBean osMXBean =
+      (OperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean();
 
   @Override
   public Map<String, Object> getHealth() {

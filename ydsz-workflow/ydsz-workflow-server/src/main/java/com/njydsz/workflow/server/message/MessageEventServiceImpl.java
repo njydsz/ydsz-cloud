@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import com.njydsz.common.auth.context.AuthContextUtils;
 import com.njydsz.common.json.YdszJson;
 import com.njydsz.common.redis.service.ops.RedisPubSubOps;
 import com.njydsz.workflow.domain.event.DomainEventPublisher;
@@ -55,16 +56,19 @@ public class MessageEventServiceImpl implements MessageEventService {
 
     log.info("[Flow-MessageEvent] 发布消息事件: messageName={} keys={}", messageName, correlationKeys);
 
+    // 显式携带发布方租户，避免订阅线程缺失上下文时回退默认租户导致跨租户误匹配
+    String tenantId = AuthContextUtils.getTenantIdOrDefault();
+
     // 1. 通过 eventSubscriptionService 匹配并触发订阅
     String payload = correlationKeys != null ? YdszJson.toJson(correlationKeys) : "{}";
     int triggered =
         eventSubscriptionService.correlateMessage(
-            null, messageName, null, payload);
+            tenantId, messageName, null, payload);
 
     // 2. 通过 Redis Pub/Sub 广播消息事件（供跨服务消费）
     try {
       String channel = CHANNEL_PREFIX + messageName;
-      String message = buildMessageJson(messageName, correlationKeys);
+      String message = buildMessageJson(messageName, correlationKeys, tenantId);
       pubSubOps.publish(channel, message);
       log.info("[Flow-MessageEvent] Redis广播完成: channel={} triggered={}", channel, triggered);
     } catch (Exception e) {
@@ -102,9 +106,10 @@ public class MessageEventServiceImpl implements MessageEventService {
         "[Flow-MessageEvent] 处理消息事件: messageName={} keys={}",
         messageName, correlationKeys);
 
-    // 匹配订阅并触发
+    // 匹配订阅并触发（显式携带调用方租户）
     String payload = correlationKeys != null ? YdszJson.toJson(correlationKeys) : "{}";
-    return eventSubscriptionService.correlateMessage(null, messageName, null, payload);
+    String tenantId = AuthContextUtils.getTenantIdOrDefault();
+    return eventSubscriptionService.correlateMessage(tenantId, messageName, null, payload);
   }
 
   /**
@@ -114,9 +119,11 @@ public class MessageEventServiceImpl implements MessageEventService {
    * @param correlationKeys 关联键
    * @return JSON 字符串
    */
-  private String buildMessageJson(String messageName, Map<String, Object> correlationKeys) {
+  private String buildMessageJson(
+      String messageName, Map<String, Object> correlationKeys, String tenantId) {
     StringBuilder sb = new StringBuilder(JSON_BUFFER_SIZE);
     sb.append("{\"messageName\":\"").append(messageName).append("\"");
+    sb.append(",\"tenantId\":").append(YdszJson.toJson(tenantId));
     if (correlationKeys != null && !correlationKeys.isEmpty()) {
       sb.append(",\"correlationKeys\":").append(YdszJson.toJson(correlationKeys));
     }

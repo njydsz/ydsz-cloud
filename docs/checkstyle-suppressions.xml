@@ -15,6 +15,10 @@
     <!-- Excel 能力提供者：POI -->
     <suppress files=".*[\\/]ydsz-common-excel[\\/].*" checks="IllegalImport"/>
 
+    <!-- SuperFastExcelWriter：单趟流式 SST/XML 写入器，2,000 行上限会强迫把热点方法拆到多个类，
+         破坏局部性并增加 JIT 内联负担；文件长度治理列入专项技术债（P2-9），当前仅登记豁免不新增违规 -->
+    <suppress files=".*[\\/]SuperFastExcelWriter\.java" checks="FileLength"/>
+
     <!-- 文档解析能力提供者：POI / Tika / PDFBox -->
     <suppress files=".*[\\/]ydsz-common-docs[\\/].*" checks="IllegalImport"/>
 
