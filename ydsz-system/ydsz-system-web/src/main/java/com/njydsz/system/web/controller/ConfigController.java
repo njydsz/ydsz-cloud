@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -74,6 +75,7 @@ import com.njydsz.system.server.vo.ImportResultVO;
 @RequestMapping("/config")
 @RequiredArgsConstructor
 @AuthApiPermission(apiCodes = "sys:config:list")
+@Validated
 public class ConfigController {
 
   private final ConfigService configService;
@@ -92,7 +94,7 @@ public class ConfigController {
    */
   @Operation(summary = "分页查询")
   @GetMapping("/page")
-  public YdszResponse<PageResponse<List<ConfigVO>>> page(ConfigPageQuery query) {
+  public YdszResponse<PageResponse<List<ConfigVO>>> page(@Valid ConfigPageQuery query) {
     return YdszResponse.success(configService.page(query));
   }
 

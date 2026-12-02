@@ -1,0 +1,131 @@
+# ydsz-cloud 后端优化交付报告
+
+- **日期**：2026-12-02
+- **范围**：`D:\Code\open\ydsz-cloud`（Java 后端 11 模块；不含 ydsz-micro 前端）
+- **基线对照**：`docs/reports/ydsz-全栈现状分析与优化建议-2026-11-06.md`
+- **性质**：AI 辅助代码生成 + 逐项实测复核；所有改动遵循《云顶编码规范》与 `CLAUDE.md` 红线（UTF-8 无 BOM、完整 import、`{}` 日志占位、Entity 继承 `MpBaseEntity<String>`、i18n 仅 zh_CN/en_US、Controller 返回 `YdszResponse<T>` 等）。
+
+> 说明：本报告仅记录本次会话产出。当前工作区同时存在**并行会话的未提交 WIP**（见 §6），报告结论以本次会话改动为准。
+
+---
+
+## 1. 方法
+
+1. 派多个研究代理对架构合规 / 数据访问与性能 / 功能与安全 / 测试基建 / 过度设计做实测扫描（grep/find + file:line）；
+2. 对每条初判**先核验再落地**（纠正了多处置信误报，见 §4）；
+3. 改动仅限可编译验证的范围，逐模块 `-am` 或单独编译；
+4. CI 门禁脚本先实测退出码=0 再接入，避免恒红。
+
+---
+
+## 2. 已交付清单
+
+### 2.1 仓库与构建
+| 动作 | 文件 |
+|---|---|
+| 取消跟踪临时文件 11 个（`A`、`entities.txt`、`.worktrees/*`），补忽略规则 | `.gitignore` |
+| 依赖去重（locales swagger optional / search json / userinfo-server json） | `ydsz-common-locales/pom.xml`、`ydsz-common-search/pom.xml`、`ydsz-userinfo-server/pom.xml` |
+
+### 2.2 数据库
+| 动作 | 文件 |
+|---|---|
+| 新增 41 条索引回填：24 张缺 `tenant_id` 索引表 `(tenant_id,is_deleted)`、3 条 FK 列、14 条高频查询索引；`CONCURRENTLY IF NOT EXISTS`，逐条注明依据 | `data/sqls/flyway/V26.11.07__missing-index-backfill.sql` |
+
+### 2.3 做减法（过度设计清理）
+| 删除对象 | 核验 |
+|---|---|
+| GraphQL SPI（`GraphQLSchemaProvider`/`DataFetcher`/`DataFetchingEnvironment`/`package-info`）、`OptionalUtils`、`ValidationUtils` | 全仓零引用 |
+| infra 版 `McpJsonRpcMessage`、`AbstractMetricsHolder`、`RuleStatusEnum`(+其测试) | `@Deprecated` 且生产/测试零引用 |
+| 修复 common-core i18n 资源目录错位（嵌套 `i18n/core/` 不被通配扫描且 basename 指向根级） | 上移后 6 个核心 key 恢复可解析 |
+
+### 2.4 正确性与安全
+| 动作 | 文件 | 验证 |
+|---|---|---|
+| **MQ 跨租户修复**：发布侧显式透传 `tenantId` 入广播 JSON；订阅线程读取并 `TenantContextHolder.set(...)` 恢复上下文后再匹配，`finally` 还原。原实现订阅线程 `correlateMessage(null,...)` 会回落默认租户，导致跨租户漏触发/误触发 | `MessageEventServiceImpl.java`、`FlowMessageListener.java` | workflow-server compile ✅ |
+| **三方召回去伪成功**：钉钉/飞书/企微由 `platformSuccess()` 改为 `RecallResult.failed(...)`（本地仍标记，但不再谎报平台成功）；新增 i18n key `message.recall.platform.unsupported`（三语） | `DingTalk/Feishu/WeComRecallChannel.java`、`message-messages*.properties` | message-server compile ✅ |
+| 删除 `BytecodeInterpreter.CALL_FUNCTION` 过时 TODO（该函数已委托 `FunctionRegistry`，非桩） | `BytecodeInterpreter.java` | literule-server compile ✅ |
+
+### 2.5 性能
+| 动作 | 文件 | 验证 |
+|---|---|---|
+| **N+1 批量化**：鉴权热路径 `collectPermissionIds` 由「每角色查角色 + 查权限」改为 2 次批量查询；新增 `RoleRepository.findByRoleCodes` / `RolePermissionRepository.findByRoleIds`（接口 domain、实现 infra） | `MenuServiceImpl.java`、`RoleRepository(+Impl)`、`RolePermissionRepository(+Impl)` | userinfo-server compile ✅ |
+| **分页参数化**：登录历史去掉 `last("LIMIT "+offset+", "+limit)` 字符串拼接，改 MyBatis-Plus `selectPage` | `UserLoginHistoryRepositoryImpl.java` | 同上 ✅ |
+| **分页上限防御**：4 处 `applyPagination` 增加 `Math.min(pageSize, PageConstants.MAX_PAGE_SIZE)`，防超大 pageSize 无界查询 | `MsgLog/MsgNotification/MsgPreference/MsgSubscriptionRepositoryImpl.java` | message-infra compile ✅ |
+| 风险复核：全仓 `.last()` 均为数值拼接 → **无 SQL 注入面**（修正此前"注入"评级）；深分页/无界为真实风险，多数经 `PageQuery.@Max(5000)` 覆盖 | — | — |
+
+### 2.6 国际化（YDIZ-I18N-002/007）
+纠正统计口径后收口真实缺口：
+| 模块 | 补齐内容 |
+|---|---|
+| message | 25 键（三语） |
+| userinfo | 16 个大驼峰 key 归一为小写点分 + 新增 `userinfo.userdeptvo.not.found`（三语） |
+| auth | 11 键（按枚举原 key，不改契约；三语） |
+| sentry-asr | 新建 `sentry-messages{,_en_US,_zh_CN}`（7 键，此前无 i18n 目录） |
+| system / file | 各 2 / 3 键（三语） |
+| search | `concurrency.limit` → `.limited`（与枚举一致，3 文件） |
+| literule / agent | 补 zh_CN 缺失各 1 键 |
+| security / notify / password | 回填 `security.password.*` 默认值、`notify.error`；password 三语言核对已完整 |
+
+> 关键纠错：此前"约 535 常量缺 71 key"与"common 系列共 230+ 缺口"多为**跨 bundle 比对误判**——`common-exception` 统一承载 core/security/ratelimit 的 key，nextwiki/cronjob/workflow/excel/jdbc/lock/docs/generator 实际已全覆盖。gateway 的 32 个 `error.*` 是**前端契约键**（类不实现 ExceptionCode，后端不解析），应登记豁免而非补 properties。
+
+### 2.7 契约与质量
+| 动作 | 文件 | 验证 |
+|---|---|---|
+| OpenAPI 尾项：`ScimController.patchUser` 补 `@Operation`；Cas/Scim/SsoMetrics 补 `@Tag` | `Scim/Cas/SsoMetricsController.java` | userinfo-web compile ✅ |
+| literule 冗余 catch 删除：4 处"log.warn + 原样 rethrow"纯日志包装（`DefaultRuleEngine`×2、`FactInjectionService`×2） | 对应 server 文件 | literule-server compile ✅ |
+| **CI 门禁成体系**：新接入 6 项（内部端点权限、事务回滚边界、吞异常、Mapper 布尔字面量、Checkstyle 基线单调、无界查询观测） | `.github/workflows/ci.yml` | YAML 校验通过（25 步） |
+
+---
+
+## 3. 验证矩阵
+
+| 项 | 结果 |
+|---|---|
+| 受影响模块编译 | `common-core/util/base`、`agent-infra`、`literule-domain`、`workflow-server`、`message-server`、`literule-server`、`userinfo-server/web`、`message-infra`、`workflow-web` 均通过（`-am` 或单独编译） |
+| ci.yml | YAML 有效 |
+| 新文件编码 | SQL/properties/java 均为 UTF-8 无 BOM |
+| 增量 checkstyle 门禁 | 本地未产出报告（需全仓 `mvn -o checkstyle:checkstyle`，CI 会跑） |
+| 全仓 `mvn -o compile` | **未通过**：阻塞于并行会话 WIP `ydsz-common-safe`（`SafeConfiguration.java:95` 找不到 `JsonAutoConfiguration`），`-rf :ydsz-common-safe`；非本次引入 |
+
+---
+
+## 4. 关键纠错记录（避免后续重复踩坑）
+
+1. `DefaultABTestRepository` **已在 infra 层**，server 只引用接口——原"下沉"建议不成立。
+2. `BytecodeInterpreter.CALL_FUNCTION` 已实现，仅注释过时。
+3. `JsonParser` **并非零消费**（被 `JsonMapper`/`JsonParserUtil`/`DeserializationProvider` 引用），不可删。
+4. `AgentTrace` 重复声明 `id` 属**历史表主键列名例外**（`trace_id`，代码有豁免注释），宜登记白名单而非强改。
+5. i18n 缺口统计口径错误（见 §2.6）。
+6. `@ApiResponse` **不适合脚本批量插入**：注解可位于 mapping 任意一侧，自动插入会产生重复注解；已回退并改为"需逐方法手工补充"。
+
+---
+
+## 5. 遗留项与风险（需决策）
+
+| 项目 | 卡点 | 建议 |
+|---|---|---|
+| 权限注解覆盖 | `AuthApiPermissionAspect` 类级+方法级都生效且 AND；apiCode 必须分配角色否则全量 403；实测多数"缺口"已有注解 | 产品/安全定义权限码后，仅补语义明确且有同资源依据者 |
+| HTML→PDF / BatchChat 桩 | "跳过 vs 失败"语义未定 | 确认后改 501/特性开关 |
+| 内部接口签名收口 | 运行期 `internal-call.enabled` 开关；相关配置正被并行 WIP 修改 | WIP 稳定后统一实施 |
+| 逐方法 `@ApiResponse` | 量大、低风险 | 按模块手工补充 |
+| Controller try-catch / C 类吞异常 | 需逐处核对语义，部分降级/隔离属合理保留 | literule 先行专项 |
+| 其余 `.last("LIMIT")` / keyset | 模式已验证 | 分批 |
+| 测试策略（failsafe=0、arch 副本合并、`BaseControllerMockTest` 下沉 test-jar） | 结构性中等工作量 | 独立批次 |
+
+---
+
+## 6. 工作区说明
+
+- 本报告对应的改动均为**本次会话**产生；
+- `git status` 中存在大量**并行会话未提交 WIP**（如 agent/common-{json,excel,cache,notify,auth,docs}/gateway/system/userinfo/workflow 的多文件修改，以及 web 层 SmokeTest 扩展），提交前需由对应负责人拆分，勿将两类改动混在一次提交；
+- 本次会话未执行任何 `git commit`/`push`。
+
+---
+
+## 7. 后续建议顺序
+
+1. 收敛并行 WIP → 全仓 `mvn compile` 转绿；
+2. 补 limit/keyset 长尾巴（低风险）；
+3. 产品确认后落地权限补丁与桩语义；
+4. 测试策略结构改造；
+5. 逐方法 `@ApiResponse`（持续）。

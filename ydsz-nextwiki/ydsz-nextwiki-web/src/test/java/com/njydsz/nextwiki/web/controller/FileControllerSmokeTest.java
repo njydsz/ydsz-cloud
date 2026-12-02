@@ -48,6 +48,7 @@ class FileControllerSmokeTest extends BaseControllerMockTest {
   private static final String USER_ID = "user-001";
 
   private MockMvc mockMvc;
+  private MockMvc plainMockMvc;
   private FileApplicationService fileApplicationService;
   private NextwikiMetrics nextwikiMetrics;
 
@@ -58,6 +59,7 @@ class FileControllerSmokeTest extends BaseControllerMockTest {
     FileController controller = new FileController(fileApplicationService, nextwikiMetrics);
     LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
     validator.afterPropertiesSet();
+    plainMockMvc = MockMvcBuilders.standaloneSetup(controller).build();
     mockMvc = MockMvcBuilders.standaloneSetup(controller)
         .setValidator(validator)
         .setControllerAdvice(
@@ -131,7 +133,7 @@ class FileControllerSmokeTest extends BaseControllerMockTest {
     @Test
     @DisplayName("returns BAD REQUEST for a missing file part and never records upload success")
     void should_reject_missing_file() throws Exception {
-      mockMvc.perform(multipart("/nextwiki/files/upload")
+      plainMockMvc.perform(multipart("/nextwiki/files/upload")
               .header("X-User-Id", USER_ID))
           .andExpect(status().isBadRequest());
 

@@ -98,7 +98,7 @@ class MonitorReportControllerTest extends BaseControllerMockTest {
   @DisplayName("POST /v1/monitor/sourcemaps uploads raw bytes with query parameters")
   void should_upload_sourcemap() throws Exception {
     byte[] content = "{\"version\":3}".getBytes();
-    when(monitorReportService.storeSourcemap("release-1", "app.js.map", content))
+    when(monitorReportService.storeSourcemap("release-1", "dist/app.js.map", content))
         .thenReturn("https://files.example.com/sourcemaps/release-1/app.js.map");
 
     mockMvc.perform(

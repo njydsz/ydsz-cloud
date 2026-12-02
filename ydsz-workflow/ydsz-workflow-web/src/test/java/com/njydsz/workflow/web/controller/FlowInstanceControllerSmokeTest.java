@@ -12,15 +12,32 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.aopalliance.intercept.MethodInterceptor;
+import org.springframework.aop.Advisor;
+import org.springframework.aop.framework.ProxyFactory;
+import org.springframework.aop.support.DefaultPointcutAdvisor;
+import org.springframework.aop.support.StaticMethodMatcherPointcut;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.context.support.StaticMessageSource;
+import org.springframework.core.MethodParameter;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.mock.env.MockEnvironment;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
+import org.springframework.validation.beanvalidation.MethodValidationAdapter;
+import org.springframework.validation.method.MethodValidationResult;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.njydsz.common.auth.context.AuthContextUtils;
 import com.njydsz.common.auth.model.LoginUser;
 import com.njydsz.common.core.context.RequestContext;
 import com.njydsz.common.core.response.PageResponse;
+import com.njydsz.common.exception.code.CoreExceptionCode;
+import com.njydsz.common.exception.handler.ValidationExceptionHandler;
 import com.njydsz.common.test.BaseControllerMockTest;
 import com.njydsz.workflow.WorkflowFacade;
 import com.njydsz.workflow.domain.dto.FlowStartProcessDTO;
@@ -69,6 +86,8 @@ class FlowInstanceControllerSmokeTest extends BaseControllerMockTest {
 
   private MockMvc mockMvc;
 
+  private MockMvc validationMockMvc;
+
   @Mock
   private FlowInstanceService instanceService;
 
@@ -92,6 +111,7 @@ class FlowInstanceControllerSmokeTest extends BaseControllerMockTest {
     LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
     validator.afterPropertiesSet();
     mockMvc = MockMvcBuilders.standaloneSetup(controller).setValidator(validator).build();
+    validationMockMvc = buildMethodValidationMockMvc(controller, validator);
     LoginUser loginUser = new LoginUser();
     loginUser.setUserId(USER_ID);
     loginUser.setUsername("实例测试员");
@@ -102,6 +122,113 @@ class FlowInstanceControllerSmokeTest extends BaseControllerMockTest {
   @AfterEach
   void tearDown() {
     RequestContext.clear();
+  }
+
+  /**
+   * 构造带方法级校验代理的 MockMvc（等价于生产环境 {@code MethodValidationPostProcessor}）。
+   *
+   * <p>standaloneSetup 直接反射调用 Controller，不触发 {@code @Validated} 类级 +
+   * 参数注解（如 {@code @Max(100)}）的方法级校验。这里用 {@link MethodValidationAdapter}
+   * 手工套一层代理，并把 {@code MethodValidationException} 映射为 400 + A01053。
+   *
+   * @param target 待测试 Controller
+   * @param validator 已初始化的校验器
+   * @return 装配了方法级校验的 MockMvc
+   */
+  private static MockMvc buildMethodValidationMockMvc(
+      FlowInstanceController target, LocalValidatorFactoryBean validator) {
+    MethodValidationAdapter adapter =
+        new MethodValidationAdapter((jakarta.validation.Validator) validator);
+    Advisor validationAdvisor =
+        new DefaultPointcutAdvisor(
+            new StaticMethodMatcherPointcut() {
+              @Override
+              public boolean matches(java.lang.reflect.Method method, Class<?> targetClass) {
+                return true;
+              }
+            },
+            (MethodInterceptor)
+                invocation -> {
+                  MethodParameter[] parameters =
+                      new MethodParameter[invocation.getArguments().length];
+                  for (int i = 0; i < parameters.length; i++) {
+                    parameters[i] = new MethodParameter(invocation.getMethod(), i);
+                  }
+                  MethodValidationResult result =
+                      adapter.validateArguments(
+                          invocation.getThis(),
+                          invocation.getMethod(),
+                          parameters,
+                          invocation.getArguments(),
+                          adapter.determineValidationGroups(
+                              invocation.getThis(), invocation.getMethod()));
+                  if (result.hasErrors()) {
+                    throw new org.springframework.validation.method.MethodValidationException(result);
+                  }
+                  return invocation.proceed();
+                });
+    ProxyFactory proxyFactory = new ProxyFactory(target);
+    proxyFactory.addAdvisor(validationAdvisor);
+    FlowInstanceController validated = (FlowInstanceController) proxyFactory.getProxy();
+    return MockMvcBuilders.standaloneSetup(validated)
+        .setValidator(validator)
+        .setControllerAdvice(
+            new ValidationExceptionHandler(
+                new MockEnvironment(), messageSource(), absentProvider(), absentProvider()),
+            new MethodValidationAdvice())
+        .build();
+  }
+
+  /**
+   * 构造最小 i18n 消息源（standalone 测试无容器，避免异常消息退化为原始 key）。
+   *
+   * @return 静态消息源
+   */
+  private static StaticMessageSource messageSource() {
+    StaticMessageSource source = new StaticMessageSource();
+    source.setUseCodeAsDefaultMessage(true);
+    return source;
+  }
+
+  /**
+   * 构造「容器里没有这个 bean」的 {@code ObjectProvider}。
+   *
+   * @param <T> Provider 承载的 bean 类型
+   * @return 取不到任何 bean 的 provider
+   */
+  private static <T> ObjectProvider<T> absentProvider() {
+    return new ObjectProvider<>() {
+      @Override
+      public T getIfAvailable() {
+        return null;
+      }
+
+      @Override
+      public T getIfUnique() {
+        return null;
+      }
+    };
+  }
+
+  /**
+   * 方法级校验异常处理器（等价生产环境 {@code MethodValidationPostProcessor} 触发的
+   * {@code MethodValidationException} → 400 映射）。
+   */
+  @RestControllerAdvice
+  private static class MethodValidationAdvice {
+
+    @ExceptionHandler(org.springframework.validation.method.MethodValidationException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public com.njydsz.common.core.response.YdszResponse<?> handleMethodValidation(
+        org.springframework.validation.method.MethodValidationException e,
+        jakarta.servlet.http.HttpServletRequest request) {
+      String message =
+          e.getAllErrors().stream()
+              .map(resolvable -> resolvable.getDefaultMessage())
+              .collect(java.util.stream.Collectors.joining(", "));
+      return com.njydsz.common.core.response.YdszResponse.error(
+          CoreExceptionCode.ILLEGAL_ARGUMENT.getCode(), message);
+    }
   }
 
   @Nested
@@ -551,7 +678,8 @@ class FlowInstanceControllerSmokeTest extends BaseControllerMockTest {
     @Test
     @DisplayName("pageSize 超过 100 触发参数校验负例（400）")
     void should_reject_page_size_over_max() throws Exception {
-      mockMvc.perform(get("/workflow/engine/instance/page").param("pageSize", "101"))
+      validationMockMvc
+          .perform(get("/workflow/engine/instance/page").param("pageSize", "101"))
           .andExpect(status().isBadRequest());
 
       verify(instanceService, never()).page(any(FlowInstancePageQuery.class));

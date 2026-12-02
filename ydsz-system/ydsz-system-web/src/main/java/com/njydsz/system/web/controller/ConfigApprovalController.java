@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -45,6 +46,7 @@ import com.njydsz.system.server.service.ConfigApprovalService;
 @RequestMapping("/config/approval")
 @RequiredArgsConstructor
 @AuthApiPermission(apiCodes = "sys:config-approval:list")
+@Validated
 public class ConfigApprovalController {
 
   private final ConfigApprovalService approvalService;
@@ -58,7 +60,7 @@ public class ConfigApprovalController {
    */
   @GetMapping("/pending")
   @Operation(summary = "查询待审批列表")
-  public YdszResponse<PageResponse<List<ConfigApprovalVO>>> listPending(ConfigApprovalQuery query) {
+  public YdszResponse<PageResponse<List<ConfigApprovalVO>>> listPending(@Valid ConfigApprovalQuery query) {
     String currentUserId = SecurityUtils.getCurrentUserId();
     List<ConfigApprovalVO> items = approvalService.findPendingByApprover(currentUserId, query).stream()
         .map(approvalConverter::toVO)
@@ -79,7 +81,7 @@ public class ConfigApprovalController {
    */
   @GetMapping("/submitted")
   @Operation(summary = "查询已发起审批列表")
-  public YdszResponse<PageResponse<List<ConfigApprovalVO>>> listSubmitted(ConfigApprovalQuery query) {
+  public YdszResponse<PageResponse<List<ConfigApprovalVO>>> listSubmitted(@Valid ConfigApprovalQuery query) {
     String currentUserId = SecurityUtils.getCurrentUserId();
     List<ConfigApprovalVO> items = approvalService.findBySubmitter(currentUserId, query).stream()
         .map(approvalConverter::toVO)
@@ -100,7 +102,7 @@ public class ConfigApprovalController {
    */
   @GetMapping("/list")
   @Operation(summary = "查询全部审批单（管理视角）")
-  public YdszResponse<PageResponse<List<ConfigApprovalVO>>> listAll(ConfigApprovalQuery query) {
+  public YdszResponse<PageResponse<List<ConfigApprovalVO>>> listAll(@Valid ConfigApprovalQuery query) {
     List<ConfigApprovalVO> items = approvalService.findAll(query).stream()
         .map(approvalConverter::toVO)
         .collect(Collectors.toList());

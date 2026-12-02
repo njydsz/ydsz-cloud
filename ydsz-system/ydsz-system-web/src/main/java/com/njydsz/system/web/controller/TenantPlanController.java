@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -53,6 +54,7 @@ import com.njydsz.system.server.service.TenantPlanService;
 @RequestMapping("/tenant-plan")
 @RequiredArgsConstructor
 @AuthApiPermission(apiCodes = "sys:tenant:plan:list")
+@Validated
 public class TenantPlanController {
 
   private final TenantPlanService planService;
@@ -66,7 +68,7 @@ public class TenantPlanController {
    */
   @Operation(summary = "分页查询套餐列表")
   @GetMapping("/page")
-  public YdszResponse<PageResponse<List<TenantPlanVO>>> page(TenantPlanPageQuery query) {
+  public YdszResponse<PageResponse<List<TenantPlanVO>>> page(@Valid TenantPlanPageQuery query) {
     // pageSize 服务端硬上限截断，防止深度分页 OOM
     query.setPageSize(Math.min(query.getPageSize(), MAX_PAGE_SIZE));
     return YdszResponse.success(planService.page(query));

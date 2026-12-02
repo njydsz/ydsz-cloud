@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -45,6 +46,7 @@ import com.njydsz.userinfo.server.service.SocialClientConfigService;
 @RestController
 @RequestMapping("/social-client-config")
 @RequiredArgsConstructor
+@Validated
 public class SocialClientConfigController {
 
   private final SocialClientConfigService configService;
@@ -57,7 +59,8 @@ public class SocialClientConfigController {
    */
   @GetMapping("/page")
   @Operation(summary = "分页查询配置列表")
-  public YdszResponse<PageResponse<List<SocialClientVO>>> page(SocialClientPageQuery query) {
+  public YdszResponse<PageResponse<List<SocialClientVO>>> page(
+      @Valid SocialClientPageQuery query) {
     List<SocialClientVO> list = configService.findByPage(query);
     return YdszResponse.success(PageResponse.success((long) list.size(),
         query.getPageNum().longValue(), query.getPageSize().longValue(), list));

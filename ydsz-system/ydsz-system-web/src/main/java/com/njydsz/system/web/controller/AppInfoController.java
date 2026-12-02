@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -69,6 +70,7 @@ import com.njydsz.system.server.service.AppInfoService;
 @RequestMapping("/app")
 @RequiredArgsConstructor
 @AuthApiPermission(apiCodes = "sys:app:list")
+@Validated
 public class AppInfoController {
 
   private final AppInfoService service;
@@ -83,7 +85,7 @@ public class AppInfoController {
    */
   @Operation(summary = "分页查询应用列表（支持搜索过滤）")
   @GetMapping("/page")
-  public YdszResponse<PageResponse<List<AppInfoVO>>> page(AppInfoPageQuery query) {
+  public YdszResponse<PageResponse<List<AppInfoVO>>> page(@Valid AppInfoPageQuery query) {
     // pageSize 服务端硬上限截断，防止深度分页 OOM
     query.setPageSize(Math.min(query.getPageSize(), MAX_PAGE_SIZE));
     return YdszResponse.success(service.page(query));

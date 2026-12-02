@@ -7,12 +7,16 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.context.support.StaticMessageSource;
 import org.springframework.http.MediaType;
+import org.springframework.mock.env.MockEnvironment;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import org.springframework.web.bind.annotation.RequestMethod;
 
+import com.njydsz.common.exception.handler.MvcExceptionHandler;
 import com.njydsz.common.test.BaseControllerMockTest;
 import com.njydsz.system.domain.vo.DictItemVO;
 import com.njydsz.system.server.service.AppInfoService;
@@ -31,6 +35,8 @@ class InternalApiControllerTest extends BaseControllerMockTest {
 
   private MockMvc mockMvc;
 
+  private MockMvc adviceMockMvc;
+
   @Mock private ConfigService configService;
   @Mock private DictItemService dictItemService;
   @Mock private AppInfoService appInfoService;
@@ -42,6 +48,43 @@ class InternalApiControllerTest extends BaseControllerMockTest {
     LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
     validator.afterPropertiesSet();
     mockMvc = MockMvcBuilders.standaloneSetup(controller).setValidator(validator).build();
+    adviceMockMvc =
+        standaloneSetupWithAdvice(
+            new MvcExceptionHandler(
+                new MockEnvironment(), messageSource(), absentProvider(), absentProvider(),
+                absentProvider()),
+            controller);
+  }
+
+  /**
+   * 构造最小 i18n 消息源（standalone 测试无容器，避免异常消息退化为原始 key）。
+   *
+   * @return 静态消息源
+   */
+  private static StaticMessageSource messageSource() {
+    StaticMessageSource source = new StaticMessageSource();
+    source.setUseCodeAsDefaultMessage(true);
+    return source;
+  }
+
+  /**
+   * 构造「容器里没有这个 bean」的 {@code ObjectProvider}。
+   *
+   * @param <T> Provider 承载的 bean 类型
+   * @return 取不到任何 bean 的 provider
+   */
+  private static <T> ObjectProvider<T> absentProvider() {
+    return new ObjectProvider<>() {
+      @Override
+      public T getIfAvailable() {
+        return null;
+      }
+
+      @Override
+      public T getIfUnique() {
+        return null;
+      }
+    };
   }
 
   @Test
@@ -174,7 +217,7 @@ class InternalApiControllerTest extends BaseControllerMockTest {
     when(configService.getConfigValue("broken-key"))
         .thenThrow(new IllegalStateException("config store unavailable"));
 
-    mockMvc
+    adviceMockMvc
         .perform(
             post("/internal/config/get")
                 .contentType(MediaType.APPLICATION_JSON)

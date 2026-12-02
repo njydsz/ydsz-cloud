@@ -24,28 +24,28 @@ import com.njydsz.literule.domain.dto.RuleDefinitionDTO;
  *
  * <p>输出 XML 结构：
  *
- * <pre>{@code
- * <?xml version="1.0" encoding="UTF-8"?>
- * <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+ * <pre>
+ * &lt;?xml version="1.0" encoding="UTF-8"?&gt;
+ * &lt;definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
  *              id="literule-export"
  *              name="LiteRule Decision Tables"
- *              namespace="https://njydsz.com/literule/dmn">
- *   <decision id="d_RISK_001" name="风险评分">
- *     <decisionTable id="dt_RISK_001" hitPolicy="FIRST">
- *       <input id="input_age" label="Age">
- *         <inputExpression id="inputExpr_age" typeRef="integer">
- *           <text>age</text>
- *         </inputExpression>
- *       </input>
- *       <output id="output_severity" label="Severity" typeRef="string"/>
- *       <rule id="row_1">
- *         <inputEntry id="row_1_age"><text>> 18</text></inputEntry>
- *         <outputEntry id="row_1_severity"><text>"HIGH"</text></outputEntry>
- *       </rule>
- *     </decisionTable>
- *   </decision>
- * </definitions>
- * }</pre>
+ *              namespace="https://njydsz.com/literule/dmn"&gt;
+ *   &lt;decision id="d_RISK_001" name="风险评分"&gt;
+ *     &lt;decisionTable id="dt_RISK_001" hitPolicy="FIRST"&gt;
+ *       &lt;input id="input_age" label="Age"&gt;
+ *         &lt;inputExpression id="inputExpr_age" typeRef="integer"&gt;
+ *           &lt;text&gt;age&lt;/text&gt;
+ *         &lt;/inputExpression&gt;
+ *       &lt;/input&gt;
+ *       &lt;output id="output_severity" label="Severity" typeRef="string"/&gt;
+ *       &lt;rule id="row_1"&gt;
+ *         &lt;inputEntry id="row_1_age"&gt;&lt;text&gt;&gt; 18&lt;/text&gt;&lt;/inputEntry&gt;
+ *         &lt;outputEntry id="row_1_severity"&gt;&lt;text&gt;"HIGH"&lt;/text&gt;&lt;/outputEntry&gt;
+ *       &lt;/rule&gt;
+ *     &lt;/decisionTable&gt;
+ *   &lt;/decision&gt;
+ * &lt;/definitions&gt;
+ * </pre>
  *
  * <p>当前实现仅生成 XML 骨架（decision 元数据 + input/output 声明）。规则体（rule 行）的精确还原
  * 需要决策表的行数据存储在扩展字段中；{@code rowExpressions} 由调用方通过 {@link

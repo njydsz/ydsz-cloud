@@ -4,8 +4,10 @@ import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -34,6 +36,7 @@ import com.njydsz.cronjob.server.service.event.EventStoreService;
 @RestController
 @RequestMapping("/cronjob/events")
 @RequiredArgsConstructor
+@Validated
 public class EventStoreController {
 
   private final EventStoreService eventStoreService;
@@ -62,7 +65,7 @@ public class EventStoreController {
   @Operation(summary = "按类型分页查询事件")
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_VIEW)
   @GetMapping("/page")
-  public YdszResponse<PageResponse<List<JobEvent>>> pageByType(EventStoreQuery query) {
+  public YdszResponse<PageResponse<List<JobEvent>>> pageByType(@Valid EventStoreQuery query) {
     return YdszResponse.success(eventStoreService.pageByType(query));
   }
 }

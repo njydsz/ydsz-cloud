@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -74,6 +75,7 @@ import com.njydsz.userinfo.server.service.LanguageService;
 @Tag(name = "语言管理", description = "语言 CRUD")
 @RequiredArgsConstructor
 @AuthApiPermission(apiCodes = "sys:language:list")
+@Validated
 public class LanguageController {
 
   private final LanguageService service;
@@ -91,7 +93,7 @@ public class LanguageController {
    */
   @GetMapping("/page")
   @Operation(summary = "分页查询")
-  public YdszResponse<PageResponse<List<LanguageVO>>> page(LanguagePageQuery query) {
+  public YdszResponse<PageResponse<List<LanguageVO>>> page(@Valid LanguagePageQuery query) {
     return YdszResponse.success(service.page(query));
   }
 

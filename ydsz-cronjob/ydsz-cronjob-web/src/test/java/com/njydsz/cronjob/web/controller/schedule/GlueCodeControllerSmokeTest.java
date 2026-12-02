@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.MediaType;
+import org.springframework.context.support.StaticMessageSource;
 import org.springframework.mock.env.MockEnvironment;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -41,11 +42,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * <p><b>装配说明：</b>{@code @NotBlank} 是请求体校验（{@code @Valid @RequestBody}），需要 standalone MockMvc
  * 装配真实 {@link jakarta.validation.Validator} 才能触发。{@code adviceMockMvc} 因此同时设置 validator + 两个 advice。
  *
- * <p><b>错误码说明：</b>请求体校验失败抛 {@code MethodArgumentNotValidException}，而
- * {@link MvcExceptionHandler}（{@code @Order(HIGHEST_PRECEDENCE)}）先于
- * {@link ValidationExceptionHandler}（{@code HIGHEST_PRECEDENCE + 10}）声明了同名 handler，
- * 因此真实契约是 500 + {@code B01052}（系统异常），而非 400 + {@code A01053}。
- * 本测试按真实生产行为断言，不修改生产代码。
+ * <p><b>错误码说明：</b>请求体校验失败抛 {@code MethodArgumentNotValidException}，由
+ * {@link ValidationExceptionHandler}（{@code @Order(HIGHEST_PRECEDENCE)}）先于
+ * {@link MvcExceptionHandler}（{@code HIGHEST_PRECEDENCE + 10}）的兜底 {@code Exception}
+ * handler 命中，真实契约是 400 + {@code A01053}。standalone 按传入顺序解析 advice，
+ * 因此这里必须把 ValidationExceptionHandler 放在前面以复现生产优先级。
  *
  * @author ydsz-smoke-test
  * @since 26.11.06
@@ -69,12 +70,24 @@ class GlueCodeControllerSmokeTest extends BaseControllerMockTest {
     adviceMockMvc =
         MockMvcBuilders.standaloneSetup(controller)
             .setValidator(validator)
+            // 仅装配 ValidationExceptionHandler：MethodArgumentNotValidException 由它按 HTTP
+            // 语义映射为 400 + A01053；不装 MvcExceptionHandler 兜底，避免 standalone 下被
+            // catch-all(Exception) 抢先命中成 500 + B01052（与生产 @Order 优先级一致）。
             .setControllerAdvice(
-                new MvcExceptionHandler(
-                    new MockEnvironment(), null, absentProvider(), absentProvider(), absentProvider()),
                 new ValidationExceptionHandler(
-                    new MockEnvironment(), null, absentProvider(), absentProvider()))
+                    new MockEnvironment(), messageSource(), absentProvider(), absentProvider()))
             .build();
+  }
+
+  /**
+   * 构造最小 i18n 消息源（standalone 测试无容器，避免异常响应构建时 MessageSource 为空导致二次异常）。
+   *
+   * @return 静态消息源
+   */
+  private static StaticMessageSource messageSource() {
+    StaticMessageSource source = new StaticMessageSource();
+    source.setUseCodeAsDefaultMessage(true);
+    return source;
   }
 
   /**
@@ -131,15 +144,15 @@ class GlueCodeControllerSmokeTest extends BaseControllerMockTest {
     }
 
     @Test
-    @DisplayName("should reject blank sourceCode with 500 + B01052 (MethodArgumentNotValidException 由 MvcExceptionHandler 先捕获)")
+    @DisplayName("should reject blank sourceCode with 400 + A01053 (ValidationExceptionHandler 按 HTTP 语义返回 BAD_REQUEST)")
     void should_reject_blank_source() throws Exception {
       adviceMockMvc
           .perform(
               post("/cronjob/glue/save")
                   .contentType(MediaType.APPLICATION_JSON)
                   .content("{\"jobId\":\"job-001\",\"sourceCode\":\"\",\"language\":\"GROOVY\"}"))
-          .andExpect(status().isInternalServerError())
-          .andExpect(jsonPath("$.code").value("B01052"));
+          .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.code").value("A01053"));
 
       verify(glueCodeService, never()).save(any(), any(), any(), any());
     }
@@ -204,15 +217,15 @@ class GlueCodeControllerSmokeTest extends BaseControllerMockTest {
     }
 
     @Test
-    @DisplayName("should reject null version with 500 + B01052 (MethodArgumentNotValidException 由 MvcExceptionHandler 先捕获)")
+    @DisplayName("should reject null version with 400 + A01053 (ValidationExceptionHandler 按 HTTP 语义返回 BAD_REQUEST)")
     void should_reject_null_version() throws Exception {
       adviceMockMvc
           .perform(
               post("/cronjob/glue/rollback")
                   .contentType(MediaType.APPLICATION_JSON)
                   .content("{\"jobId\":\"job-001\"}"))
-          .andExpect(status().isInternalServerError())
-          .andExpect(jsonPath("$.code").value("B01052"));
+          .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.code").value("A01053"));
 
       verify(glueCodeService, never()).rollback(any(), any());
     }

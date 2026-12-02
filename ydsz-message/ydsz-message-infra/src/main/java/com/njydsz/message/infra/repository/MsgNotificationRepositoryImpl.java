@@ -10,6 +10,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
+import com.njydsz.common.core.constant.PageConstants;
 import com.njydsz.common.core.response.PageResponse;
 import com.njydsz.message.domain.converter.MessageConverter;
 import com.njydsz.message.domain.dto.MsgNotificationDTO;
@@ -187,7 +188,8 @@ public class MsgNotificationRepositoryImpl implements MsgNotificationRepository 
     if (pageNum == null || pageSize == null || pageNum <= 0 || pageSize <= 0) {
       return;
     }
-    wrapper.last("LIMIT " + pageSize + " OFFSET " + (long) (pageNum - 1) * pageSize);
+    int safePageSize = Math.min(pageSize, PageConstants.MAX_PAGE_SIZE);
+    wrapper.last("LIMIT " + safePageSize + " OFFSET " + (long) (pageNum - 1) * safePageSize);
   }
 
 }

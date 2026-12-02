@@ -39,7 +39,13 @@ public class GlueEditorUndoRedoService {
   /** 会话过期阈值（毫秒），默认 30 分钟 */
   private static final long SESSION_EXPIRE_MS = 30 * 60 * 1000L;
 
-  /** 编辑器状态快照（不可变值对象） */
+  /**
+   * 编辑器状态快照（不可变值对象）。
+   *
+   * @param sourceCode 源码内容
+   * @param language 语言类型
+   * @param timestamp 快照时间戳（毫秒）
+   */
   public record EditorSnapshot(String sourceCode, String language, long timestamp) {}
 
   /** 会话 undo/redo 双栈容器 */
@@ -168,19 +174,37 @@ public class GlueEditorUndoRedoService {
     return snapshot;
   }
 
-  /** 查询当前快照（最新编辑状态）。 */
+  /**
+   * 查询当前快照（最新编辑状态）。
+   *
+   * @param userId 操作用户 ID
+   * @param jobId 任务 ID
+   * @return 当前快照；会话不存在时返回 null
+   */
   public EditorSnapshot current(String userId, String jobId) {
     EditSession session = sessions.get(key(userId, jobId));
     return session == null ? null : session.current();
   }
 
-  /** 查询是否可撤销。 */
+  /**
+   * 查询是否可撤销。
+   *
+   * @param userId 操作用户 ID
+   * @param jobId 任务 ID
+   * @return 是否可撤销
+   */
   public boolean canUndo(String userId, String jobId) {
     EditSession session = sessions.get(key(userId, jobId));
     return session != null && session.canUndo();
   }
 
-  /** 查询是否可重做。 */
+  /**
+   * 查询是否可重做。
+   *
+   * @param userId 操作用户 ID
+   * @param jobId 任务 ID
+   * @return 是否可重做
+   */
   public boolean canRedo(String userId, String jobId) {
     EditSession session = sessions.get(key(userId, jobId));
     return session != null && session.canRedo();

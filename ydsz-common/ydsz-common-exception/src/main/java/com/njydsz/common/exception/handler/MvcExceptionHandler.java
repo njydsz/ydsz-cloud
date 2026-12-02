@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 
 import com.njydsz.common.core.response.YdszResponse;
@@ -62,7 +63,7 @@ import com.njydsz.common.exception.metrics.ExceptionMetrics;
   // CHECKSTYLE.OFF: RegexpSinglelineJava — 字符串常量（注解/反射类名），非代码引用
 @ConditionalOnClass(name = "org.springframework.web.bind.annotation.RestControllerAdvice")
   // CHECKSTYLE.ON: RegexpSinglelineJava
-@Order(Ordered.HIGHEST_PRECEDENCE)
+@Order(Ordered.HIGHEST_PRECEDENCE + 10)
 @RestControllerAdvice
 public class MvcExceptionHandler extends BaseExceptionHandler {
 
@@ -339,6 +340,31 @@ public class MvcExceptionHandler extends BaseExceptionHandler {
     recordMetrics(e);
     String message =
         resolveMessage("missing.request.header", new Object[] {e.getHeaderName()}, "缺少请求头");
+    return buildValidationErrorResponse(
+        CoreExceptionCode.ILLEGAL_ARGUMENT,
+        message,
+        HttpStatus.BAD_REQUEST.value(),
+        request.getRequestURI(),
+        e);
+  }
+
+  /**
+   * 处理缺少 multipart 请求部件异常
+   *
+   * <p>上传接口缺少 {@code file} 等 part 时，由默认解析器给出 400； 但本类的兜底 {@code Exception} 处理器
+   * 优先级更高会把它降成 500，这里显式映射为 400 保持语义一致。
+   *
+   * @param e 异常对象
+   * @param request HTTP 请求
+   * @return 处理结果
+   */
+  @ExceptionHandler(MissingServletRequestPartException.class)
+  @ResponseStatus(HttpStatus.BAD_REQUEST)
+  public YdszResponse<?> handleMissingServletRequestPartException(
+      MissingServletRequestPartException e, HttpServletRequest request) {
+    recordMetrics(e);
+    String message =
+        resolveMessage("missing.request.part", new Object[] {e.getRequestPartName()}, "缺少上传文件");
     return buildValidationErrorResponse(
         CoreExceptionCode.ILLEGAL_ARGUMENT,
         message,

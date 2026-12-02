@@ -38,12 +38,14 @@ class FileChunkControllerSmokeTest extends BaseControllerMockTest {
   private static final String USER_ID = "user-001";
 
   private MockMvc mockMvc;
+  private MockMvc plainMockMvc;
   private ChunkUploadApplicationService chunkUploadService;
 
   @BeforeEach
   void setUp() {
     chunkUploadService = mock(ChunkUploadApplicationService.class);
     FileChunkController controller = new FileChunkController(chunkUploadService);
+    plainMockMvc = MockMvcBuilders.standaloneSetup(controller).build();
     mockMvc = MockMvcBuilders.standaloneSetup(controller)
         .setControllerAdvice(
             new MvcExceptionHandler(
@@ -160,7 +162,7 @@ class FileChunkControllerSmokeTest extends BaseControllerMockTest {
     @Test
     @DisplayName("returns BAD REQUEST when the chunk part is absent")
     void should_reject_missing_chunk() throws Exception {
-      mockMvc.perform(multipart("/nextwiki/files/chunk/upload-001/2")
+      plainMockMvc.perform(multipart("/nextwiki/files/chunk/upload-001/2")
               .header("X-User-Id", USER_ID))
           .andExpect(status().isBadRequest());
 

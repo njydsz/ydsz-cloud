@@ -232,13 +232,7 @@ public class FactInjectionService {
         if (factProviderRegistry == null || !factProviderRegistry.hasProviders()) {
             return context;
         }
-        Map<String, Object> externalFacts;
-        try {
-            externalFacts = factProviderRegistry.collectAllFacts(context);
-        } catch (FactCollectionException e) {
-            log.warn("[LiteRule-Fact] 事实采集失败（fallbackOnError=false），中断评估: {}", e.getMessage());
-            throw e;
-        }
+        Map<String, Object> externalFacts = factProviderRegistry.collectAllFacts(context);
         if (externalFacts == null || externalFacts.isEmpty()) {
             if (log.isDebugEnabled()) {
                 log.debug("[LiteRule-Fact] 外部事实数据为空，使用原 context 评估");
@@ -283,13 +277,7 @@ public class FactInjectionService {
         if (modelInputRegistry == null || !modelInputRegistry.hasProviders()) {
             return context;
         }
-        Map<String, Object> modelOutputs;
-        try {
-            modelOutputs = modelInputRegistry.collectAllModelOutputs(context);
-        } catch (ModelInvocationException e) {
-            log.warn("[LiteRule-Model] 模型调用失败（fallbackOnError=false），中断评估: {}", e.getMessage());
-            throw e;
-        }
+        Map<String, Object> modelOutputs = modelInputRegistry.collectAllModelOutputs(context);
         if (modelOutputs == null || modelOutputs.isEmpty()) {
             if (log.isDebugEnabled()) {
                 log.debug("[LiteRule-Model] 模型输出为空，降级为纯规则评估");

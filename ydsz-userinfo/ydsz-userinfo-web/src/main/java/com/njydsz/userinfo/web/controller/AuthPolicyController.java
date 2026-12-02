@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -43,6 +44,7 @@ import com.njydsz.userinfo.server.service.AuthPolicyService;
 @RequestMapping("/auth-policy")
 @RequiredArgsConstructor
 @Tag(name = "认证策略", description = "租户级认证策略管理（多租户域隔离）")
+@Validated
 public class AuthPolicyController {
 
   private final AuthPolicyService authPolicyService;
@@ -55,7 +57,7 @@ public class AuthPolicyController {
    */
   @GetMapping("/page")
   @Operation(summary = "分页查询认证策略")
-  public YdszResponse<PageResponse<List<AuthPolicyVO>>> page(AuthPolicyPageQuery query) {
+  public YdszResponse<PageResponse<List<AuthPolicyVO>>> page(@Valid AuthPolicyPageQuery query) {
     List<AuthPolicyVO> list = authPolicyService.findByPage(query);
     return YdszResponse.success(PageResponse.success((long) list.size(),
         query.getPageNum().longValue(), query.getPageSize().longValue(), list));

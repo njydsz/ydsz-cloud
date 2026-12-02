@@ -1,6 +1,5 @@
 package com.njydsz.workflow.web.controller;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -10,6 +9,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
@@ -35,6 +36,7 @@ import com.njydsz.workflow.domain.vo.FlowAnomalyVO;
 import com.njydsz.workflow.domain.vo.FlowInstanceVO;
 import com.njydsz.workflow.server.service.FlowEfficiencyService;
 import com.njydsz.workflow.server.service.FlowInstanceService;
+import com.njydsz.workflow.server.service.FlowMonitorDashboardService;
 import com.njydsz.workflow.server.service.FlowTaskService;
 
 /**
@@ -77,15 +79,6 @@ public class FlowMonitorDashboardController {
   /** 列表初始容量（32） */
   private static final int LIST_INIT_CAPACITY_32 = 32;
 
-  /** 趋势统计默认天数 */
-  private static final int TREND_DAYS = 7;
-
-  /** 超期任务 TOP N */
-  private static final int OVERDUE_TOP_N = 5;
-
-  /** 异常检测样本 TOP N */
-  private static final int ANOMALY_TOP_N = 5;
-
   /** 每天的小时数 */
   private static final int HOURS_PER_DAY = 24;
 
@@ -94,18 +87,6 @@ public class FlowMonitorDashboardController {
 
   /** 一般异常天数阈值（YELLOW） */
   private static final int ANOMALY_DAYS_NORMAL = 3;
-
-  /** 月度统计天数 */
-  private static final int MONTH_STAT_DAYS = 30;
-
-  /** 默认统计天数（近 7 天） */
-  private static final int DEFAULT_STAT_DAYS = 7;
-
-  /** 当日结束时间：时（23） */
-  private static final int END_OF_DAY_HOUR = 23;
-
-  /** 当日结束时间：分/秒（59） */
-  private static final int END_OF_DAY_MIN_SEC = 59;
 
   /** GAP-P2: 审批效率分析服务（异常检测 / 效率统计 / 健康度评分） */
   private final FlowEfficiencyService efficiencyService;
@@ -116,6 +97,9 @@ public class FlowMonitorDashboardController {
   /** 流程实例服务（VO 查询 / 异常实例详情查询） */
   private final FlowInstanceService instanceService;
 
+  /** 监控仪表盘聚合服务（区块级降级，首屏一次加载） */
+  private final FlowMonitorDashboardService dashboardService;
+
   // ============== P0-3 / P2-4: 监控看板聚合端点 ==============
 
   /**
@@ -124,11 +108,16 @@ public class FlowMonitorDashboardController {
    * @return 概览统计数据：runningCount/todayNewCount/pendingTaskCount/overdueTaskCount/todayCompletedCount
    */
   @Operation(summary = "监控概览")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/monitor/overview")
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_MONITOR_VIEW)
   public YdszResponse<Map<String, Object>> monitorOverview() {
     String tenantId = AuthContextUtils.getTenantIdOrDefault();
-    return YdszResponse.success(buildOverview(tenantId));
+    return YdszResponse.success(dashboardService.overview(tenantId));
   }
 
   /**
@@ -141,6 +130,11 @@ public class FlowMonitorDashboardController {
    * @return 分页异常实例列表
    */
   @Operation(summary = "异常流程列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/monitor/anomaly")
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_MONITOR_VIEW)
   public YdszResponse<List<Map<String, Object>>> monitorAnomaly(
@@ -195,12 +189,17 @@ public class FlowMonitorDashboardController {
    * @return 趋势列表
    */
   @Operation(summary = "实例趋势")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/monitor/instanceTrend")
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_MONITOR_VIEW)
   public YdszResponse<List<Map<String, Object>>> monitorInstanceTrend(
       @RequestParam(defaultValue = "7") int days) {
     String tenantId = AuthContextUtils.getTenantIdOrDefault();
-    return YdszResponse.success(buildInstanceTrend(tenantId, days));
+    return YdszResponse.success(dashboardService.instanceTrend(tenantId, days));
   }
 
   /**
@@ -212,6 +211,11 @@ public class FlowMonitorDashboardController {
    * @return 审批人排名列表
    */
   @Operation(summary = "审批人效率排名")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/monitor/approverEfficiency")
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_MONITOR_VIEW)
   public YdszResponse<List<Map<String, Object>>> monitorApproverEfficiency(
@@ -252,6 +256,11 @@ public class FlowMonitorDashboardController {
    * @return 分布列表
    */
   @Operation(summary = "流程类型分布")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/monitor/flowTypeDistribution")
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_MONITOR_VIEW)
   public YdszResponse<List<Map<String, Object>>> monitorFlowTypeDistribution(
@@ -296,57 +305,14 @@ public class FlowMonitorDashboardController {
   @GetMapping("/monitor/dashboard")
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_MONITOR_VIEW)
   @Operation(summary = "监控仪表盘聚合数据（首屏一次加载）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> monitorDashboard() {
     String tenantId = AuthContextUtils.getTenantIdOrDefault();
-    Map<String, Object> dashboard = new LinkedHashMap<>(COLLECTION_CAPACITY);
-
-    try {
-      dashboard.put("overview", buildOverview(tenantId));
-    } catch (Exception e) {
-      log.warn(I18n.message("workflow.dashboard.overview.agg.failed", new Object[]{e.getMessage()}));
-      dashboard.put("overview", new LinkedHashMap<>(COLLECTION_CAPACITY));
-    }
-
-    try {
-      dashboard.put("instanceTrend", buildInstanceTrend(tenantId, TREND_DAYS));
-    } catch (Exception e) {
-      log.warn(I18n.message("workflow.dashboard.instanceTrend.agg.failed", new Object[]{e.getMessage()}));
-      dashboard.put("instanceTrend", new ArrayList<>(0));
-    }
-
-    try {
-      List<Map<String, Object>> overdueTop = taskService.selectOverdueTopN(tenantId, OVERDUE_TOP_N);
-      dashboard.put("overdueTop5", overdueTop != null ? overdueTop : new ArrayList<>(0));
-    } catch (Exception e) {
-      log.warn(I18n.message("workflow.dashboard.overdueTop5.query.failed", new Object[]{e.getMessage()}));
-      dashboard.put("overdueTop5", new ArrayList<>(0));
-    }
-
-    try {
-      List<FlowAnomalyVO> anomalies =
-          efficiencyService.detectAnomalies(
-              tenantId, ANOMALY_TOP_N, STUCK_HOURS_THRESHOLD, LONG_RUNNING_DAYS);
-      dashboard.put("anomalyTop5", anomalies != null ? anomalies : new ArrayList<>(0));
-    } catch (Exception e) {
-      log.warn(I18n.message("workflow.dashboard.anomalyTop5.query.failed", new Object[]{e.getMessage()}));
-      dashboard.put("anomalyTop5", new ArrayList<>(0));
-    }
-
-    try {
-      dashboard.put("efficiency", efficiencyService.efficiencyStats(tenantId, null, null));
-    } catch (Exception e) {
-      log.warn(I18n.message("workflow.dashboard.efficiency.query.failed", new Object[]{e.getMessage()}));
-      dashboard.put("efficiency", new LinkedHashMap<>(COLLECTION_CAPACITY));
-    }
-
-    try {
-      dashboard.put("healthScore", efficiencyService.healthScore(tenantId, null, null));
-    } catch (Exception e) {
-      log.warn(I18n.message("workflow.dashboard.healthScore.query.failed", new Object[]{e.getMessage()}));
-      dashboard.put("healthScore", new LinkedHashMap<>(COLLECTION_CAPACITY));
-    }
-
-    return YdszResponse.success(dashboard);
+    return YdszResponse.success(dashboardService.dashboard(tenantId));
   }
 
   /**
@@ -358,6 +324,11 @@ public class FlowMonitorDashboardController {
   @GetMapping("/monitor/overdueTasks")
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_MONITOR_VIEW)
   @Operation(summary = "超期任务 Top N 排行（按超期时长降序）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<Map<String, Object>>> monitorOverdueTasks(
       @RequestParam(defaultValue = "10") @Min(1) @Max(100) int limit) {
     String tenantId = AuthContextUtils.getTenantIdOrDefault();
@@ -374,6 +345,11 @@ public class FlowMonitorDashboardController {
   @GetMapping("/monitor/approverWorkload")
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_MONITOR_VIEW)
   @Operation(summary = "审批人负载分布（当前待办数量）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<Map<String, Object>>> monitorApproverWorkload(
       @RequestParam(defaultValue = "10") @Min(1) @Max(100) int limit) {
     String tenantId = AuthContextUtils.getTenantIdOrDefault();
@@ -391,6 +367,11 @@ public class FlowMonitorDashboardController {
   @GetMapping("/monitor/flowEfficiencyComparison")
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_MONITOR_VIEW)
   @Operation(summary = "流程效率对比（按流程编码分组）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<Map<String, Object>>> monitorFlowEfficiencyComparison(
       @RequestParam(required = false) String startTime,
       @RequestParam(required = false) String endTime) {
@@ -505,113 +486,6 @@ public class FlowMonitorDashboardController {
       }
     } catch (Exception e) {
       log.warn(I18n.message("workflow.monitor.batch.query.failed", new Object[]{e.getMessage()}));
-    }
-    return result;
-  }
-
-  /**
-   * P2-7: 构建监控概览数据
-   *
-   * @param tenantId 租户 ID
-   * @return 概览统计数据 Map
-   */
-  private Map<String, Object> buildOverview(String tenantId) {
-    Map<String, Object> overview = new LinkedHashMap<>(COLLECTION_CAPACITY);
-    long running = 0;
-    try {
-      List<Map<String, Object>> statusCounts = instanceService.selectCountGroupByStatus(tenantId);
-      if (statusCounts != null) {
-        for (Map<String, Object> row : statusCounts) {
-          String status = String.valueOf(row.get("flowStatus"));
-          long cnt = toLong(row.get("cnt"));
-          if ("RUNNING".equals(status)) {
-            running = cnt;
-          }
-        }
-      }
-    } catch (Exception e) {
-      log.warn(I18n.message("workflow.dashboard.statusGroup.query.failed", new Object[]{e.getMessage()}));
-    }
-    overview.put("runningCount", running);
-
-    try {
-      Map<String, Object> today = instanceService.selectTodayCount(tenantId);
-      if (today != null) {
-        overview.put("todayNewCount", toLong(today.get("todayNewCount")));
-        overview.put("todayCompletedCount", toLong(today.get("todayCompletedCount")));
-      } else {
-        overview.put("todayNewCount", 0L);
-        overview.put("todayCompletedCount", 0L);
-      }
-    } catch (Exception e) {
-      log.warn(I18n.message("workflow.dashboard.todayCount.query.failed", new Object[]{e.getMessage()}));
-      overview.put("todayNewCount", 0L);
-      overview.put("todayCompletedCount", 0L);
-    }
-
-    try {
-      overview.put("pendingTaskCount", taskService.countPending(tenantId));
-    } catch (Exception e) {
-      log.warn(I18n.message("workflow.dashboard.pendingCount.query.failed", new Object[]{e.getMessage()}));
-      overview.put("pendingTaskCount", 0L);
-    }
-
-    try {
-      overview.put("overdueTaskCount", taskService.countOverdue(null, tenantId));
-    } catch (Exception e) {
-      log.warn(I18n.message("workflow.dashboard.overdueCount.query.failed", new Object[]{e.getMessage()}));
-      overview.put("overdueTaskCount", 0L);
-    }
-    return overview;
-  }
-
-  /**
-   * P2-7: 构建实例趋势数据
-   *
-   * @param tenantId 租户 ID
-   * @param days 统计天数
-   * @return 趋势列表
-   */
-  private List<Map<String, Object>> buildInstanceTrend(String tenantId, int days) {
-    int effectiveDays = (days == MONTH_STAT_DAYS) ? MONTH_STAT_DAYS : DEFAULT_STAT_DAYS;
-    LocalDate today = LocalDate.now();
-    LocalDate start = today.minusDays(effectiveDays - 1L);
-    LocalDateTime startDt = start.atStartOfDay();
-    LocalDateTime endDt = today.atTime(END_OF_DAY_HOUR, END_OF_DAY_MIN_SEC, END_OF_DAY_MIN_SEC);
-
-    List<Map<String, Object>> newCounts =
-        instanceService.selectDailyNewCount(tenantId, startDt, endDt);
-    List<Map<String, Object>> completedCounts =
-        instanceService.selectDailyCompletedCount(tenantId, startDt, endDt);
-
-    Map<String, long[]> byDate = new LinkedHashMap<>(COLLECTION_CAPACITY);
-    for (int i = 0; i < effectiveDays; i++) {
-      byDate.put(start.plusDays(i).toString(), new long[] {0, 0});
-    }
-    if (newCounts != null) {
-      for (Map<String, Object> row : newCounts) {
-        String dateStr = String.valueOf(row.get("date"));
-        if (byDate.containsKey(dateStr)) {
-          byDate.get(dateStr)[0] = toLong(row.get("newCount"));
-        }
-      }
-    }
-    if (completedCounts != null) {
-      for (Map<String, Object> row : completedCounts) {
-        String dateStr = String.valueOf(row.get("date"));
-        if (byDate.containsKey(dateStr)) {
-          byDate.get(dateStr)[1] = toLong(row.get("completedCount"));
-        }
-      }
-    }
-
-    List<Map<String, Object>> result = new ArrayList<>(effectiveDays);
-    for (Map.Entry<String, long[]> entry : byDate.entrySet()) {
-      Map<String, Object> row = new LinkedHashMap<>(COLLECTION_CAPACITY);
-      row.put("date", entry.getKey());
-      row.put("newCount", entry.getValue()[0]);
-      row.put("completedCount", entry.getValue()[1]);
-      result.add(row);
     }
     return result;
   }

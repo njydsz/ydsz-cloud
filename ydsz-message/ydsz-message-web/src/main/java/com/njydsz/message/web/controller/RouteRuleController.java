@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -78,6 +79,7 @@ import com.njydsz.message.server.service.config.RouteRuleService;
 @RestController
 @RequestMapping("/message/route-rule")
 @RequiredArgsConstructor
+@Validated
 public class RouteRuleController {
 
   /** 路由规则服务 */
@@ -177,7 +179,7 @@ public class RouteRuleController {
   @Operation(summary = "路由规则分页")
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_ROUTE_RULE_LIST)
   @GetMapping("/page")
-  public YdszResponse<PageResponse<List<MsgRouteRuleVO>>> page(PageQuery query) {
+  public YdszResponse<PageResponse<List<MsgRouteRuleVO>>> page(@Valid PageQuery query) {
     return YdszResponse.success(routeRuleService.page(query));
   }
 

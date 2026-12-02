@@ -12,6 +12,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.njydsz.common.test.BaseControllerMockTest;
 import com.njydsz.workflow.server.service.FlowEfficiencyService;
 import com.njydsz.workflow.server.service.FlowInstanceService;
+import com.njydsz.workflow.server.service.FlowMonitorDashboardService;
 import com.njydsz.workflow.server.service.FlowTaskService;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -42,6 +43,9 @@ class FlowMonitorDashboardControllerSmokeTest extends BaseControllerMockTest {
   @org.mockito.Mock
   private FlowInstanceService instanceService;
 
+  @org.mockito.Mock
+  private FlowMonitorDashboardService dashboardService;
+
   @org.mockito.InjectMocks
   private FlowMonitorDashboardController controller;
 
@@ -57,10 +61,7 @@ class FlowMonitorDashboardControllerSmokeTest extends BaseControllerMockTest {
     @Test
     @DisplayName("should return 200 when monitor overview query succeeds")
     void should_return_200_when_monitor_overview_succeeds() throws Exception {
-      when(instanceService.selectCountGroupByStatus(anyString())).thenReturn(List.of());
-      when(instanceService.selectTodayCount(anyString())).thenReturn(Map.of());
-      when(taskService.countPending(anyString())).thenReturn(0L);
-      when(taskService.countOverdue(any(), anyString())).thenReturn(0L);
+      when(dashboardService.overview(anyString())).thenReturn(Map.of());
 
       mockMvc.perform(get("/workflow/engine/monitor/overview"))
           .andExpect(status().isOk())
@@ -75,8 +76,8 @@ class FlowMonitorDashboardControllerSmokeTest extends BaseControllerMockTest {
     @Test
     @DisplayName("should return 200 when instance trend query succeeds")
     void should_return_200_when_instance_trend_succeeds() throws Exception {
-      when(instanceService.selectDailyNewCount(anyString(), any(), any())).thenReturn(List.of());
-      when(instanceService.selectDailyCompletedCount(anyString(), any(), any())).thenReturn(List.of());
+      when(dashboardService.instanceTrend(anyString(), org.mockito.ArgumentMatchers.anyInt()))
+          .thenReturn(List.of());
 
       mockMvc.perform(get("/workflow/engine/monitor/instanceTrend")
               .param("days", "7"))

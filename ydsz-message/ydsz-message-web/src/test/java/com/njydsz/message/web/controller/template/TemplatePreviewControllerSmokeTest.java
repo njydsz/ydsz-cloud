@@ -28,6 +28,7 @@ import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -74,8 +75,11 @@ class TemplatePreviewControllerSmokeTest extends BaseControllerMockTest {
   @BeforeEach
   void setUp() {
     mockMvc = standaloneSetup(controller);
-    when(i18nMessages.resolve(anyString())).thenAnswer(inv -> inv.getArgument(0));
-    when(i18nMessages.resolve(anyString(), any(Object[].class)))
+    // 不同用例走到的分支不同（有的触发 i18n 解析、有的不触发），
+    // 因此用 lenient 避免 STRICT_STUBS 把未使用的公共桩判为违规。
+    lenient().when(i18nMessages.resolve(anyString())).thenAnswer(inv -> inv.getArgument(0));
+    lenient()
+        .when(i18nMessages.resolve(anyString(), any(Object[].class)))
         .thenAnswer(inv -> inv.getArgument(0));
   }
 
@@ -92,7 +96,6 @@ class TemplatePreviewControllerSmokeTest extends BaseControllerMockTest {
       template.setSubject("订单通知");
       when(templateService.loadByCodeAndChannel("ORDER_NOTIFY", "INAPP", "zh-CN", null))
           .thenReturn(template);
-      when(variableValidator.parse(anyString())).thenReturn(List.of());
       when(templateEngine.render(anyString(), anyMap()))
           .thenAnswer(inv -> inv.getArgument(0));
 
@@ -147,7 +150,6 @@ class TemplatePreviewControllerSmokeTest extends BaseControllerMockTest {
       template.setSubject("subject");
       when(templateService.loadByCodeAndChannel("ORDER_NOTIFY", "INAPP", "zh-CN", null))
           .thenReturn(template);
-      when(variableValidator.parse(any())).thenReturn(List.of());
       when(templateEngine.render(anyString(), anyMap()))
           .thenAnswer(inv -> inv.getArgument(0));
 
@@ -174,7 +176,7 @@ class TemplatePreviewControllerSmokeTest extends BaseControllerMockTest {
       def.setName("code");
       def.setType(TemplateVariableDef.VariableType.STRING);
       def.setRequired(true);
-      when(variableValidator.parse(anyString())).thenReturn(List.of(def));
+      when(variableValidator.parse(any())).thenReturn(List.of(def));
       doThrow(new SysException("必填变量缺失: code"))
           .when(variableValidator)
           .validateAndFill(anyMap(), anyList(), anyString());
@@ -204,7 +206,7 @@ class TemplatePreviewControllerSmokeTest extends BaseControllerMockTest {
       def.setName("code");
       def.setType(TemplateVariableDef.VariableType.STRING);
       def.setDefaultValue("000000");
-      when(variableValidator.parse(anyString())).thenReturn(List.of(def));
+      when(variableValidator.parse(any())).thenReturn(List.of(def));
       when(templateEngine.render(anyString(), anyMap())).thenAnswer(inv -> inv.getArgument(0));
 
       mockMvc

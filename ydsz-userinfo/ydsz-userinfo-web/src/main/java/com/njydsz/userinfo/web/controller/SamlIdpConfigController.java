@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -43,6 +44,7 @@ import com.njydsz.userinfo.server.service.SamlIdpConfigService;
 @RestController
 @RequestMapping("/saml-idp-config")
 @RequiredArgsConstructor
+@Validated
 public class SamlIdpConfigController {
 
   private final SamlIdpConfigService configService;
@@ -55,7 +57,7 @@ public class SamlIdpConfigController {
    */
   @GetMapping("/page")
   @Operation(summary = "分页查询 SAML IdP 配置")
-  public YdszResponse<PageResponse<List<SamlIdpConfigVO>>> page(SamlIdpPageQuery query) {
+  public YdszResponse<PageResponse<List<SamlIdpConfigVO>>> page(@Valid SamlIdpPageQuery query) {
     List<SamlIdpConfigVO> list = configService.findByPage(query);
     return YdszResponse.success(PageResponse.success((long) list.size(),
         query.getPageNum().longValue(), query.getPageSize().longValue(), list));

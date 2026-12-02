@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
+import com.njydsz.common.core.constant.PageConstants;
 import com.njydsz.message.domain.converter.MessageConverter;
 import com.njydsz.message.domain.entity.MsgPreference;
 import com.njydsz.message.domain.query.MsgPreferenceQuery;
@@ -117,7 +118,8 @@ public class MsgPreferenceRepositoryImpl implements MsgPreferenceRepository {
     if (pageNum == null || pageSize == null || pageNum <= 0 || pageSize <= 0) {
       return;
     }
-    wrapper.last("LIMIT " + pageSize + " OFFSET " + (long) (pageNum - 1) * pageSize);
+    int safePageSize = Math.min(pageSize, PageConstants.MAX_PAGE_SIZE);
+    wrapper.last("LIMIT " + safePageSize + " OFFSET " + (long) (pageNum - 1) * safePageSize);
   }
 
 }

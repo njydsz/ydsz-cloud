@@ -10,6 +10,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.njydsz.common.core.response.PageResponse;
 import com.njydsz.common.test.BaseControllerMockTest;
+import com.njydsz.common.web.advice.GlobalResponseAdvice;
 import com.njydsz.system.domain.query.ConfigPageQuery;
 import com.njydsz.system.domain.vo.ConfigVO;
 import com.njydsz.system.server.service.ConfigService;
@@ -40,7 +41,8 @@ class ConfigControllerSmokeTest extends BaseControllerMockTest {
 
   @BeforeEach
   void setUp() {
-    mockMvc = standaloneSetup(controller);
+    // 生产由 GlobalResponseAdvice 统一包装裸返回值（如 PageResponse）。
+    mockMvc = standaloneSetupWithAdvice(new GlobalResponseAdvice(), controller);
   }
 
   @Nested

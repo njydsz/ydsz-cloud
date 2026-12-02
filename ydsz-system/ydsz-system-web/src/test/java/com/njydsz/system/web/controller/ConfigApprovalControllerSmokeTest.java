@@ -11,6 +11,7 @@ import org.mockito.Mock;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.njydsz.common.test.BaseControllerMockTest;
+import com.njydsz.common.web.advice.GlobalResponseAdvice;
 import com.njydsz.system.domain.approval.ConfigApprovalQuery;
 import com.njydsz.system.server.converter.ConfigApprovalConverter;
 import com.njydsz.system.server.service.ConfigApprovalService;
@@ -44,7 +45,8 @@ class ConfigApprovalControllerSmokeTest extends BaseControllerMockTest {
 
   @BeforeEach
   void setUp() {
-    mockMvc = standaloneSetup(controller);
+    // 生产由 GlobalResponseAdvice 统一包装裸返回值（如 PageResponse）。
+    mockMvc = standaloneSetupWithAdvice(new GlobalResponseAdvice(), controller);
   }
 
   @Nested

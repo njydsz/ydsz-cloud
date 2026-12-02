@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -65,6 +66,7 @@ import com.njydsz.system.server.service.DictService;
 @RequestMapping("/dict/type")
 @RequiredArgsConstructor
 @AuthApiPermission(apiCodes = "sys:dict:list")
+@Validated
 public class DictController {
 
   private final DictService dictService;
@@ -87,7 +89,7 @@ public class DictController {
       @ApiResponse(responseCode = "403", description = "无访问权限（需要 sys:dict:list 授权码）"),
       @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/page")
-  public YdszResponse<PageResponse<List<DictTypeVO>>> page(DictPageQuery query) {
+  public YdszResponse<PageResponse<List<DictTypeVO>>> page(@Valid DictPageQuery query) {
     return YdszResponse.success(dictService.page(query));
   }
 

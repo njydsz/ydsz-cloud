@@ -194,6 +194,23 @@ jobs:
           python3 data/scripts/check-mapper-boolean-literals.py --self-test
           python3 data/scripts/check-mapper-boolean-literals.py
 
+      # Step 3k: 表结构健康度门禁（238 表解析：P0 违规阻断，P1/P2 提示）
+      # 背景：tenant_id / is_deleted SMALLINT / 审计四字段 / 布尔列类型等结构规范
+      #       此前只有本地脚本，未进 CI；新表或增量脚本引入结构缺陷无人拦。
+      - name: 表结构健康度门禁
+        working-directory: ydsz-cloud
+        run: |
+          python3 data/scripts/check-table-design.py --self-test
+          python3 data/scripts/check-table-design.py
+
+      # Step 3l: API 权限注解覆盖门禁（新增端点未带 @PreAuthorize/@AuthApiPermission 即红；存量走基线豁免）
+      # 此前该脚本只在本地存在、CI 仅接线 internal-api-permission，业务端点新增未授权无人拦。
+      - name: API 权限注解覆盖门禁
+        working-directory: ydsz-cloud
+        run: |
+          python3 data/scripts/check-api-permission-coverage.py --self-test
+          python3 data/scripts/check-api-permission-coverage.py
+
       # Step 4: Checkstyle 增量红线 + 存量棘轮（B1-2）
       # 原步骤 `mvn checkstyle:check -B` 断言"全仓 0 违规"，实测存量 4155 条 error → 该步恒红，
       # 把后面的 mvn verify（单测 + 覆盖率）整段遮断，等于全仓从未有过任何静态检查。
@@ -206,6 +223,23 @@ jobs:
           mvn -B checkstyle:checkstyle
           python3 data/scripts/check-checkstyle-delta.py --self-test
           python3 data/scripts/check-checkstyle-delta.py --base "$BASE_REF" --list-top 5
+
+      # Step 4e: Checkstyle 基线只降不升（防手工刷新 baseline 掩盖新增违规）
+      - name: Checkstyle 基线单调门禁
+        working-directory: ydsz-cloud
+        run: |
+          python3 data/scripts/check-baseline-monotonic.py --self-test
+          python3 data/scripts/check-baseline-monotonic.py --ref "$BASE_REF"
+
+      # Step 4f: 无界查询棘轮门禁（每模块存量只许降不许增）
+      # 基线：data/unbounded-query-baseline.json（2026-12-01 建立，total=157）。
+      # 此前为观测模式（`|| echo WARN`），存量只增不减无人拦；现改为阻断：
+      # 新增无界查询立即红，治理后可用 --update-baseline 显式下调基线。
+      - name: 无界查询棘轮门禁
+        working-directory: ydsz-cloud
+        run: |
+          python3 data/scripts/check-unbounded-query.py --self-test
+          python3 data/scripts/check-unbounded-query.py
 
       # 原 Step 4a/4b/4d（错误码 i18n 覆盖度、SpringDoc @Operation 覆盖率、DDL 三方言同步）
       # 引用的 check-error-code-i18n.py / check-springdoc-coverage.py / check-ddl-dialect-sync.py
@@ -260,10 +294,11 @@ jobs:
           echo "[BUDGET-PASS] Performance budget baseline validated successfully"
 
       # Step 5: Maven verify
-      # 注意：本步骤当前预期为红 —— 存量 132 个失败测试（见报告 B1-2 遗留清单：
-      # 66 UnnecessaryStubbing / 32 ServletException 冒烟 / 20 AssertionError（含 4 ArchUnit）/ 2 ExtensionContext）。
-      # 覆盖率阈值已改为每模块棘轮（只减不增），因此 jacoco:check 不会再因"历史欠账"误红，
-      # 一旦转红即说明本次改动真的降低了该模块覆盖率。
+      # 状态（2026-12-01 实测校准）：本步骤当前为绿 —— 完整 `mvn verify -B` EXIT=0，
+      # 原「存量 132 个失败测试」（66 UnnecessaryStubbing / 32 ServletException 冒烟 /
+      # 20 AssertionError / 2 ExtensionContext）已全部修复，覆盖率棘轮各模块均达标。
+      # 覆盖率阈值已改为每模块棘轮（只减不增），jacoco:check 变红即说明本次改动真的
+      # 降低了该模块覆盖率。
       - name: Maven verify (Compile + Unit Test + Integration Test)
         working-directory: ydsz-cloud
         run: mvn verify -B

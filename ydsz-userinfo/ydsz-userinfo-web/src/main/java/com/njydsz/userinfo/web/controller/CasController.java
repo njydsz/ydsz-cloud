@@ -4,6 +4,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -55,6 +56,7 @@ import com.njydsz.userinfo.server.config.CasProperties;
 @RestController
 @RequestMapping("/cas")
 @RequiredArgsConstructor
+@Tag(name = "CAS单点登录", description = "CAS 认证入口")
 public class CasController {
 
   /** TGT Cookie 名称 */

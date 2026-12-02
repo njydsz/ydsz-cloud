@@ -259,8 +259,9 @@ public class DownloadController {
 
     // P0-3: 支持 HTTP Range 断点续传
     String rangeHeader = request.getHeader("Range");
+    boolean downloadServed = true;
     if (rangeHeader != null && rangeHeader.startsWith("bytes=")) {
-      handleRangeDownload(storage, node, rangeHeader, response);
+      downloadServed = handleRangeDownload(storage, node, rangeHeader, response);
     } else {
       setDownloadHeaders(response, node.getName(), node.getMimeType());
       if (node.getSize() != null) {
@@ -270,7 +271,10 @@ public class DownloadController {
       storage.download(node.getBucketName(), node.getStorageKey(), response);
     }
 
-    nextwikiMetrics.recordDownload();
+    // 仅在实际发出文件内容后计数；416 拒绝路径不计入下载指标
+    if (downloadServed) {
+      nextwikiMetrics.recordDownload();
+    }
     log.info(
         "[DownloadController] 文件下载: nodeId={}, userId={}, ip={}, range={}",
         nodeId,
@@ -290,7 +294,7 @@ public class DownloadController {
    * @param rangeHeader HTTP Range 头（含 {@code bytes=} 前缀）
    * @param response HTTP 响应
    */
-  private void handleRangeDownload(
+  private boolean handleRangeDownload(
       IFileStorage storage, FileNodeVO node, String rangeHeader, HttpServletResponse response) {
     long fileSize = node.getSize() != null ? node.getSize() : 0;
     String rangeValue = rangeHeader.substring(RANGE_PREFIX_LENGTH); // strip "bytes="
@@ -305,12 +309,12 @@ public class DownloadController {
     } catch (NumberFormatException e) {
       // 预期行为：Range 头格式非法时返回 416（RFC 7233），非异常场景，无需日志
       response.setStatus(HttpServletResponse.SC_REQUESTED_RANGE_NOT_SATISFIABLE);
-      return;
+      return false;
     }
     if (start > end || start >= fileSize) {
       response.setHeader(HttpHeaders.CONTENT_RANGE, "bytes */" + fileSize);
       response.setStatus(HttpServletResponse.SC_REQUESTED_RANGE_NOT_SATISFIABLE);
-      return;
+      return false;
     }
     if (end >= fileSize) {
       end = fileSize - 1;
@@ -338,6 +342,7 @@ public class DownloadController {
         remaining -= read;
       }
       response.getOutputStream().flush();
+      return true;
     } catch (Exception e) {
       log.error("[DownloadController] Range 下载失败: nodeId={}", node.getId(), e);
       throw new BusinessException(NextwikiExceptionCode.FILE_DOWNLOAD_FAILED);

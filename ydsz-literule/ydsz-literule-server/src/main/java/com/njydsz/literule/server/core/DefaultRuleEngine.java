@@ -646,13 +646,7 @@ private final RuleRegistry ruleRegistry = new RuleRegistry();
     if (registry == null || !registry.hasProviders()) {
       return context;
     }
-    Map<String, Object> externalFacts;
-    try {
-      externalFacts = registry.collectAllFacts(context);
-    } catch (FactCollectionException e) {
-      log.warn("[LiteRule-Fact] 事实采集失败（fallbackOnError=false），中断评估: {}", e.getMessage());
-      throw e;
-    }
+    Map<String, Object> externalFacts = registry.collectAllFacts(context);
     if (externalFacts == null || externalFacts.isEmpty()) {
       if (log.isDebugEnabled()) {
         log.debug("[LiteRule-Fact] 外部事实数据为空，使用原 context 评估");
@@ -709,14 +703,7 @@ private final RuleRegistry ruleRegistry = new RuleRegistry();
     if (registry == null || !registry.hasProviders()) {
       return context;
     }
-    Map<String, Object> modelOutputs;
-    try {
-      modelOutputs = registry.collectAllModelOutputs(context);
-    } catch (ModelInvocationException e) {
-      // fallbackOnError=false 时由注册表抛出，直接传播中断评估
-      log.warn("[LiteRule-Model] 模型调用失败（fallbackOnError=false），中断评估: {}", e.getMessage());
-      throw e;
-    }
+    Map<String, Object> modelOutputs = registry.collectAllModelOutputs(context);
     if (modelOutputs == null || modelOutputs.isEmpty()) {
       // 模型输出为空（所有 provider 失败或无输出），降级使用原 context
       if (log.isDebugEnabled()) {
@@ -1239,7 +1226,11 @@ all.add(
     this.conditionCacheEnabled = conditionCacheEnabled;
   }
 
-  /** 当前是否启用条件缓存 */
+  /**
+   * 当前是否启用条件缓存。
+   *
+   * @return 是否启用条件缓存
+   */
   public boolean isConditionCacheEnabled() {
     return conditionCacheEnabled;
   }
@@ -1253,7 +1244,11 @@ all.add(
     this.alphaCacheMaxSize = alphaCacheMaxSize > 0 ? alphaCacheMaxSize : DEFAULT_ALPHA_CACHE_MAX_SIZE;
   }
 
-  /** 获取条件缓存最大条目数 */
+  /**
+   * 获取条件缓存最大条目数。
+   *
+   * @return 条件缓存最大条目数
+   */
   public int getAlphaCacheMaxSize() {
     return alphaCacheMaxSize;
   }

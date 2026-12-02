@@ -119,8 +119,21 @@ class FileCommentControllerTest extends BaseControllerMockTest {
       when(snowflakeIdGenerator.nextId()).thenReturn(123456789L);
       when(mentionService.extractMentions("@alice please review"))
           .thenReturn(List.of("alice"));
-      FileCommentVO saved = comment("123456789", "file-001", "@alice please review");
-      when(fileCommentService.addComment(any(FileCommentDTO.class))).thenReturn(saved);
+      // mock 回显请求字段：控制器只透传，保存侧返回的 VO 应携带 parentCommentId/position
+      when(fileCommentService.addComment(any(FileCommentDTO.class))).thenAnswer(inv -> {
+        FileCommentDTO dto = inv.getArgument(0);
+        return FileCommentVO.builder()
+            .id(dto.getId())
+            .fileNodeId(dto.getFileNodeId())
+            .content(dto.getContent())
+            .parentCommentId(dto.getParentCommentId())
+            .position(dto.getPosition())
+            .isResolved(false)
+            .isEdited(false)
+            .createdBy("user-001")
+            .createdAt(LocalDateTime.of(2026, 10, 27, 10, 0))
+            .build();
+      });
 
       mockMvc.perform(post("/nextwiki/comments")
               .header("X-User-Id", "user-001")

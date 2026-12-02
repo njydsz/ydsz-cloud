@@ -76,13 +76,20 @@ public class FeatureFlagAdminController {
   /** 默认每页条数 */
   private static final int DEFAULT_PAGE_SIZE = 20;
 
+  /** 每页条数上限 */
+  private static final int MAX_PAGE_SIZE = 100;
+
   /** 日期格式（与 DateTimeFormatter.ISO_LOCAL_DATE_TIME 等价） */
   private static final String DATE_FMT = "yyyy-MM-dd'T'HH:mm:ss";
 
   /** 国际化消息工具 */
   private final I18nMessages i18nMessages;
 
-  /** 构造器注入 I18nMessages */
+  /**
+   * 构造器注入 I18nMessages。
+   *
+   * @param i18nMessages 国际化消息工具
+   */
   public FeatureFlagAdminController(I18nMessages i18nMessages) {
     this.i18nMessages = i18nMessages;
   }
@@ -96,25 +103,21 @@ public class FeatureFlagAdminController {
   @Operation(summary = "分页查询特性开关")
   @AuthApiPermission(apiCodes = PermissionCodes.SYSTEM_CONFIG_VIEW)
   @GetMapping("/page")
-  public YdszResponse<List<FeatureFlagVO>> page(FeatureFlagPageQuery query) {
+  public YdszResponse<PageResponse<List<FeatureFlagVO>>> page(@Valid FeatureFlagPageQuery query) {
     List<FeatureFlagVO> all = STORE.values().stream()
-        .filter(vo -> query.getFlagKey() == null || vo.getFlagKey().contains(query.getFlagKey()))
-        .filter(vo -> query.getFlagName() == null || vo.getFlagName().contains(query.getFlagName()))
-        .filter(vo -> query.getFlagType() == null || query.getFlagType().equals(vo.getFlagType()))
-        .filter(vo -> query.getStatus() == null || query.getStatus().equals(vo.getStatus()))
+        .filter(vo -> matchesQuery(vo, query))
         .sorted(Comparator.comparing(FeatureFlagVO::getCreatedAt, Comparator.reverseOrder()))
         .collect(Collectors.toList());
 
     // 内存分页
-    int pageNum = (query.getPageNum() != null && query.getPageNum() > 0) ? query.getPageNum() : 1;
-    int pageSize = (query.getPageSize() != null && query.getPageSize() > 0 && query.getPageSize() <= 100)
-        ? query.getPageSize() : DEFAULT_PAGE_SIZE;
+    int pageNum = normalizePageNum(query.getPageNum());
+    int pageSize = normalizePageSize(query.getPageSize());
     int fromIndex = (pageNum - 1) * pageSize;
     int toIndex = Math.min(fromIndex + pageSize, all.size());
     List<FeatureFlagVO> subList = fromIndex < all.size() ? all.subList(fromIndex, toIndex) : List.of();
 
     log.info("[FeatureFlagAdmin] page query: total={}, page={}/{}", all.size(), pageNum, pageSize);
-    return PageResponse.success((long) all.size(), (long) pageNum, (long) pageSize, subList);
+    return YdszResponse.success(PageResponse.success((long) all.size(), (long) pageNum, (long) pageSize, subList));
   }
 
   /**
@@ -220,5 +223,44 @@ public class FeatureFlagAdminController {
     }
     log.info("[FeatureFlagAdmin] deleted: key={}, id={}", removed.getFlagKey(), id);
     return YdszResponse.success(Boolean.TRUE);
+  }
+
+  /**
+   * 判断开关是否命中分页查询条件（任一条件为空即视为命中）。
+   *
+   * @param vo 特性开关
+   * @param query 查询条件
+   * @return 是否命中
+   */
+  private boolean matchesQuery(FeatureFlagVO vo, FeatureFlagPageQuery query) {
+    boolean flagKeyMatched = query.getFlagKey() == null || vo.getFlagKey().contains(query.getFlagKey());
+    boolean flagNameMatched =
+        query.getFlagName() == null || vo.getFlagName().contains(query.getFlagName());
+    boolean typeMatched = query.getFlagType() == null || query.getFlagType().equals(vo.getFlagType());
+    boolean statusMatched = query.getStatus() == null || query.getStatus().equals(vo.getStatus());
+    return flagKeyMatched && flagNameMatched && typeMatched && statusMatched;
+  }
+
+  /**
+   * 归一化页码。
+   *
+   * @param pageNum 原始页码
+   * @return 有效页码（>= 1）
+   */
+  private int normalizePageNum(Integer pageNum) {
+    return (pageNum != null && pageNum > 0) ? pageNum : 1;
+  }
+
+  /**
+   * 归一化每页条数。
+   *
+   * @param pageSize 原始每页条数
+   * @return 有效每页条数（1..100，默认值）
+   */
+  private int normalizePageSize(Integer pageSize) {
+    if (pageSize != null && pageSize > 0 && pageSize <= MAX_PAGE_SIZE) {
+      return pageSize;
+    }
+    return DEFAULT_PAGE_SIZE;
   }
 }

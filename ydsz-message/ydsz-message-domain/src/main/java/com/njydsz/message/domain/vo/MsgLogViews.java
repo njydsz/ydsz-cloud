@@ -8,7 +8,7 @@ package com.njydsz.message.domain.vo;
  * <pre>{@code
  * // 列表接口 — 仅返回 Summary 字段（核心追踪信息）
  * @JsonView(MsgLogViews.Summary.class)
- * public YdszResponse<PageResponse<List<MsgLogVO>>> pageLog(Query q) { ... }
+ * public YdszResponse<PageResponse<List<MsgLogVO>> pageLog(Query q) { ... }
  *
  * // 详情接口 — 返回全部字段（含诊断/扩展信息）
  * @JsonView(MsgLogViews.Detail.class)

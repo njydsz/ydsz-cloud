@@ -9,12 +9,18 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.context.support.StaticMessageSource;
+import org.springframework.mock.env.MockEnvironment;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
 import com.njydsz.common.core.response.PageResponse;
+import com.njydsz.common.exception.handler.MvcExceptionHandler;
+import com.njydsz.common.exception.handler.ValidationExceptionHandler;
 import com.njydsz.common.test.BaseControllerMockTest;
+import com.njydsz.common.web.advice.GlobalResponseAdvice;
 import com.njydsz.system.domain.query.ApiPermissionQuery;
 import com.njydsz.system.domain.vo.ApiPermissionVO;
 import com.njydsz.system.server.service.ApiPermissionService;
@@ -35,6 +41,8 @@ class ApiPermissionControllerTest extends BaseControllerMockTest {
 
   private MockMvc mockMvc;
 
+  private MockMvc adviceMockMvc;
+
   @Mock private ApiPermissionService apiPermissionService;
 
   @InjectMocks private ApiPermissionController controller;
@@ -43,7 +51,52 @@ class ApiPermissionControllerTest extends BaseControllerMockTest {
   void setUp() {
     LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
     validator.afterPropertiesSet();
-    mockMvc = MockMvcBuilders.standaloneSetup(controller).setValidator(validator).build();
+    // 生产由 GlobalResponseAdvice 统一包装裸返回值（如 PageResponse），
+    // standalone 测试必须装配同一 advice，否则断言与线上信封不一致。
+    mockMvc =
+        MockMvcBuilders.standaloneSetup(controller)
+            .setValidator(validator)
+            .setControllerAdvice(new GlobalResponseAdvice())
+            .build();
+    adviceMockMvc =
+        standaloneSetupWithAdvice(
+            new ValidationExceptionHandler(
+                new MockEnvironment(), messageSource(), absentProvider(), absentProvider()),
+            new MvcExceptionHandler(
+                new MockEnvironment(), messageSource(), absentProvider(), absentProvider(),
+                absentProvider()),
+            controller);
+  }
+
+  /**
+   * 构造最小 i18n 消息源（standalone 测试无容器，避免异常消息退化为原始 key）。
+   *
+   * @return 静态消息源
+   */
+  private static StaticMessageSource messageSource() {
+    StaticMessageSource source = new StaticMessageSource();
+    source.setUseCodeAsDefaultMessage(true);
+    return source;
+  }
+
+  /**
+   * 构造「容器里没有这个 bean」的 {@code ObjectProvider}。
+   *
+   * @param <T> Provider 承载的 bean 类型
+   * @return 取不到任何 bean 的 provider
+   */
+  private static <T> ObjectProvider<T> absentProvider() {
+    return new ObjectProvider<>() {
+      @Override
+      public T getIfAvailable() {
+        return null;
+      }
+
+      @Override
+      public T getIfUnique() {
+        return null;
+      }
+    };
   }
 
   @Nested
@@ -180,6 +233,11 @@ class ApiPermissionControllerTest extends BaseControllerMockTest {
     @Test
     @DisplayName("invalid page number is rejected by query validation")
     void should_reject_invalid_page_number() throws Exception {
+      // standalone MockMvc 未装配 advice 时，@ModelAttribute 校验失败会以
+      // NestedServletException 包装 MethodArgumentNotValidException 抛出；
+      // 生产环境该异常由 ValidationExceptionHandler 映射为 400 + A01053。
+      // Controller 的 page(@Valid ApiPermissionQuery) 触发绑定校验，pageNum=0 违反
+      // PageQuery 上的 @Min(1)；DefaultHandlerExceptionResolver 将其解析为 400。
       mockMvc.perform(get("/permission/api/page").param("pageNum", "0"))
           .andExpect(status().isBadRequest());
 
@@ -192,7 +250,7 @@ class ApiPermissionControllerTest extends BaseControllerMockTest {
       when(apiPermissionService.getById("perm-boom"))
           .thenThrow(new IllegalStateException("permission store unavailable"));
 
-      mockMvc.perform(get("/permission/api/{id}", "perm-boom"))
+      adviceMockMvc.perform(get("/permission/api/{id}", "perm-boom"))
           .andExpect(status().isInternalServerError());
     }
   }

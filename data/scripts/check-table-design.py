@@ -259,7 +259,43 @@ def main() -> int:
         action="store_true",
         help="只校验增量脚本（跳过 bootstrap）",
     )
+    parser.add_argument(
+        "--self-test",
+        action="store_true",
+        help="反例自检：用合成 SQL 验证 P0 规则可被识别（不读仓库文件）",
+    )
     args = parser.parse_args()
+
+    if args.self_test:
+        bad_sql = (
+            'CREATE TABLE "public"."tmp_bad" (\n'
+            '  "id" VARCHAR(36) NOT NULL,\n'
+            '  "is_deleted" BOOLEAN DEFAULT FALSE,\n'
+            '  PRIMARY KEY ("id")\n'
+            ');\n'
+        )
+        good_sql = (
+            'CREATE TABLE "public"."ydsz_tmp_good" (\n'
+            '  "id" character varying(36) NOT NULL,\n'
+            '  "tenant_id" VARCHAR(36),\n'
+            '  "is_deleted" SMALLINT DEFAULT 0,\n'
+            '  "created_at" TIMESTAMP,\n'
+            '  "updated_at" TIMESTAMP,\n'
+            '  "created_by" VARCHAR(36),\n'
+            '  "updated_by" VARCHAR(36),\n'
+            '  "sort" INT DEFAULT 0,\n'
+            '  PRIMARY KEY ("id")\n'
+            ');\n'
+        )
+        bad = [v for t in parse_tables(bad_sql, "<self-test>") for v in check_table(t)]
+        good = [v for t in parse_tables(good_sql, "<self-test>") for v in check_table(t)]
+        bad_p0 = [v for v in bad if v.severity == "P0"]
+        good_p0 = [v for v in good if v.severity == "P0"]
+        if bad_p0 and not good_p0:
+            print(f"[self-test] 通过：反例命中 {len(bad_p0)} 条 P0，正例无 P0")
+            return 0
+        print("[self-test] 失败：P0 规则空转或误报", file=sys.stderr)
+        return 1
 
     all_violations: List[Violation] = []
     checked_tables = 0

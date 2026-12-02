@@ -1,0 +1,15 @@
+{
+  "$comment": "无界查询棘轮基线（check-unbounded-query.py --baseline 读取）。规则：每模块存量只许降不许升；新增模块默认 0。用 --update-baseline 显式刷新。",
+  "updatedAt": "2026-12-01",
+  "total": 157,
+  "byModule": {
+    "ydsz-agent": 9,
+    "ydsz-cronjob": 6,
+    "ydsz-generator": 5,
+    "ydsz-literule": 3,
+    "ydsz-message": 10,
+    "ydsz-system": 19,
+    "ydsz-userinfo": 37,
+    "ydsz-workflow": 68
+  }
+}

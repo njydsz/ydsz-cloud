@@ -4,8 +4,10 @@ import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -35,6 +37,7 @@ import com.njydsz.userinfo.server.service.LoginHistoryService;
 @RestController
 @RequestMapping("/userinfo/login-log")
 @RequiredArgsConstructor
+@Validated
 public class LoginLogController {
 
   private final LoginHistoryService loginHistoryService;
@@ -51,7 +54,8 @@ public class LoginLogController {
   @GetMapping("/page")
   @AuthApiPermission(apiCodes = "admin:security:alert")
   @Operation(summary = "分页查询登录日志", description = "按条件分页查询用户登录历史（含浏览器/操作系统解析）")
-  public YdszResponse<PageResponse<List<UserLoginHistoryVO>>> page(LoginLogPageQuery query) {
+  public YdszResponse<PageResponse<List<UserLoginHistoryVO>>> page(
+      @Valid LoginLogPageQuery query) {
     log.debug("分页查询登录日志: username={}, ip={}, status={}",
         query.getUsername(), query.getLoginIp(), query.getStatus());
     return YdszResponse.success(loginHistoryService.pageLoginHistory(query));

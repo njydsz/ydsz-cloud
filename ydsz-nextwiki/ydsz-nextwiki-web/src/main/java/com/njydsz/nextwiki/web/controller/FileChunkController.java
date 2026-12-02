@@ -1,6 +1,6 @@
 package com.njydsz.nextwiki.web.controller;
 
-import java.util.Set;
+import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -226,8 +226,12 @@ public class FileChunkController {
   @GetMapping("/chunk/{uploadId}/uploaded-chunks")
   @Operation(summary = "查询已上传分片列表", description = "用于断点续传")
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_UPLOAD)
-  public YdszResponse<Set<Integer>> getUploadedChunks(@PathVariable String uploadId) {
-    return YdszResponse.success(chunkUploadService.getUploadedChunks(uploadId));
+  public YdszResponse<List<Integer>> getUploadedChunks(@PathVariable String uploadId) {
+    // Set 迭代顺序不稳定会导致同一 uploadId 两次查询得到不同数组顺序，
+    // 前端断点续传比对会误判，这里统一升序返回。
+    List<Integer> chunks =
+        chunkUploadService.getUploadedChunks(uploadId).stream().sorted().toList();
+    return YdszResponse.success(chunks);
   }
 
   /**

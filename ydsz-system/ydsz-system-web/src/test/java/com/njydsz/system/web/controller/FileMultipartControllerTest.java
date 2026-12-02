@@ -1,16 +1,37 @@
 package com.njydsz.system.web.controller;
 
+import java.lang.reflect.Method;
+
+import org.aopalliance.intercept.MethodInterceptor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.springframework.aop.Advisor;
+import org.springframework.aop.framework.ProxyFactory;
+import org.springframework.aop.support.DefaultPointcutAdvisor;
+import org.springframework.aop.support.StaticMethodMatcherPointcut;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.context.support.StaticMessageSource;
+import org.springframework.core.MethodParameter;
+import org.springframework.http.HttpStatus;
+import org.springframework.mock.env.MockEnvironment;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
+import org.springframework.validation.beanvalidation.MethodValidationAdapter;
+import org.springframework.validation.method.MethodValidationResult;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.njydsz.common.auth.constant.AuthHeaderConstants;
+import com.njydsz.common.core.response.YdszResponse;
+import com.njydsz.common.exception.code.CoreExceptionCode;
+import com.njydsz.common.exception.handler.MvcExceptionHandler;
+import com.njydsz.common.exception.handler.ValidationExceptionHandler;
 import com.njydsz.common.file.storage.IFileStorageProvider;
 import com.njydsz.common.test.BaseControllerMockTest;
 
@@ -29,6 +50,10 @@ class FileMultipartControllerTest extends BaseControllerMockTest {
 
   private MockMvc mockMvc;
 
+  private MockMvc adviceMockMvc;
+
+  private MockMvc validationMockMvc;
+
   @Mock private IFileStorageProvider fileStorageProvider;
 
   @InjectMocks private FileMultipartController controller;
@@ -38,6 +63,120 @@ class FileMultipartControllerTest extends BaseControllerMockTest {
     LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
     validator.afterPropertiesSet();
     mockMvc = MockMvcBuilders.standaloneSetup(controller).setValidator(validator).build();
+    adviceMockMvc =
+        standaloneSetupWithAdvice(
+            new MvcExceptionHandler(
+                new MockEnvironment(), messageSource(), absentProvider(), absentProvider(),
+                absentProvider()),
+            controller);
+    validationMockMvc = buildMethodValidationMockMvc(controller, validator);
+  }
+
+  /**
+   * 构造带方法级校验代理的 MockMvc（等价于生产环境 {@code MethodValidationPostProcessor}）。
+   *
+   * <p>standaloneSetup 直接反射调用 Controller，不触发 {@code @Validated} 类级 +
+   * 参数注解（如 {@code @Min(1)}）的方法级校验。这里用 {@link MethodValidationAdapter}
+   * 手工套一层代理，并把 {@code MethodValidationException} 映射为 400 + A01053，
+   * 与 workflow 模块既有测试保持同一模式。
+   *
+   * @param target 待测试 Controller
+   * @param validator 已初始化的校验器
+   * @return 装配了方法级校验的 MockMvc
+   */
+  private static MockMvc buildMethodValidationMockMvc(
+      FileMultipartController target, LocalValidatorFactoryBean validator) {
+    MethodValidationAdapter adapter =
+        new MethodValidationAdapter((jakarta.validation.Validator) validator);
+    Advisor validationAdvisor =
+        new DefaultPointcutAdvisor(
+            new StaticMethodMatcherPointcut() {
+              @Override
+              public boolean matches(Method method, Class<?> targetClass) {
+                return true;
+              }
+            },
+            (MethodInterceptor)
+                invocation -> {
+                  MethodParameter[] parameters =
+                      new MethodParameter[invocation.getArguments().length];
+                  for (int i = 0; i < parameters.length; i++) {
+                    parameters[i] = new MethodParameter(invocation.getMethod(), i);
+                  }
+                  MethodValidationResult result =
+                      adapter.validateArguments(
+                          invocation.getThis(),
+                          invocation.getMethod(),
+                          parameters,
+                          invocation.getArguments(),
+                          adapter.determineValidationGroups(
+                              invocation.getThis(), invocation.getMethod()));
+                  if (result.hasErrors()) {
+                    throw new org.springframework.validation.method.MethodValidationException(result);
+                  }
+                  return invocation.proceed();
+                });
+    ProxyFactory proxyFactory = new ProxyFactory(target);
+    proxyFactory.addAdvisor(validationAdvisor);
+    FileMultipartController validated = (FileMultipartController) proxyFactory.getProxy();
+    return MockMvcBuilders.standaloneSetup(validated)
+        .setValidator(validator)
+        .setControllerAdvice(
+            new ValidationExceptionHandler(
+                new MockEnvironment(), messageSource(), absentProvider(), absentProvider()),
+            new MethodValidationAdvice())
+        .build();
+  }
+
+  /**
+   * 构造最小 i18n 消息源（standalone 测试无容器，避免异常消息退化为原始 key）。
+   *
+   * @return 静态消息源
+   */
+  private static StaticMessageSource messageSource() {
+    StaticMessageSource source = new StaticMessageSource();
+    source.setUseCodeAsDefaultMessage(true);
+    return source;
+  }
+
+  /**
+   * 构造「容器里没有这个 bean」的 {@code ObjectProvider}。
+   *
+   * @param <T> Provider 承载的 bean 类型
+   * @return 取不到任何 bean 的 provider
+   */
+  private static <T> ObjectProvider<T> absentProvider() {
+    return new ObjectProvider<>() {
+      @Override
+      public T getIfAvailable() {
+        return null;
+      }
+
+      @Override
+      public T getIfUnique() {
+        return null;
+      }
+    };
+  }
+
+  /**
+   * 方法级校验异常处理器（等价生产环境 {@code MethodValidationPostProcessor} 触发的
+   * {@code MethodValidationException} → 400 映射）。
+   */
+  @RestControllerAdvice
+  private static class MethodValidationAdvice {
+
+    @ExceptionHandler(org.springframework.validation.method.MethodValidationException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public YdszResponse<?> handleMethodValidation(
+        org.springframework.validation.method.MethodValidationException e,
+        jakarta.servlet.http.HttpServletRequest request) {
+      String message =
+          e.getAllErrors().stream()
+              .map(resolvable -> resolvable.getDefaultMessage())
+              .collect(java.util.stream.Collectors.joining(", "));
+      return YdszResponse.error(CoreExceptionCode.ILLEGAL_ARGUMENT.getCode(), message);
+    }
   }
 
   @Test
@@ -57,8 +196,7 @@ class FileMultipartControllerTest extends BaseControllerMockTest {
         .andExpect(jsonPath("$.data.recommendedPartSize").value(5 * 1024 * 1024));
 
     verify(fileStorageProvider)
-        .initiateMultipartUpload(
-            null, "docs/report.bin", "application/octet-stream");
+        .initiateMultipartUpload(null, "docs/report.bin", "application/octet-stream");
   }
 
   @Test
@@ -133,8 +271,8 @@ class FileMultipartControllerTest extends BaseControllerMockTest {
   }
 
   @Test
-  @DisplayName("multipart part upload forwards raw file content")
-  void should_upload_multipart_part() throws Exception {
+  @DisplayName("binary part upload forwards raw file content after a multipart init")
+  void should_upload_binary_part_after_multipart_init() throws Exception {
     when(fileStorageProvider.initiateMultipartUpload(
             isNull(), eq("docs/report.bin"), eq("application/octet-stream")))
         .thenReturn("upload-2");
@@ -149,17 +287,15 @@ class FileMultipartControllerTest extends BaseControllerMockTest {
         .andExpect(status().isOk());
 
     byte[] part = "multipart-part".getBytes();
-    MockMultipartFile partFile =
-        new MockMultipartFile("file", "part-1.bin", "application/octet-stream", part);
     mockMvc.perform(
-            multipart("/file/multipart/{uploadId}/part/{partNumber}", "upload-2", 2)
-                .file(partFile)
+            post("/file/multipart/{uploadId}/part/{partNumber}", "upload-2", 2)
+                .content(part)
+                .contentType("application/octet-stream")
                 .header(AuthHeaderConstants.X_USER_ID, "user-1"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.code").value(SUCCESS_CODE));
 
-    verify(fileStorageProvider)
-        .uploadPart(null, "docs/report.bin", "upload-2", 2, part);
+    verify(fileStorageProvider).uploadPart(null, "docs/report.bin", "upload-2", 2, part);
   }
 
   @Test
@@ -174,14 +310,13 @@ class FileMultipartControllerTest extends BaseControllerMockTest {
   @Test
   @DisplayName("missing required key returns a validation error and skips storage")
   void should_reject_missing_key() throws Exception {
-    mockMvc
-        .perform(
-            post("/file/multipart/init").header(AuthHeaderConstants.X_USER_ID, "user-1"))
+    adviceMockMvc
+        .perform(post("/file/multipart/init").header(AuthHeaderConstants.X_USER_ID, "user-1"))
         .andExpect(status().isBadRequest());
   }
 
   @Test
-  @DisplayName("part number below one is rejected by bean validation")
+  @DisplayName("part number below one is rejected by method-level bean validation")
   void should_reject_non_positive_part_number() throws Exception {
     when(fileStorageProvider.initiateMultipartUpload(isNull(), eq("docs/report.bin"), eq("text/plain")))
         .thenReturn("upload-1");
@@ -192,30 +327,35 @@ class FileMultipartControllerTest extends BaseControllerMockTest {
                 .header(AuthHeaderConstants.X_USER_ID, "user-1"))
         .andExpect(status().isOk());
 
-    mockMvc
+    validationMockMvc
         .perform(
             post("/file/multipart/{uploadId}/part/{partNumber}", "upload-1", 0)
                 .content(new byte[] {1})
                 .header(AuthHeaderConstants.X_USER_ID, "user-1"))
-        .andExpect(status().isBadRequest());
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value(CoreExceptionCode.ILLEGAL_ARGUMENT.getCode()));
   }
 
   @Test
   @DisplayName("missing X-User-Id is rejected before storage access")
   void should_reject_missing_user_header() throws Exception {
-    mockMvc
+    adviceMockMvc
         .perform(post("/file/multipart/init").param("key", "docs/report.bin"))
         .andExpect(status().isBadRequest());
   }
 
   @Test
-  @DisplayName("unknown upload id is forwarded without a service call")
+  @DisplayName("unknown upload id fails without touching storage")
   void should_reject_unknown_upload_id_before_storage() throws Exception {
-    mockMvc
+    adviceMockMvc
         .perform(
             post("/file/multipart/{uploadId}/part/{partNumber}", "missing", 1)
                 .content(new byte[] {1})
                 .header(AuthHeaderConstants.X_USER_ID, "user-1"))
         .andExpect(status().isInternalServerError());
+
+    verify(fileStorageProvider, org.mockito.Mockito.never())
+        .uploadPart(isNull(), org.mockito.ArgumentMatchers.anyString(), eq("missing"), eq(1),
+            org.mockito.ArgumentMatchers.any());
   }
 }

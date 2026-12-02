@@ -13,12 +13,19 @@
 输出：JSON + 人类可读报告。
 
 用法：
-  python3 data/scripts/check-unbounded-query.py            # 审计
+  python3 data/scripts/check-unbounded-query.py            # 审计（存在基线时执行棘轮校验）
   python3 data/scripts/check-unbounded-query.py --json     # JSON 输出
+  python3 data/scripts/check-unbounded-query.py --update-baseline   # 显式刷新基线（只许手动）
+
+棘轮规则（与 check-checkstyle-delta.py 同构）：
+  基线文件 data/unbounded-query-baseline.json 记录各模块存量；
+  任一模块当前值 > 基线值即判红（exit 1），新增模块默认基线 0。
+  CI 接线：在 mvn compile 后执行 `python3 data/scripts/check-unbounded-query.py`。
 """
 
 from __future__ import annotations
 
+import datetime
 import json
 import re
 import sys
@@ -99,7 +106,83 @@ def audit_file(path: Path) -> list[dict]:
     return findings
 
 
+BASELINE_PATH = REPO_ROOT / "data" / "unbounded-query-baseline.json"
+
+
+def module_of(path: str) -> str:
+    """从仓库相对路径提取模块名（ydsz-xxx）；非 ydsz-* 前缀归为 (other)。"""
+    parts = path.split("/")
+    return parts[0] if parts and parts[0].startswith("ydsz-") else "(other)"
+
+
+def aggregate(findings: list[dict]) -> dict[str, int]:
+    counter: dict[str, int] = {}
+    for f in findings:
+        mod = module_of(f["file"])
+        counter[mod] = counter.get(mod, 0) + 1
+    return counter
+
+
+def load_baseline() -> dict:
+    if not BASELINE_PATH.exists():
+        return {}
+    data = json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
+    return {k: v for k, v in data.get("byModule", {}).items()}
+
+
+def write_baseline(counter: dict[str, int], total: int) -> None:
+    payload = {
+        "$comment": "无界查询棘轮基线（check-unbounded-query.py --baseline 读取）。"
+        "规则：每模块存量只许降不许升；新增模块默认 0。用 --update-baseline 显式刷新。",
+        "updatedAt": datetime.date.today().isoformat(),
+        "total": total,
+        "byModule": dict(sorted(counter.items())),
+    }
+    BASELINE_PATH.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    print(f"基线已刷新：{BASELINE_PATH}（total={total}）")
+
+
+def self_test() -> bool:
+    """反例自检：基线解析、模块聚合、棘轮判定三类缺陷都必须被本函数识破。"""
+    try:
+        load_baseline()
+    except Exception:
+        return False
+    fake = [{"file": "ydsz-demo/src/main/java/A.java", "line": 1}]
+    if aggregate(fake).get("ydsz-demo") != 1:
+        return False
+    if module_of("ydsz-x/a.java") != "ydsz-x" or module_of("other/a.java") != "(other)":
+        return False
+    # 棘轮判定反例：基线 0、当前 1 必须被判违规
+    global BASELINE_PATH
+    import tempfile
+
+    with tempfile.NamedTemporaryFile(
+        "w", suffix=".json", delete=False, encoding="utf-8"
+    ) as tmp:
+        json.dump({"byModule": {"ydsz-demo": 0}}, tmp)
+        tmp_path = tmp.name
+    original = BASELINE_PATH
+    BASELINE_PATH = Path(tmp_path)
+    try:
+        violated = any(
+            cur > int(load_baseline().get(mod, 0))
+            for mod, cur in aggregate(fake).items()
+        )
+    finally:
+        BASELINE_PATH = original
+        Path(tmp_path).unlink(missing_ok=True)
+    return violated
+
+
 def main() -> int:
+    if "--self-test" in sys.argv:
+        ok = self_test()
+        print("[self-test] " + ("通过：基线解析/模块聚合/棘轮判定均正常" if ok else "失败：棘轮空转"))
+        return 0 if ok else 1
+
     findings: list[dict] = []
     for p in iter_java(REPO_ROOT):
         findings.extend(audit_file(p))
@@ -118,8 +201,28 @@ def main() -> int:
         print(json.dumps(uniq, ensure_ascii=False, indent=2))
         return 0
 
+    counter = aggregate(uniq)
     print(f"疑似无界查询：{len(uniq)} 处")
     print("（注意：wrapper 实参跨多行时可能漏判，需人工复核）\n")
+
+    if "--update-baseline" in sys.argv:
+        write_baseline(counter, len(uniq))
+        return 0
+
+    baseline = load_baseline()
+    if baseline:
+        violations = {
+            mod: (cur, base)
+            for mod, cur in counter.items()
+            if cur > int(baseline.get(mod, 0))
+        }
+        if violations:
+            print("[棘轮判红] 以下模块无界查询存量高于基线：")
+            for mod, (cur, base) in sorted(violations.items()):
+                print(f"    {mod}: 当前 {cur} > 基线 {base}")
+            return 1
+        print(f"[棘轮通过] 各模块存量均不超过基线（total={len(uniq)}）")
+
     by_method: dict[str, list[dict]] = {}
     for f in uniq:
         by_method.setdefault(f["method"], []).append(f)

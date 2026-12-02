@@ -8,7 +8,7 @@ package com.njydsz.userinfo.domain.vo;
  * <pre>{@code
  * // 用户列表接口 — 仅返回公开信息（ID、用户名、姓名、头像、状态）
  * @JsonView(UserAccountViews.Summary.class)
- * public YdszResponse<PageResponse<List<UserAccountVO>>> pageUser(Query q) { ... }
+ * public YdszResponse<PageResponse<List<UserAccountVO>> pageUser(Query q) { ... }
  *
  * // 用户详情/管理接口 — 返回全部字段（含联系方式、组织归属、安全字段）
  * @JsonView(UserAccountViews.Detail.class)

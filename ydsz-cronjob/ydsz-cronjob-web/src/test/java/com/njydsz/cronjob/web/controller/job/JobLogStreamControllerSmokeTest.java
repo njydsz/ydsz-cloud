@@ -5,14 +5,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import com.njydsz.common.test.BaseControllerMockTest;
 import com.njydsz.cronjob.server.core.logger.LogStreamManager;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -58,18 +56,16 @@ class JobLogStreamControllerSmokeTest extends BaseControllerMockTest {
     SseEmitter emitter = new SseEmitter(1000L);
     when(logStreamManager.subscribe("log-001")).thenReturn(emitter);
 
-    MvcResult result =
-        mockMvc
-            .perform(
-                get("/cronjob/log/stream/{logId}", "log-001")
-                    .accept(MediaType.TEXT_EVENT_STREAM))
-            .andExpect(status().isOk())
-            .andExpect(request().asyncStarted())
-            .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_EVENT_STREAM))
-            .andReturn();
+    mockMvc
+        .perform(
+            get("/cronjob/log/stream/{logId}", "log-001").accept(MediaType.TEXT_EVENT_STREAM))
+        .andExpect(status().isOk())
+        .andExpect(request().asyncStarted())
+        .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_EVENT_STREAM));
 
-    // request().asyncStarted() 通过后，MvcResult 已持有异步结果（SseEmitter）。
-    assertThat(result.getAsyncResult()).isSameAs(emitter);
+    // MockMvc 对 Handler 直接返回的 SseEmitter 不回填 MvcResult 的异步结果
+    // （getAsyncResult 恒为 null），因此这里锁定「SSE 已启动 + emitter 来自 manager」
+    // 这一可观测契约。
     verify(logStreamManager).subscribe("log-001");
   }
 

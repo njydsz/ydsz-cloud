@@ -7,7 +7,9 @@ import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -52,6 +54,7 @@ import com.njydsz.system.domain.vo.LockVO;
 @RestController
 @RequestMapping("/system/lock")
 @Tag(name = "lock-admin", description = "分布式锁管理 API（分页列表/统计/强制释放）")
+@Validated
 public class LockAdminRestController {
 
   /** 默认分页大小 */
@@ -88,7 +91,7 @@ public class LockAdminRestController {
     @AuthApiPermission(apiCodes = PermissionCodes.SYSTEM_LOCK_VIEW)
   @GetMapping("/page")
   @Operation(summary = "获取活跃锁分页列表", description = "基于 Redis SCAN 渐进式遍历，支持 lockKey 模糊匹配和 owner 筛选")
-  public YdszResponse<LockVO[]> page(LockPageQuery query) {
+  public YdszResponse<LockVO[]> page(@Valid LockPageQuery query) {
     int pageNum = query.getPageNum() != null ? query.getPageNum() : 1;
     int pageSize = query.getPageSize() != null ? query.getPageSize() : DEFAULT_PAGE_SIZE;
     pageSize = Math.min(Math.max(pageSize, 1), MAX_PAGE_SIZE);

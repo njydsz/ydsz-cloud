@@ -46,7 +46,7 @@ import com.njydsz.common.exception.metrics.ExceptionMetrics;
  * @see YdszExceptionHandlerAutoConfiguration
  */
 @ConditionalOnClass(ConstraintViolationException.class)
-@Order(Ordered.HIGHEST_PRECEDENCE + 10)
+@Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice
 public class ValidationExceptionHandler extends BaseExceptionHandler {
 

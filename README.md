@@ -255,7 +255,7 @@ ydsz-{module}/
 欢迎参与 Ydsz Cloud 的建设。提交代码前请阅读并遵守以下约定：
 
 - **编码规范**：所有 Java 代码须通过 `docs/云顶编码规范.md` 的 Checkstyle 校验（见 `docs/checkstyle.xml`）与 common 层 L1 纯度（`enforce-l1-purity`）构建检查；架构分层依赖方向由 ArchUnit 测试守护（各业务模块 `-web` 子模块 `ArchitectureTest`，对应规范 §22.1 / §34）。
-- **质量门禁**：日常构建跑红线校验；提交 PR 前建议执行 `mvn verify -Pquality`（SpotBugs / OWASP / JaCoCo 报告 + Spotless 格式校验），基线达标后由维护者以 `-Pquality-enforce` 强制门禁。
+- **质量门禁**：日常构建跑红线校验；提交 PR 前须通过 CI 同款增量门禁：`mvn -o checkstyle:checkstyle` 出报告后执行 `python3 data/scripts/check-checkstyle-delta.py --base <ref>`（改动文件 0 违规），以及 `mvn -o verify` 后执行 `python3 data/scripts/check-diff-coverage.py --base <ref>`（增量行覆盖率 ≥ 40%）。注意：根 pom 当前未定义 `quality` / `quality-enforce` profile，SpotBugs / OWASP / Spotless 尚未接线（OWASP 仅在 pluginManagement 声明），勿按旧文档执行不存在的 profile。
 - **文档同步**：代码变更若影响模块能力、端口、配置项，须同步更新对应 `README.md`，确保文档与代码事实一致（杜绝虚构条目）。
 - **提交流程**：Fork → 分支开发 → 本地 `mvn clean verify` 通过 → 发起 Pull Request → Code Review 通过后方可合入。
 - **依赖约束**：业务模块禁止直引第三方 JSON / Caffeine / POI 等（须使用 `ydsz-common-*` 自研封装）；公共依赖变更影响全部 9 个部署单元，须充分联调。

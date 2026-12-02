@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
+import com.njydsz.common.core.constant.PageConstants;
 import com.njydsz.common.core.response.PageResponse;
 import com.njydsz.common.locales.util.I18n;
 import com.njydsz.common.util.date.DateUtils;
@@ -116,7 +117,8 @@ public class MsgLogRepositoryImpl implements MsgLogRepository {
         && query.getPageNum() > 0 && query.getPageSize() > 0) {
       int pageNum = query.getPageNum();
       int pageSize = query.getPageSize();
-      wrapper.last("LIMIT " + pageSize + " OFFSET " + (long) (pageNum - 1) * pageSize);
+      int safePageSize = Math.min(pageSize, PageConstants.MAX_PAGE_SIZE);
+      wrapper.last("LIMIT " + safePageSize + " OFFSET " + (long) (pageNum - 1) * safePageSize);
     }
     return converter.logListToVO(msgLogMapper.selectList(wrapper));
   }

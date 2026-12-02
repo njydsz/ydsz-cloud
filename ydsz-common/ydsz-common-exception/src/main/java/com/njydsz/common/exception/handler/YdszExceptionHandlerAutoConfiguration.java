@@ -77,7 +77,7 @@ public class YdszExceptionHandlerAutoConfiguration {
   /**
    * 创建 Validation 校验异常处理器 Bean
    *
-   * <p>置于 MVC 全局处理器之后，优先级更高（{@code @Order(HIGHEST_PRECEDENCE + 10)}）， 专门拦截参数校验异常并返回结构化字段错误信息。
+   * <p>置于 MVC 全局处理器之前，优先级更高（{@code @Order(HIGHEST_PRECEDENCE)}）， 专门拦截参数校验异常并返回结构化字段错误信息；MVC 全局处理器（{@code HIGHEST_PRECEDENCE + 10}）保留兜底 {@code Exception} 处理。
    *
    * @param environment Spring 环境对象
    * @param messageSource 国际化消息源

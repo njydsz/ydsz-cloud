@@ -4,8 +4,10 @@ import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -46,6 +48,7 @@ import com.njydsz.userinfo.server.alert.SecurityAlertService;
 @RequestMapping("/admin/security/alerts")
 @RequiredArgsConstructor
 @Tag(name = "安全告警管理", description = "安全告警查询与处理")
+@Validated
 public class SecurityAlertController {
 
   /** 分页查询每页大小上限 */
@@ -63,7 +66,7 @@ public class SecurityAlertController {
   @AuthApiPermission(apiCodes = "admin:security:alert")
   @Operation(summary = "分页查询安全告警")
   public YdszResponse<PageResponse<List<SecurityAlert>>> pageAlerts(
-      SecurityAlertPageQuery query) {
+      @Valid SecurityAlertPageQuery query) {
     // 限制每页大小上限
     if (query.getPageSize() > MAX_PAGE_SIZE) {
       query.setPageSize(MAX_PAGE_SIZE);

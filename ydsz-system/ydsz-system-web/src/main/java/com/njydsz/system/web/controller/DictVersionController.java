@@ -7,9 +7,11 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -70,6 +72,7 @@ import com.njydsz.system.server.service.EntityVersionService;
 @RequestMapping("/dict/version")
 @RequiredArgsConstructor
 @AuthApiPermission(apiCodes = "sys:dict:version:list")
+@Validated
 public class DictVersionController {
 
   private final EntityVersionService entityVersionService;
@@ -116,7 +119,8 @@ public class DictVersionController {
       @ApiResponse(responseCode = "403", description = "无访问权限（需要 sys:dict:version:list 授权码）"),
       @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/page")
-  public YdszResponse<PageResponse<List<EntityVersionVO>>> pageByTypeCode(EntityVersionPageQuery query) {
+  public YdszResponse<PageResponse<List<EntityVersionVO>>> pageByTypeCode(
+      @Valid EntityVersionPageQuery query) {
     // pageSize 服务端硬上限截断，防止深度分页 OOM
     query.setPageSize(Math.min(query.getPageSize(), MAX_PAGE_SIZE));
     return YdszResponse.success(entityVersionService.pageByResourceTypeAndKey(query));

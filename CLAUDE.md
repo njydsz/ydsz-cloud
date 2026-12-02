@@ -406,8 +406,9 @@ mvn compile
 > **事实校正（2026-10-26 实测）**：`docs/checkstyle.xml` 只挂在 `pluginManagement`，没有任何
 > `<executions>`/phase 绑定 —— `mvn compile|package|verify` 从不执行 checkstyle，
 > `checkstyle.skip=false` 只影响"你手动调用该 goal 时是否被跳过"，不等于构建期强制。
-> 同理，`mvn checkstyle:check` 在全仓有 4155 条 error 级存量违规（见
-> `data/checkstyle-baseline.json`），直接作为 CI 步骤会恒红并遮断下游，故 CI 改用上面的增量门禁。
+> 同理，`mvn checkstyle:check` 在全仓的 error 级存量违规已由 4155 条清理至 **543 条**
+> （2026-11-07 基线，含平台噪声 65 条；见 `data/checkstyle-baseline.json`），直接作为 CI
+> 步骤仍会恒红并遮断下游，故 CI 改用上面的增量门禁。
 
 ---
 

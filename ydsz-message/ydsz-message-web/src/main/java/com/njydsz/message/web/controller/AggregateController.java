@@ -4,8 +4,10 @@ import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -77,6 +79,7 @@ import com.njydsz.message.server.service.batch.AggregateService;
 @RestController
 @RequestMapping("/message/aggregate")
 @RequiredArgsConstructor
+@Validated
 public class AggregateController {
 
   /** 聚合批次服务 */
@@ -93,7 +96,7 @@ public class AggregateController {
   @Operation(summary = "聚合批次分页")
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_AGGREGATE_LIST)
   @GetMapping("/page")
-  public YdszResponse<PageResponse<List<MsgAggregateVO>>> page(PageQuery query) {
+  public YdszResponse<PageResponse<List<MsgAggregateVO>>> page(@Valid PageQuery query) {
     return YdszResponse.success(aggregateService.page(query));
   }
 

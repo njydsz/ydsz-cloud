@@ -6,8 +6,10 @@ import java.util.List;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -72,6 +74,7 @@ import com.njydsz.userinfo.domain.dto.UserSearchQuery;
 @RequestMapping("/userinfo/search")
 @RequiredArgsConstructor
 @Tag(name = "用户搜索", description = "用户全文搜索")
+@Validated
 public class UserinfoSearchController {
 
   /** 用户部门 ID 请求头 */
@@ -103,7 +106,7 @@ public class UserinfoSearchController {
   @Audit(action = AuditAction.QUERY, module = "USERINFO", content = "搜索用户")
   @AuthApiPermission(apiCodes = PermissionCodes.USERINFO_SEARCH)
   public YdszResponse<SearchResponse> search(
-      UserSearchQuery query, HttpServletRequest request) {
+      @Valid UserSearchQuery query, HttpServletRequest request) {
 
     SearchRequest requestBody =
         SearchRequest.builder()

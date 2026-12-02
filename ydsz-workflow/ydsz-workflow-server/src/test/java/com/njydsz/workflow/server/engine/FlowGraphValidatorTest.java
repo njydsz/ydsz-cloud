@@ -245,7 +245,9 @@ class FlowGraphValidatorTest {
    */
   private FlowSkipVO buildSkip(String sourceCode, String targetCode) {
     FlowSkipVO skip = new FlowSkipVO();
-    skip.setSourceNodeCode(sourceCode);
+    // 源节点编码冗余存储在 ext JSON 的 sourceRef（skip 表无 source_node_code 列），
+    // FlowSkipUtils.extractSourceNodeCode 是该字段的唯一规范读取入口。
+    skip.setExt("{\"sourceRef\":\"" + sourceCode + "\"}");
     skip.setNextNodeCode(targetCode);
     return skip;
   }

@@ -202,7 +202,49 @@ def main() -> int:
                         help="生成/更新豁免基线（用于初始化）")
     parser.add_argument("--list", action="store_true",
                         help="列出所有缺口（含已豁免）")
+    parser.add_argument("--self-test", action="store_true",
+                        help="反例自检：合成 Controller 验证「未注解=缺口 / @PreAuthorize=豁免」可识别")
     args = parser.parse_args()
+
+    if args.self_test:
+        import tempfile
+
+        with tempfile.TemporaryDirectory(prefix="api-perm-selftest-") as tmp:
+            root = Path(tmp)
+            # iter_java_sources 只遍历 src/main/java，自检夹具必须落在该布局下
+            pkg = root / "src" / "main" / "java"
+            pkg.mkdir(parents=True)
+            bad = pkg / "NoPermController.java"
+            bad.write_text(
+                "import org.springframework.web.bind.annotation.*;\n"
+                "@RestController\n"
+                "@RequestMapping(\"/tmp\")\n"
+                "public class NoPermController {\n"
+                "  @GetMapping(\"/open\")\n"
+                "  public String open() { return \"x\"; }\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            good = pkg / "WithPermController.java"
+            good.write_text(
+                "import org.springframework.web.bind.annotation.*;\n"
+                "import org.springframework.security.access.prepost.PreAuthorize;\n"
+                "@RestController\n"
+                "@RequestMapping(\"/tmp\")\n"
+                "public class WithPermController {\n"
+                "  @GetMapping(\"/locked\")\n"
+                "  @PreAuthorize(\"hasAuthority('tmp:read')\")\n"
+                "  public String locked() { return \"x\"; }\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            gaps = scan_all(root)
+            keys = {g["key"] for g in gaps}
+            if "NoPermController#open" in keys and "WithPermController#locked" not in keys:
+                print(f"[self-test] 通过：未注解端点命中 {len(keys)} 个，已注解端点无误报")
+                return 0
+            print("[self-test] 失败：权限注解识别空转或误报", file=sys.stderr)
+            return 1
 
     gaps = scan_all(REPO_ROOT)
     if not gaps:

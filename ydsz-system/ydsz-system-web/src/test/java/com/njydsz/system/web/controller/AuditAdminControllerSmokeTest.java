@@ -16,6 +16,7 @@ import com.njydsz.common.audit.domain.AuditLog;
 import com.njydsz.common.core.code.YdszResultCode;
 import com.njydsz.common.core.response.PageResponse;
 import com.njydsz.common.test.BaseControllerMockTest;
+import com.njydsz.common.web.advice.GlobalResponseAdvice;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -44,7 +45,8 @@ class AuditAdminControllerSmokeTest extends BaseControllerMockTest {
 
   @BeforeEach
   void setUp() {
-    mockMvc = standaloneSetup(controller);
+    // 生产由 GlobalResponseAdvice 统一包装裸返回值（如 PageResponse）。
+    mockMvc = standaloneSetupWithAdvice(new GlobalResponseAdvice(), controller);
   }
 
   @Nested

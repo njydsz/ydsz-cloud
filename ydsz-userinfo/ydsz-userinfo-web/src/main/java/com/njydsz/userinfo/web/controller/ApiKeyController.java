@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -53,6 +54,7 @@ import com.njydsz.userinfo.server.service.ApiKeyService;
 @RequestMapping("/apikey")
 @RequiredArgsConstructor
 @AuthApiPermission(apiCodes = "sys:apikey:list")
+@Validated
 public class ApiKeyController {
 
   private final ApiKeyService apiKeyService;
@@ -86,7 +88,7 @@ public class ApiKeyController {
    */
   @GetMapping
   @Operation(summary = "分页查询 API Key 列表")
-  public YdszResponse<PageResponse<List<ApiKeyVO>>> pageKeys(ApiKeyPageQuery query) {
+  public YdszResponse<PageResponse<List<ApiKeyVO>>> pageKeys(@Valid ApiKeyPageQuery query) {
     return YdszResponse.success(apiKeyService.pageKeys(query));
   }
 

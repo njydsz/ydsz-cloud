@@ -3,6 +3,7 @@ package com.njydsz.userinfo.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -65,6 +66,7 @@ import com.njydsz.userinfo.server.service.UserAccountService;
 @RestController
 @RequestMapping("${ydsz.userinfo.scim.base-path:/scim/v2}")
 @RequiredArgsConstructor
+@Tag(name = "SCIM用户供给", description = "SCIM v2 用户与组资源")
 public class ScimController {
 
   /** SCIM 列表响应 Schema 标识。 */
@@ -264,6 +266,10 @@ public class ScimController {
    * @param patchOp PATCH 操作请求体
    * @return 更新后的 SCIM User 资源
    */
+  @Operation(
+      summary = "部分更新SCIM用户",
+      description =
+          "按 SCIM RFC 7644 PATCH 语义（add/remove/replace）部分更新用户属性，需 scim.allow-patch=true")
   @PatchMapping("/Users/{id}")
   public ResponseEntity<String> patchUser(
       @PathVariable String id, @Valid @RequestBody ScimPatchOp patchOp) {
