@@ -1,8 +1,5 @@
 package com.njydsz.message.web.controller.receipt;
 
-
-import java.io.IOException;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -18,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.njydsz.common.base.api.ApiVersion;
 import com.njydsz.common.locales.util.I18n;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.message.server.service.receipt.ReadReceiptService;
 
 /**
@@ -58,6 +56,9 @@ public class ReadReceiptController {
   /** 已读回执服务 */
   private final ReadReceiptService readReceiptService;
 
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
+
   /**
    * 短链跳转端点。
    *
@@ -76,11 +77,13 @@ public class ReadReceiptController {
   public void shortLinkRedirect(@PathVariable String shortCode, HttpServletResponse response) {
     String originalUrl = readReceiptService.handleShortLinkClick(shortCode);
     if (originalUrl != null) {
-      try {
-        response.sendRedirect(originalUrl);
-      } catch (IOException e) {
-        log.warn(I18n.message("message.log.other.ReadReceipt_{}.7b4c3d"), e.getMessage());
-      }
+      // sendRedirect 声明受检 IOException，无法用 runQuietly（Runnable），用 orNull 静默兜底
+      fallbackSupport.orNull(
+          () -> {
+            response.sendRedirect(originalUrl);
+            return Boolean.TRUE;
+          },
+          I18n.message("message.log.other.ReadReceipt_{}.7b4c3d"));
     } else {
       response.setStatus(HttpStatus.NOT_FOUND.value());
     }

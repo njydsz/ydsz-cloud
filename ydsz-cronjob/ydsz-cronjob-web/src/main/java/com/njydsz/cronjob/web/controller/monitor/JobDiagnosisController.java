@@ -24,6 +24,7 @@ import com.njydsz.common.auth.annotation.AuthApiPermission;
 import com.njydsz.common.auth.constant.PermissionCodes;
 import com.njydsz.common.base.api.ApiVersion;
 import com.njydsz.common.core.response.YdszResponse;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.cronjob.domain.service.JobDiagnosisService;
 import com.njydsz.cronjob.domain.vo.JobLogVO;
 import com.njydsz.cronjob.server.config.CronjobProperties;
@@ -75,6 +76,9 @@ public class JobDiagnosisController {
   private final CronjobRedisOps cronjobRedisOps;
 
   private final ObjectProvider<RunningTaskCounter> runningTaskCounterProvider;
+
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
 
   /**
    * 诊断指定任务的运行状态。
@@ -159,11 +163,9 @@ public class JobDiagnosisController {
 
   /** 获取当前节点标识 */
   private String getNodeId() {
-    try {
-      return InetAddress.getLocalHost().getHostName();
-    } catch (Exception e) {
-      log.warn("操作异常, 降级处理: reason={}", e.getMessage());
-      return "unknown";
-    }
+    String nodeId =
+        fallbackSupport.orNull(
+            () -> InetAddress.getLocalHost().getHostName(), "操作异常, 降级处理:");
+    return nodeId != null ? nodeId : "unknown";
   }
 }

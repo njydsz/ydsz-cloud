@@ -11,7 +11,6 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -24,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.njydsz.common.base.api.ApiVersion;
 import com.njydsz.common.core.response.YdszResponse;
 import com.njydsz.common.locales.util.I18n;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.userinfo.domain.dto.LoginDTO;
 import com.njydsz.userinfo.domain.vo.LoginVO;
 import com.njydsz.userinfo.domain.vo.UserAccountVO;
@@ -53,7 +53,6 @@ import com.njydsz.userinfo.server.config.CasProperties;
  * @author ydsz-team
  * @since 26.10.01
  */
-@Slf4j
 @ApiVersion("26.10.01")
 @RestController
 @RequestMapping("/cas")
@@ -70,6 +69,7 @@ public class CasController {
   private final CasService casService;
   private final AuthService authService;
   private final CasProperties casProperties;
+  private final ControllerFallbackSupport fallbackSupport;
 
   /**
    * CAS 登录端点。
@@ -180,35 +180,31 @@ public class CasController {
   public ResponseEntity<String> serviceValidate(
       @RequestParam("ticket") String ticket,
       @RequestParam("service") String service) {
-    try {
-      CasService.CasServiceTicketValidationResult result =
-          casService.validateServiceTicket(ticket, service);
+    // CAS 2.0 协议要求：ticket 校验失败必须返回 authenticationFailure XML，属预期分支
+    return fallbackSupport.orDefault(
+        () -> {
+          CasService.CasServiceTicketValidationResult result =
+              casService.validateServiceTicket(ticket, service);
 
-      // 构建 CAS 2.0 成功响应
-      String xmlResponse = String.format(
-          """
+          // 构建 CAS 2.0 成功响应
+          return ResponseEntity.ok(String.format(
+              """
               <cas:serviceResponse xmlns:cas="http://www.yale.edu/tp/cas">
                 <cas:authenticationSuccess>
                   <cas:user>%s</cas:user>
                 </cas:authenticationSuccess>
               </cas:serviceResponse>
               """,
-          escapeXml(result.getUsername()));
-
-      return ResponseEntity.ok(xmlResponse);
-    } catch (Exception e) {
-      // CAS 2.0 协议要求：ticket 校验失败必须返回 authenticationFailure XML，属预期分支
-      // 构建 CAS 2.0 失败响应
-      String xmlResponse = """
-          <cas:serviceResponse xmlns:cas="http://www.yale.edu/tp/cas">
-            <cas:authenticationFailure code="INVALID_TICKET">
-              Ticket not recognized
-            </cas:authenticationFailure>
-          </cas:serviceResponse>
-          """;
-
-      return ResponseEntity.status(HttpStatus.FORBIDDEN).body(xmlResponse);
-    }
+              escapeXml(result.getUsername())));
+        },
+        () -> ResponseEntity.status(HttpStatus.FORBIDDEN).body("""
+            <cas:serviceResponse xmlns:cas="http://www.yale.edu/tp/cas">
+              <cas:authenticationFailure code="INVALID_TICKET">
+                Ticket not recognized
+              </cas:authenticationFailure>
+            </cas:serviceResponse>
+            """),
+        "CAS service ticket validation failed");
   }
 
   /**
@@ -230,20 +226,21 @@ public class CasController {
   public ResponseEntity<YdszResponse<CasValidateResponse>> serviceValidateJson(
       @RequestParam("ticket") String ticket,
       @RequestParam("service") String service) {
-    try {
-      CasService.CasServiceTicketValidationResult result =
-          casService.validateServiceTicket(ticket, service);
+    // CAS 协议要求：校验异常返回 403 + INVALID_TICKET，属预期分支
+    return fallbackSupport.orDefault(
+        () -> {
+          CasService.CasServiceTicketValidationResult result =
+              casService.validateServiceTicket(ticket, service);
 
-      CasValidateResponse validateResponse = new CasValidateResponse();
-      validateResponse.setUsername(result.getUsername());
-      validateResponse.setUserId(result.getUserId());
+          CasValidateResponse validateResponse = new CasValidateResponse();
+          validateResponse.setUsername(result.getUsername());
+          validateResponse.setUserId(result.getUserId());
 
-      return ResponseEntity.ok(YdszResponse.success(validateResponse));
-    } catch (Exception e) {
-      // CAS 协议要求：校验异常返回 403 + INVALID_TICKET，属预期分支
-      return ResponseEntity.status(HttpStatus.FORBIDDEN)
-          .body(YdszResponse.error("INVALID_TICKET", "Ticket not recognized"));
-    }
+          return ResponseEntity.ok(YdszResponse.success(validateResponse));
+        },
+        () -> ResponseEntity.status(HttpStatus.FORBIDDEN)
+            .body(YdszResponse.error("INVALID_TICKET", "Ticket not recognized")),
+        "CAS service ticket validation failed");
   }
 
   /**
@@ -305,37 +302,37 @@ public class CasController {
    */
   private ResponseEntity<String> handleLogin(
       String username, String password, String service, HttpServletResponse response) {
-    try {
-      // 1. 构建登录 DTO
-      LoginDTO loginDTO = new LoginDTO();
-      loginDTO.setUsername(username);
-      loginDTO.setPassword(password);
+    return fallbackSupport.orDefault(
+        () -> {
+          // 1. 构建登录 DTO
+          LoginDTO loginDTO = new LoginDTO();
+          loginDTO.setUsername(username);
+          loginDTO.setPassword(password);
 
-      // 2. 认证用户
-      LoginVO loginVO = authService.login(loginDTO, response);
-      if (loginVO == null || loginVO.getUserInfo() == null) {
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-            .body(buildLoginPageHtml(service, "用户名或密码错误"));
-      }
+          // 2. 认证用户
+          LoginVO loginVO = authService.login(loginDTO, response);
+          if (loginVO == null || loginVO.getUserInfo() == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(buildLoginPageHtml(service, "用户名或密码错误"));
+          }
 
-      // 3. 构建用户 VO
-      UserAccountVO userVO = new UserAccountVO();
-      userVO.setId(loginVO.getUserInfo().getUserId());
-      userVO.setUsername(loginVO.getUserInfo().getUsername());
+          // 3. 构建用户 VO
+          UserAccountVO userVO = new UserAccountVO();
+          userVO.setId(loginVO.getUserInfo().getUserId());
+          userVO.setUsername(loginVO.getUserInfo().getUsername());
 
-      // 4. 签发 TGT
-      String tgtId = casService.issueTicketGrantingTicket(userVO);
+          // 4. 签发 TGT
+          String tgtId = casService.issueTicketGrantingTicket(userVO);
 
-      // 5. 设置 TGT Cookie
-      setTgtCookie(response, tgtId);
+          // 5. 设置 TGT Cookie
+          setTgtCookie(response, tgtId);
 
-      // 6. 签发 ST 并重定向
-      return redirectWithServiceTicket(tgtId, service, response);
-    } catch (Exception e) {
-      log.error(I18n.message("userinfo.CAS.登录失败.username=.error=", new Object[]{username, e.getMessage()}));
-      return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-          .body(buildLoginPageHtml(service, "登录失败，请重试"));
-    }
+          // 6. 签发 ST 并重定向
+          return redirectWithServiceTicket(tgtId, service, response);
+        },
+        () -> ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+            .body(buildLoginPageHtml(service, "登录失败，请重试")),
+        I18n.message("userinfo.CAS.登录失败.username=.error=", new Object[]{username}));
   }
 
   /**

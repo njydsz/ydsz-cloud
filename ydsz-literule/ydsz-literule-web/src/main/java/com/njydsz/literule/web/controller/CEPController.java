@@ -34,6 +34,7 @@ import com.njydsz.common.core.code.YdszResultCode;
 import com.njydsz.common.core.response.YdszResponse;
 import com.njydsz.common.safe.idempotent.annotation.Idempotent;
 import com.njydsz.common.safe.ratelimit.annotation.RateLimit;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.literule.domain.RuleEngine;
 import com.njydsz.literule.domain.vo.CEPHitVO;
 import com.njydsz.literule.domain.vo.CEPPatternVO;
@@ -98,6 +99,9 @@ public class CEPController {
   /** 规则引擎（条件装配，未启用时为空） */
   private final ObjectProvider<RuleEngine> ruleEngineProvider;
 
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
+
   /** 最近命中记录（内存暂存，最多 200 条，用于运维查看，并发安全） */
   private static final int MAX_RECENT_HITS = 200;
 
@@ -126,34 +130,40 @@ public class CEPController {
           // 2. 触发关联规则评估
           RuleEngine ruleEngine = ruleEngineProvider.getIfAvailable();
           if (ruleEngine != null && hit.getRuleCode() != null) {
-            try {
-              Map<String, Object> facts = new ConcurrentHashMap<>(COLLECTION_CAPACITY_16);
-              facts.put("cepHit", hit);
-              facts.put("patternId", hit.getPatternId());
-              facts.put("ruleCode", hit.getRuleCode());
-              facts.put("metric", hit.getMetric());
-              facts.put(
-                  "matchedCount",
-                  hit.getMatchedEvents() != null ? hit.getMatchedEvents().size() : 0);
-              if (hit.getContext() != null) {
-                facts.putAll(hit.getContext());
-              }
-              RuleContextVO ctx = RuleContextVO.of(facts, "CEP", "CEP_ENGINE", null);
-              List<RuleResultVO> results = ruleEngine.evaluate(ctx);
-              if (!results.isEmpty()) {
-                log.info(
-                    "[CEPController] CEP 命中触发规则评估: patternId={}, ruleCode={}, triggered={}",
-                    hit.getPatternId(),
-                    hit.getRuleCode(),
-                    results.size());
-              }
-            } catch (Exception e) {
-              // P0-X2：保留完整堆栈用于故障排查
-              log.warn("[CEPController] CEP 命中触发规则评估异常: {}", e.getMessage(), e);
-            }
+            // 旁路逻辑：单条命中触发失败不影响 CEP 主流程
+            fallbackSupport.runQuietly(
+                () -> evaluateOnCepHit(ruleEngine, hit),
+                "[CEPController] CEP 命中触发规则评估异常");
           }
         });
     log.info("[CEPController] CEP 命中监听器已注册");
+  }
+
+  /**
+   * 将 CEP 命中作为事实投递给规则引擎，触发关联规则评估。
+   *
+   * @param ruleEngine 规则引擎
+   * @param hit CEP 命中记录
+   */
+  private void evaluateOnCepHit(RuleEngine ruleEngine, CEPHit hit) {
+    Map<String, Object> facts = new ConcurrentHashMap<>(COLLECTION_CAPACITY_16);
+    facts.put("cepHit", hit);
+    facts.put("patternId", hit.getPatternId());
+    facts.put("ruleCode", hit.getRuleCode());
+    facts.put("metric", hit.getMetric());
+    facts.put("matchedCount", hit.getMatchedEvents() != null ? hit.getMatchedEvents().size() : 0);
+    if (hit.getContext() != null) {
+      facts.putAll(hit.getContext());
+    }
+    RuleContextVO ctx = RuleContextVO.of(facts, "CEP", "CEP_ENGINE", null);
+    List<RuleResultVO> results = ruleEngine.evaluate(ctx);
+    if (!results.isEmpty()) {
+      log.info(
+          "[CEPController] CEP 命中触发规则评估: patternId={}, ruleCode={}, triggered={}",
+          hit.getPatternId(),
+          hit.getRuleCode(),
+          results.size());
+    }
   }
 
   /**
@@ -403,10 +413,12 @@ public class CEPController {
       b.partitionKey(String.valueOf(body.get("partitionKey")));
     }
     if (body.get("timestamp") != null) {
-      try {
-        b.timestamp(Instant.parse(String.valueOf(body.get("timestamp"))));
-      } catch (Exception e) {
-        log.debug("[CEP] timestamp 解析失败，使用当前时间: {}", body.get("timestamp"));
+      Instant timestamp =
+          fallbackSupport.orNull(
+              () -> Instant.parse(String.valueOf(body.get("timestamp"))),
+              "[CEP] timestamp 解析失败");
+      if (timestamp != null) {
+        b.timestamp(timestamp);
       }
     }
     Object attrs = body.get("attributes");

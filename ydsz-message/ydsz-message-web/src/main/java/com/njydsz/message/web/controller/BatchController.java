@@ -30,6 +30,7 @@ import com.njydsz.common.locales.util.I18n;
 import com.njydsz.common.locales.util.I18nMessages;
 import com.njydsz.common.safe.idempotent.annotation.Idempotent;
 import com.njydsz.common.safe.ratelimit.annotation.RateLimit;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.message.domain.dto.BatchProgressDTO;
 import com.njydsz.message.domain.dto.BatchSendRequestDTO;
 import com.njydsz.message.domain.vo.MsgBatchVO;
@@ -106,6 +107,9 @@ public class BatchController {
 
   /** 国际化消息工具 */
   private final I18nMessages i18nMessages;
+
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
 
   /**
    * 异步批量发送消息。
@@ -190,14 +194,14 @@ public class BatchController {
       @PathVariable String batchId,
       @RequestHeader(value = "Last-Event-ID", required = false) String lastEventId) {
     // 先拉取当前进度作为初始快照，让客户端连接后立即可见状态
-    BatchProgressDTO initialSnapshot = null;
-    try {
-      initialSnapshot = batchService.getProgress(batchId);
-    } catch (Exception e) {
-      // 批次不存在时仍返回 emitter，后续 complete 事件会通知错误
-      log.warn(I18n.message("message.log.other.BatchController_batchId_{}_err_{}.bc9768"), batchId, e.getMessage());
-      initialSnapshot = null;
-    }
+    BatchProgressDTO initialSnapshot =
+        fallbackSupport.orDefault(
+            () -> batchService.getProgress(batchId),
+            // 批次不存在时仍返回 emitter，后续 complete 事件会通知错误
+            () -> null,
+            I18n.message(
+                "message.log.other.BatchController_batchId_{}_err_{}.bc9768",
+                new Object[] {batchId}));
     return sseEmitterService.subscribe(batchId, initialSnapshot, lastEventId);
   }
 }

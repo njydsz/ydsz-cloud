@@ -31,6 +31,7 @@ import com.njydsz.common.core.response.YdszResponse;
 import com.njydsz.common.locales.util.I18n;
 import com.njydsz.common.safe.idempotent.annotation.Idempotent;
 import com.njydsz.common.safe.ratelimit.annotation.RateLimit;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 
 /**
  * Agent DAG 编排 REST API Controller。
@@ -90,14 +91,19 @@ public class DagController {
   /** 检查点存储（可选依赖，Redis 不可用时降级） */
   private final DagCheckpointStore checkpointStore;
 
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
+
   public DagController(
       DagDslParser dslParser,
       DagOrchestrationExecutor dagExecutor,
-      ObjectProvider<DagCheckpointStore> checkpointStoreProvider) {
+      ObjectProvider<DagCheckpointStore> checkpointStoreProvider,
+      ControllerFallbackSupport fallbackSupport) {
     this.dslParser = dslParser;
     this.dagExecutor = dagExecutor;
     // 检查点存储为可选依赖：Redis 不可用时降级为无续跑能力，编排本身仍可执行
     this.checkpointStore = checkpointStoreProvider.getIfAvailable();
+    this.fallbackSupport = fallbackSupport;
   }
 
   /**
@@ -197,19 +203,20 @@ public class DagController {
       @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/validate")
   public YdszResponse<Map<String, Object>> validate(@Valid @RequestBody DagExecutionDTO request) {
-    try {
-      AgentDag dag = dslParser.parse(request.getDsl());
-      return YdszResponse.success(
-          Map.of(
-              "valid", true,
-              "dagName", dag.getName(),
-              "nodeCount", dag.getNodes().size()));
-    } catch (Exception e) {
-      log.error("[DAG-API] DSL 解析失败, dsl={}", request.getDsl(), e);
-      // 不把 e.getMessage() 返回给客户端：可能含 AST 内部节点路径/类名；
-      // 解析失败时仍返回 success，由 valid 字段标识
-      return YdszResponse.success(
-          Map.of("valid", false, "error", I18n.message("agent.dag.dsl.parse.failed")));
-    }
+    return YdszResponse.success(
+        fallbackSupport.orDefault(
+            () -> {
+              AgentDag dag = dslParser.parse(request.getDsl());
+              return Map.of(
+                  "valid", true,
+                  "dagName", dag.getName(),
+                  "nodeCount", dag.getNodes().size());
+            },
+            // 不把 e.getMessage() 返回给客户端：可能含 AST 内部节点路径/类名；
+            // 解析失败时仍返回 success，由 valid 字段标识
+            () ->
+                Map.of(
+                    "valid", false, "error", I18n.message("agent.dag.dsl.parse.failed")),
+            "[DAG-API] DSL 解析失败"));
   }
 }

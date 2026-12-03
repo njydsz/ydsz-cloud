@@ -8,7 +8,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,6 +21,7 @@ import com.njydsz.common.base.api.ApiVersion;
 import com.njydsz.common.core.response.PageResponse;
 import com.njydsz.common.core.response.YdszResponse;
 import com.njydsz.common.locales.util.I18n;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.userinfo.domain.alert.SecurityAlert;
 import com.njydsz.userinfo.domain.query.SecurityAlertPageQuery;
 import com.njydsz.userinfo.server.alert.SecurityAlertService;
@@ -44,7 +44,6 @@ import com.njydsz.userinfo.server.alert.SecurityAlertService;
  * @author ydsz-team
  * @since 26.10.01
  */
-@Slf4j
 @ApiVersion("26.10.01")
 @RestController
 @RequestMapping("/admin/security/alerts")
@@ -57,6 +56,7 @@ public class SecurityAlertController {
   private static final int MAX_PAGE_SIZE = 100;
 
   private final SecurityAlertService alertService;
+  private final ControllerFallbackSupport fallbackSupport;
 
   /**
    * 分页查询安全告警列表。
@@ -101,12 +101,10 @@ public class SecurityAlertController {
       @RequestParam(defaultValue = "50") int limit) {
     SecurityAlert.RiskLevel riskLevelEnum = null;
     if (riskLevel != null && !riskLevel.isBlank()) {
-      try {
-        riskLevelEnum = SecurityAlert.RiskLevel.valueOf(riskLevel.toUpperCase());
-      } catch (IllegalArgumentException e) {
-        // 忽略无效的风险等级值
-        log.debug(I18n.message("userinfo.SecurityAlert.忽略无效的风险等级值.riskLevel=", new Object[]{riskLevel}));
-      }
+      // 忽略无效的风险等级值
+      riskLevelEnum = fallbackSupport.orNull(
+          () -> SecurityAlert.RiskLevel.valueOf(riskLevel.toUpperCase()),
+          I18n.message("userinfo.SecurityAlert.忽略无效的风险等级值.riskLevel=", new Object[]{riskLevel}));
     }
     return YdszResponse.success(alertService.findPendingAlerts(riskLevelEnum, limit));
   }

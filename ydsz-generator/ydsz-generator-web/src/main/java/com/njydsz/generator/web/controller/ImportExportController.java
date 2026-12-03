@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -24,6 +25,7 @@ import com.njydsz.common.auth.annotation.AuthApiPermission;
 import com.njydsz.common.base.api.ApiVersion;
 import com.njydsz.common.core.response.YdszResponse;
 import com.njydsz.common.locales.util.I18n;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.generator.service.TemplateImportExportService;
 import com.njydsz.generator.vo.TemplateZipVO;
 import com.njydsz.generator.web.security.PermissionCodes;
@@ -41,9 +43,14 @@ import com.njydsz.generator.web.security.PermissionCodes;
 @RestController
 @RequestMapping("/generator/import-export")
 @RequiredArgsConstructor
+// generator-web 仅扫描 com.njydsz.generator，需显式导入 common-web 的降级支持组件
+@Import(ControllerFallbackSupport.class)
 public class ImportExportController {
 
   private final TemplateImportExportService importExportService;
+
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
 
   /**
    * 将分组下所有 Velocity 模板导出为 zip 压缩包。
@@ -100,15 +107,19 @@ public class ImportExportController {
       @RequestParam String groupId,
       @RequestPart("file") MultipartFile file,
       @RequestParam(defaultValue = "false") boolean overwrite) {
-    try {
-      byte[] data = file.getBytes();
-      int count = importExportService.importZip(groupId, data, overwrite);
-      log.info("导入模板完成 groupId={} count={}", groupId, count);
-      return YdszResponse.success(count);
-    } catch (Exception e) {
-      log.error("导入模板失败 groupId={}", groupId, e);
+    Integer count =
+        fallbackSupport.orNull(
+            () -> {
+              byte[] data = file.getBytes();
+              int imported = importExportService.importZip(groupId, data, overwrite);
+              log.info("导入模板完成 groupId={} count={}", groupId, imported);
+              return imported;
+            },
+            "导入模板失败 groupId=" + groupId);
+    if (count == null) {
       // 不把 e.getMessage() 返回给客户端：可能含类名/路径/ZIP 内部路径
       return YdszResponse.error(I18n.message("generator.template.import.failed"));
     }
+    return YdszResponse.success(count);
   }
 }

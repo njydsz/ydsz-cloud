@@ -877,6 +877,7 @@ public class FlowInstanceController {
    * @param dto 触发规则 DTO（sourceFlowCode / targetFlowCode / conditionExpression / description）
    * @return 空响应
    */
+  @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_INSTANCE_CONTROL)
   @Operation(summary = "创建触发规则")
   @ApiResponses({
       @ApiResponse(responseCode = "200", description = "成功"),
@@ -909,6 +910,7 @@ public class FlowInstanceController {
    * @param id 规则 ID
    * @return 空响应
    */
+  @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_INSTANCE_CONTROL)
   @Operation(summary = "删除触发规则")
   @ApiResponses({
       @ApiResponse(responseCode = "200", description = "成功"),
@@ -938,6 +940,7 @@ public class FlowInstanceController {
    * @param id 规则 ID
    * @return 切换后的状态（id / enabled）
    */
+  @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_INSTANCE_CONTROL)
   @Operation(summary = "启用/禁用触发规则")
   @ApiResponses({
       @ApiResponse(responseCode = "200", description = "成功"),

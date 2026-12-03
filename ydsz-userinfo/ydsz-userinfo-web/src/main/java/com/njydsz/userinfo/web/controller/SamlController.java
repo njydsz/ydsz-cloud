@@ -28,6 +28,7 @@ import com.njydsz.common.core.response.YdszResponse;
 import com.njydsz.common.exception.custom.BusinessException;
 import com.njydsz.common.locales.util.I18n;
 import com.njydsz.common.safe.ratelimit.annotation.RateLimit;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.userinfo.domain.enums.UserInfoExceptionCode;
 import com.njydsz.userinfo.domain.vo.SamlIdpConfigVO;
 import com.njydsz.userinfo.server.auth.SamlService;
@@ -76,6 +77,9 @@ public class SamlController {
   /** SAML IdP 配置服务（P2-1 多租户） */
   private final SamlIdpConfigService samlIdpConfigService;
 
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
+
   /**
    * SAML SP Metadata 端点
    *
@@ -106,12 +110,16 @@ public class SamlController {
       summary = "SSO 发起",
       description = "生成 SAML AuthnRequest 并重定向用户至 IdP 完成认证")
   public void initiateSso(HttpServletResponse response) {
-    try {
-      String redirectUrl = samlService.buildAuthnRequestUrl();
-      log.info(I18n.message("userinfo.SAML.SSO.发起.redirectUrl=", new Object[]{redirectUrl.substring(0, Math.min(100, redirectUrl.length()))}));
-      response.sendRedirect(redirectUrl);
-    } catch (Exception e) {
-      log.error(I18n.message("userinfo.SAML.SSO.发起失败"), e);
+    Boolean initiated =
+        fallbackSupport.orNull(
+            () -> {
+              String redirectUrl = samlService.buildAuthnRequestUrl();
+              log.info(I18n.message("userinfo.SAML.SSO.发起.redirectUrl=", new Object[]{redirectUrl.substring(0, Math.min(100, redirectUrl.length()))}));
+              response.sendRedirect(redirectUrl);
+              return Boolean.TRUE;
+            },
+            I18n.message("userinfo.SAML.SSO.发起失败"));
+    if (initiated == null) {
       throw new BusinessException(UserInfoExceptionCode.SAML_SSO_INIT_FAILED);
     }
   }
@@ -172,15 +180,26 @@ public class SamlController {
       summary = "多租户 SSO 发起",
       description = "根据 IdP Entity ID 动态路由到指定企业的 SAML IdP")
   public void initiateSsoByEntityId(@PathVariable String idpEntityId, HttpServletResponse response) {
-    try {
-      String decodedEntityId = URLDecoder.decode(idpEntityId, StandardCharsets.UTF_8);
-      String redirectUrl = samlService.buildAuthnRequestUrlByEntityId(decodedEntityId);
-      log.info(I18n.message("userinfo.多租户.SAML.SSO.发起.idpEntityId=", new Object[]{decodedEntityId}));
-      response.sendRedirect(redirectUrl);
-    } catch (BusinessException e) {
-      throw e;
-    } catch (Exception e) {
-      log.error(I18n.message("userinfo.多租户.SAML.SSO.发起失败.idpEntityId=", new Object[]{idpEntityId}), e);
+    String decodedEntityId =
+        fallbackSupport.orNull(
+            () -> URLDecoder.decode(idpEntityId, StandardCharsets.UTF_8),
+            I18n.message("userinfo.多租户.SAML.SSO.发起失败.idpEntityId=", new Object[]{idpEntityId}));
+    if (decodedEntityId == null) {
+      throw new BusinessException(UserInfoExceptionCode.SAML_SSO_INIT_FAILED);
+    }
+
+    // BusinessException（如 IdP 不存在/未启用）按原契约直接向外抛出，不做翻译
+    String redirectUrl = samlService.buildAuthnRequestUrlByEntityId(decodedEntityId);
+    log.info(I18n.message("userinfo.多租户.SAML.SSO.发起.idpEntityId=", new Object[]{decodedEntityId}));
+
+    Boolean redirected =
+        fallbackSupport.orNull(
+            () -> {
+              response.sendRedirect(redirectUrl);
+              return Boolean.TRUE;
+            },
+            I18n.message("userinfo.多租户.SAML.SSO.发起失败.idpEntityId=", new Object[]{idpEntityId}));
+    if (redirected == null) {
       throw new BusinessException(UserInfoExceptionCode.SAML_SSO_INIT_FAILED);
     }
   }

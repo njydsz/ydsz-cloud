@@ -9,7 +9,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,6 +24,7 @@ import com.njydsz.common.base.api.ApiVersion;
 import com.njydsz.common.core.response.PageResponse;
 import com.njydsz.common.core.response.YdszResponse;
 import com.njydsz.common.locales.util.I18n;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.userinfo.domain.oauth2.OAuth2Application;
 import com.njydsz.userinfo.server.oauth2.OAuth2ApplicationCommand;
 import com.njydsz.userinfo.server.oauth2.OAuth2ApplicationService;
@@ -50,7 +50,6 @@ import com.njydsz.userinfo.server.oauth2.OAuth2ApplicationService;
  * @author ydsz-team
  * @since 26.10.01
  */
-@Slf4j
 @ApiVersion("26.10.01")
 @RestController
 @RequestMapping("/admin/oauth2/applications")
@@ -59,6 +58,7 @@ import com.njydsz.userinfo.server.oauth2.OAuth2ApplicationService;
 public class OAuth2ApplicationController {
 
   private final OAuth2ApplicationService applicationService;
+  private final ControllerFallbackSupport fallbackSupport;
 
   /**
    * 注册 OAuth2 应用。
@@ -113,12 +113,10 @@ public class OAuth2ApplicationController {
       @RequestParam(defaultValue = "20") int pageSize) {
     OAuth2Application.ApplicationStatus statusEnum = null;
     if (status != null && !status.isBlank()) {
-      try {
-        statusEnum = OAuth2Application.ApplicationStatus.valueOf(status.toUpperCase());
-      } catch (IllegalArgumentException e) {
-        // 忽略无效的状态值
-        log.debug(I18n.message("userinfo.OAuth2.忽略无效的应用状态值.status=", new Object[]{status}));
-      }
+      // 忽略无效的状态值
+      statusEnum = fallbackSupport.orNull(
+          () -> OAuth2Application.ApplicationStatus.valueOf(status.toUpperCase()),
+          I18n.message("userinfo.OAuth2.忽略无效的应用状态值.status=", new Object[]{status}));
     }
     return YdszResponse.success(applicationService.page(statusEnum, keyword, pageNum, pageSize));
   }
@@ -161,12 +159,10 @@ public class OAuth2ApplicationController {
       @Valid @RequestBody UpdateApplicationDTO dto) {
     OAuth2Application.ApplicationStatus statusEnum = null;
     if (dto.status() != null && !dto.status().isBlank()) {
-      try {
-        statusEnum = OAuth2Application.ApplicationStatus.valueOf(dto.status().toUpperCase());
-      } catch (IllegalArgumentException e) {
-        // 忽略无效的状态值
-        log.debug(I18n.message("userinfo.OAuth2.忽略无效的应用状态值.status=", new Object[]{dto.status()}));
-      }
+      // 忽略无效的状态值
+      statusEnum = fallbackSupport.orNull(
+          () -> OAuth2Application.ApplicationStatus.valueOf(dto.status().toUpperCase()),
+          I18n.message("userinfo.OAuth2.忽略无效的应用状态值.status=", new Object[]{dto.status()}));
     }
     return YdszResponse.success(applicationService.updateApplication(
         new OAuth2ApplicationCommand(

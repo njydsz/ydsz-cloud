@@ -93,16 +93,13 @@ public class DocumentConversionApplicationService {
   /**
    * HTML 转 PDF
    *
-   * <p>TODO: 集成 OpenPDF 或 Flying Saucer 库实现真正的 HTML→PDF 转换。 当前版本仅输出 HTML 内容作为占位。
+   * <p>暂未实现真正的 HTML→PDF 渲染（需引入 OpenPDF/Flying Saucer）。为避免向调用方输出
+   * 实际并非 PDF 的占位内容，此处显式抛出与"不支持的格式转换"一致的异常。
    */
   private void convertHtmlToPdf(InputStream inputStream, OutputStream outputStream)
       throws IOException {
-    String html = new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
-    log.info(
-        "[DocumentConversionApplicationService] HTML→PDF 转换（TODO: 待集成 OpenPDF/Flying Saucer, HTML 长度: {}）",
-        html.length());
-    // TODO: 2026-09-01 使用 OpenPDF 或 Flying Saucer 库将 HTML 转为 PDF。（@ydsz-team）
-    outputStream.write(html.getBytes(StandardCharsets.UTF_8));
+    throw new UnsupportedOperationException(
+        I18n.message("nextwiki.error.unsupported_format_conversion", new Object[] {"html->pdf"}));
   }
 
   /** 纯文本转 HTML */

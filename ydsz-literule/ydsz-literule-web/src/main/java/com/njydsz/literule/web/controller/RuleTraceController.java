@@ -33,10 +33,12 @@ import com.njydsz.common.auth.annotation.AuthApiPermission;
 import com.njydsz.common.base.api.ApiVersion;
 import com.njydsz.common.core.code.YdszResultCode;
 import com.njydsz.common.core.response.YdszResponse;
+import com.njydsz.common.exception.custom.BusinessException;
 import com.njydsz.common.safe.idempotent.annotation.Idempotent;
 import com.njydsz.common.safe.idempotent.annotation.IdempotentExempt;
 import com.njydsz.common.safe.ratelimit.annotation.RateLimit;
 import com.njydsz.common.util.date.DateUtils;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.literule.domain.enums.LiteruleExceptionCode;
 import com.njydsz.literule.domain.enums.RuleSeverity;
 import com.njydsz.literule.domain.vo.RuleExecutionTraceVO;
@@ -85,6 +87,9 @@ public class RuleTraceController {
 
   /** 规则管理服务 */
   private final RuleAdminService ruleAdminService;
+
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
 
   /**
    * 按 traceId 查询执行链路
@@ -391,14 +396,20 @@ boolean historicalTriggered = Boolean.TRUE.equals(trace.isTriggered());
     // 解析默认严重度
     RuleSeverity defaultSeverity = null;
     if (defaultSeverityStr != null && !defaultSeverityStr.isBlank()) {
-      try {
-        defaultSeverity = RuleSeverity.valueOf(defaultSeverityStr);
-      } catch (IllegalArgumentException e) {
-        log.warn("参数非法, 返回校验失败: reason={}", e.getMessage());
-        return YdszResponse.error(
-            YdszResultCode.VALIDATION_FAILED,
-            "Invalid defaultSeverity: " + defaultSeverityStr + ", valid values: INFO / YELLOW / RED");
+      RuleSeverity parsed =
+          fallbackSupport.orNull(
+              () -> RuleSeverity.valueOf(defaultSeverityStr),
+              "参数非法, 返回校验失败");
+      if (parsed == null) {
+        throw BusinessException.builder()
+            .resultCode(YdszResultCode.VALIDATION_FAILED)
+            .message(
+                "Invalid defaultSeverity: "
+                    + defaultSeverityStr
+                    + ", valid values: INFO / YELLOW / RED")
+            .build();
       }
+      defaultSeverity = parsed;
     }
 
     // 查询该规则最近 N 条 trace

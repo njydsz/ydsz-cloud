@@ -43,6 +43,7 @@ import com.njydsz.common.locales.util.I18n;
 import com.njydsz.common.safe.idempotent.annotation.Idempotent;
 import com.njydsz.common.util.date.DateUtils;
 import com.njydsz.common.util.id.TracerUtils;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.workflow.domain.vo.FlowAnomalyVO;
 import com.njydsz.workflow.domain.vo.FlowBottleneckVO;
 import com.njydsz.workflow.domain.vo.FlowMigrationImpactVO;
@@ -104,6 +105,9 @@ public class FlowAnalyticsController {
 
   /** 国际化服务，负责多语言枚举描述的查询、缓存与 fallback */
   private final FlowI18nService i18nService;
+
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
 
   /**
    * 审批总览仪表盘
@@ -559,25 +563,37 @@ publishDataExportAudit("流程分析", "flow_efficiency", rows.size());
  * @param bizType 业务类型
  * @param rowCount 导出行数
  */
-private void publishDataExportAudit(String exportModule, String bizType, int rowCount) {
-  try {
-    DataExportAuditEvent event = DataExportAuditEvent.builder()
-        .userId(AuthContextUtils.getUserId())
-        .username(AuthContextUtils.getUsername())
-        .exportModule(exportModule)
-        .bizType(bizType)
-        .rowCount(rowCount)
-        .traceId(TracerUtils.getTraceId())
-        .clientIp(RequestContext.getClientIp())
-        .tenantId(AuthContextUtils.getTenantIdOrDefault())
-        .exportedAt(System.currentTimeMillis())
-        .build();
-    eventPublisher.publishEvent(event);
-    log.debug(I18n.message("workflow.audit.data.export.published", new Object[]{
-        exportModule, bizType, rowCount}));
-  } catch (Exception e) {
-    log.warn(I18n.message("workflow.audit.data.export.failed", new Object[]{exportModule, e.getMessage()}));
+  private void publishDataExportAudit(String exportModule, String bizType, int rowCount) {
+    fallbackSupport.runQuietly(
+        () -> doPublishDataExportAudit(exportModule, bizType, rowCount),
+        I18n.message("workflow.audit.data.export.failed", new Object[] {exportModule}));
   }
-}
+
+  /**
+   * 实际发布数据导出审计事件。
+   *
+   * @param exportModule 导出模块名
+   * @param bizType 业务类型
+   * @param rowCount 导出行数
+   */
+  private void doPublishDataExportAudit(String exportModule, String bizType, int rowCount) {
+    DataExportAuditEvent event =
+        DataExportAuditEvent.builder()
+            .userId(AuthContextUtils.getUserId())
+            .username(AuthContextUtils.getUsername())
+            .exportModule(exportModule)
+            .bizType(bizType)
+            .rowCount(rowCount)
+            .traceId(TracerUtils.getTraceId())
+            .clientIp(RequestContext.getClientIp())
+            .tenantId(AuthContextUtils.getTenantIdOrDefault())
+            .exportedAt(System.currentTimeMillis())
+            .build();
+    eventPublisher.publishEvent(event);
+    log.debug(
+        I18n.message(
+            "workflow.audit.data.export.published",
+            new Object[] {exportModule, bizType, rowCount}));
+  }
 }
 

@@ -32,6 +32,7 @@ import com.njydsz.common.core.response.PageResponse;
 import com.njydsz.common.core.response.YdszResponse;
 import com.njydsz.common.locales.util.I18n;
 import com.njydsz.common.util.date.DateUtils;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.workflow.domain.vo.FlowAnomalyVO;
 import com.njydsz.workflow.domain.vo.FlowInstanceVO;
 import com.njydsz.workflow.server.service.FlowEfficiencyService;
@@ -100,6 +101,9 @@ public class FlowMonitorDashboardController {
   /** 监控仪表盘聚合服务（区块级降级，首屏一次加载） */
   private final FlowMonitorDashboardService dashboardService;
 
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
+
   // ============== P0-3 / P2-4: 监控看板聚合端点 ==============
 
   /**
@@ -144,35 +148,11 @@ public class FlowMonitorDashboardController {
       @RequestParam(defaultValue = "10") @Min(1) @Max(100) int pageSize) {
     String tenantId = AuthContextUtils.getTenantIdOrDefault();
 
-    List<Map<String, Object>> all = new ArrayList<>(100);
-    try {
-      List<FlowAnomalyVO> detected =
-          efficiencyService.detectAnomalies(
-              tenantId, 100, STUCK_HOURS_THRESHOLD, LONG_RUNNING_DAYS);
-      // 收集 instanceId，批量查询消除 N+1
-      Map<String, FlowInstanceVO> instanceMap = batchResolveInstances(detected);
-      if (detected != null) {
-        for (FlowAnomalyVO a : detected) {
-          Map<String, Object> item = mapAnomaly(a, instanceMap);
-          if (item == null) {
-            continue;
-          }
-          if (anomalyType != null
-              && !anomalyType.isBlank()
-              && !anomalyType.equals(item.get("anomalyType"))) {
-            continue;
-          }
-          if (warnLevel != null
-              && !warnLevel.isBlank()
-              && !warnLevel.equals(item.get("warnLevel"))) {
-            continue;
-          }
-          all.add(item);
-        }
-      }
-    } catch (Exception e) {
-      log.warn(I18n.message("workflow.monitor.anomaly.detection.failed", new Object[]{e.getMessage()}));
-    }
+    List<Map<String, Object>> all =
+        fallbackSupport.orDefault(
+            () -> collectAnomalyItems(tenantId, anomalyType, warnLevel),
+            ArrayList::new,
+            I18n.message("workflow.monitor.anomaly.detection.failed"));
 
     int total = all.size();
     int from = (int) Math.min(PageConstants.calcOffset(pageNum, pageSize), (long) total);
@@ -180,6 +160,44 @@ public class FlowMonitorDashboardController {
     List<Map<String, Object>> page = from < to ? all.subList(from, to) : new ArrayList<>(0);
 
     return PageResponse.success((long) total, (long) pageNum, (long) pageSize, page);
+  }
+
+  /**
+   * 采集异常实例列表（含类型/等级过滤）。
+   *
+   * @param tenantId 租户 ID
+   * @param anomalyType 异常类型过滤（可空）
+   * @param warnLevel 预警等级过滤（可空）
+   * @return 异常实例视图列表
+   */
+  private List<Map<String, Object>> collectAnomalyItems(
+      String tenantId, String anomalyType, String warnLevel) {
+    List<Map<String, Object>> items = new ArrayList<>(100);
+    List<FlowAnomalyVO> detected =
+        efficiencyService.detectAnomalies(tenantId, 100, STUCK_HOURS_THRESHOLD, LONG_RUNNING_DAYS);
+    // 收集 instanceId，批量查询消除 N+1
+    Map<String, FlowInstanceVO> instanceMap = batchResolveInstances(detected);
+    if (detected == null) {
+      return items;
+    }
+    for (FlowAnomalyVO a : detected) {
+      Map<String, Object> item = mapAnomaly(a, instanceMap);
+      if (item == null) {
+        continue;
+      }
+      if (anomalyType != null
+          && !anomalyType.isBlank()
+          && !anomalyType.equals(item.get("anomalyType"))) {
+        continue;
+      }
+      if (warnLevel != null
+          && !warnLevel.isBlank()
+          && !warnLevel.equals(item.get("warnLevel"))) {
+        continue;
+      }
+      items.add(item);
+    }
+    return items;
   }
 
   /**
@@ -232,12 +250,7 @@ public class FlowMonitorDashboardController {
     if (rows != null) {
       for (Map<String, Object> row : rows) {
         Map<String, Object> item = new LinkedHashMap<>(COLLECTION_CAPACITY);
-        try {
-          item.put("userId", Long.parseLong(String.valueOf(row.get("assigneeId"))));
-        } catch (NumberFormatException e) {
-          // 预期行为：数值解析失败时降级返回默认值，非异常场景
-          item.put("userId", 0);
-        }
+        item.put("userId", fallbackSupport.parseLong(String.valueOf(row.get("assigneeId")), 0L));
         item.put("userName", row.get("assigneeName"));
         item.put("completedCount", row.get("completedCount"));
         item.put("avgDurationMs", row.get("avgDurationMs"));
@@ -475,17 +488,17 @@ public class FlowMonitorDashboardController {
     if (ids.isEmpty()) {
       return result;
     }
-    try {
-      List<FlowInstanceVO> instances = instanceService.listByIds(ids);
-      if (instances != null) {
-        for (FlowInstanceVO vo : instances) {
-          if (vo != null && vo.getId() != null) {
-            result.put(vo.getId(), vo);
-          }
+    List<FlowInstanceVO> instances =
+        fallbackSupport.orDefault(
+            () -> instanceService.listByIds(ids),
+            ArrayList::new,
+            I18n.message("workflow.monitor.batch.query.failed"));
+    if (instances != null) {
+      for (FlowInstanceVO vo : instances) {
+        if (vo != null && vo.getId() != null) {
+          result.put(vo.getId(), vo);
         }
       }
-    } catch (Exception e) {
-      log.warn(I18n.message("workflow.monitor.batch.query.failed", new Object[]{e.getMessage()}));
     }
     return result;
   }
@@ -500,17 +513,17 @@ public class FlowMonitorDashboardController {
     if (str == null || str.isBlank()) {
       return null;
     }
-    try {
-      return DateUtils.parseLocalDateTime(str, DateUtils.DEFAULT_DATE_TIME_PATTERN);
-    } catch (Exception e) {
-      log.warn("操作异常, 降级处理: reason={}", e.getMessage());
-      try {
-        return DateUtils.parseDateIso(str).atStartOfDay();
-      } catch (Exception ex) {
-        log.warn(I18n.message("workflow.monitor.datetime.parse.failed", new Object[]{str}));
-        return null;
-      }
+    String warnKey = I18n.message("workflow.monitor.datetime.parse.failed", new Object[]{str});
+    LocalDateTime parsed =
+        fallbackSupport.orDefault(
+            () -> DateUtils.parseLocalDateTime(str, DateUtils.DEFAULT_DATE_TIME_PATTERN),
+            () -> null,
+            warnKey);
+    if (parsed != null) {
+      return parsed;
     }
+    return fallbackSupport.orDefault(
+        () -> DateUtils.parseDateIso(str).atStartOfDay(), () -> null, warnKey);
   }
 
   /**
@@ -526,11 +539,6 @@ public class FlowMonitorDashboardController {
     if (val instanceof Number n) {
       return n.longValue();
     }
-    try {
-      return Long.parseLong(String.valueOf(val).trim());
-    } catch (NumberFormatException e) {
-      // 预期行为：数值解析失败时降级返回默认值，非异常场景
-      return 0L;
-    }
+    return fallbackSupport.parseLong(String.valueOf(val).trim(), 0L);
   }
 }

@@ -1,6 +1,5 @@
 package com.njydsz.literule.web.controller;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -38,6 +37,7 @@ import com.njydsz.common.excel.spring.ExcelWebSupport;
 import com.njydsz.common.exception.custom.BusinessException;
 import com.njydsz.common.safe.idempotent.annotation.Idempotent;
 import com.njydsz.common.safe.ratelimit.annotation.RateLimit;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.literule.domain.dto.DecisionTableDTO;
 import com.njydsz.literule.domain.dto.DecisionTableDefinitionDTO;
 import com.njydsz.literule.domain.enums.LiteruleExceptionCode;
@@ -91,6 +91,9 @@ public class RuleDecisionTableController {
   /** Web 层转换器（Spring 单例注入） */
   @Resource
   private LiteruleWebConverter literuleWebConverter;
+
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
 
   /**
    * 查询全部决策表
@@ -237,11 +240,16 @@ public class RuleDecisionTableController {
       response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
       return;
     }
-    try {
-      byte[] bytes = svc.exportExcel(tableCode);
-      excelWebSupport.writeBytes(response, bytes, tableCode + ".xlsx");
-    } catch (IOException e) {
-      log.warn("[DecisionTable] Excel 导出失败: tableCode={}, err={}", tableCode, e.getMessage());
+    // 响应可能已提交，异常时尝试回写 500（提交后 setStatus 由容器忽略/报错，与原语义一致）
+    Boolean exported =
+        fallbackSupport.orNull(
+            () -> {
+              byte[] bytes = svc.exportExcel(tableCode);
+              excelWebSupport.writeBytes(response, bytes, tableCode + ".xlsx");
+              return Boolean.TRUE;
+            },
+            "[DecisionTable] Excel 导出失败: tableCode=" + tableCode);
+    if (exported == null) {
       response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
     }
   }
@@ -279,17 +287,15 @@ public class RuleDecisionTableController {
     if (file == null || file.isEmpty()) {
       return YdszResponse.error(YdszResultCode.VALIDATION_FAILED, "Upload file must not be empty");
     }
-    try {
-      byte[] bytes = file.getBytes();
-      DecisionTableDefinitionDTO saved = svc.importExcel(bytes, operator);
-      return YdszResponse.success(literuleWebConverter.entityToVO(saved));
-    } catch (IllegalArgumentException e) {
-      log.warn("[DecisionTable] Excel 导入数据不合法", e);
-      throw e;
-    } catch (IOException e) {
-      log.warn("[DecisionTable] Excel 文件读取失败", e);
-      throw new BusinessException(LiteruleExceptionCode.EXCEL_IMPORT_FAILED, e);
+    // 文件字节读取失败（IOException）按 EXCEL_IMPORT_FAILED 处理；
+    // importExcel 抛出的 IllegalArgumentException 直接向上抛出，由全局 advice 统一映射为 400。
+    byte[] bytes =
+        fallbackSupport.orNull(file::getBytes, "[DecisionTable] Excel 文件读取失败");
+    if (bytes == null) {
+      throw new BusinessException(LiteruleExceptionCode.EXCEL_IMPORT_FAILED);
     }
+    DecisionTableDefinitionDTO saved = svc.importExcel(bytes, operator);
+    return YdszResponse.success(literuleWebConverter.entityToVO(saved));
   }
 
   /**
@@ -313,11 +319,16 @@ public class RuleDecisionTableController {
       response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
       return;
     }
-    try {
-      byte[] bytes = svc.exportExcelTemplate();
-      excelWebSupport.writeBytes(response, bytes, "decision-table-template.xlsx");
-    } catch (IOException e) {
-      log.warn("[DecisionTable] Excel 模板导出失败: err={}", e.getMessage());
+    // 响应可能已提交，异常时尝试回写 500（提交后 setStatus 由容器忽略/报错，与原语义一致）
+    Boolean exported =
+        fallbackSupport.orNull(
+            () -> {
+              byte[] bytes = svc.exportExcelTemplate();
+              excelWebSupport.writeBytes(response, bytes, "decision-table-template.xlsx");
+              return Boolean.TRUE;
+            },
+            "[DecisionTable] Excel 模板导出失败");
+    if (exported == null) {
       response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
     }
   }

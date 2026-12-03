@@ -28,6 +28,7 @@ import com.njydsz.common.core.response.YdszResponse;
 import com.njydsz.common.safe.idempotent.annotation.Idempotent;
 import com.njydsz.common.safe.ratelimit.annotation.RateLimit;
 import com.njydsz.common.util.collection.CollectionUtils;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.workflow.domain.vo.StringVO;
 import com.njydsz.workflow.server.engine.FlowUrgeLimiter;
 import com.njydsz.workflow.server.service.FlowInstanceMergeService;
@@ -100,6 +101,9 @@ public class FlowAdvancedController {
 
   /** 离线代理自动转发服务，负责离线用户待办的自动/手动转发 */
   private final FlowOfflineAutoForwardService offlineAutoForwardService;
+
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
 
   // ==================== P2-4: 审批数据周报/月报 ====================
 
@@ -512,12 +516,9 @@ public class FlowAdvancedController {
    * @return 剩余冷却秒数
    */
   private long resolveCooldownRemaining(String userId, String instanceId) {
-    long instanceIdLong;
-    try {
-      instanceIdLong = Long.parseLong(instanceId);
-    } catch (NumberFormatException e) {
-      // 预期行为：数值解析失败时降级返回默认值，非异常场景
-      return 0;
+    long instanceIdLong = fallbackSupport.parseLong(instanceId, 0L);
+    if (instanceIdLong == 0L) {
+      return 0L;
     }
     List<Long> ttls = urgeLimiter.getCooldownSeconds(userId, List.of(instanceIdLong), "INSTANCE");
     return CollectionUtils.findFirst(ttls).orElse(0L);

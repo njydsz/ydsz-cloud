@@ -19,6 +19,7 @@ import com.njydsz.common.core.context.RequestContext;
 import com.njydsz.common.locales.util.I18n;
 import com.njydsz.common.socket.push.SsePushChannel;
 import com.njydsz.common.socket.push.SsePushChannelFactory;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.userinfo.server.sse.SseEmitterRegistry;
 
 /**
@@ -70,6 +71,8 @@ public class AuthEventSseController {
 
   private final SseEmitterRegistry emitterRegistry;
 
+  private final ControllerFallbackSupport fallbackSupport;
+
   /**
    * 建立 SSE 连接，订阅当前登录用户的认证事件流。
    *
@@ -96,12 +99,15 @@ public class AuthEventSseController {
     emitterRegistry.register(userId, emitter);
 
     // 发送连接确认事件（使用通道统一 sendEvent）
-    try {
-      channel.sendEvent("connected", Map.of(
+    Boolean sent = fallbackSupport.orNull(
+        () -> {
+          channel.sendEvent("connected", Map.of(
               "message", "SSE 连接已建立",
               "timestamp", LocalDateTime.now().toString()));
-    } catch (Exception e) {
-      log.debug(I18n.message("userinfo.SSE.连接确认发送失败.userId=", new Object[]{userId}));
+          return Boolean.TRUE;
+        },
+        I18n.message("userinfo.SSE.连接确认发送失败.userId=", new Object[]{userId}));
+    if (!Boolean.TRUE.equals(sent)) {
       emitterRegistry.remove(userId, emitter);
       return emitter;
     }

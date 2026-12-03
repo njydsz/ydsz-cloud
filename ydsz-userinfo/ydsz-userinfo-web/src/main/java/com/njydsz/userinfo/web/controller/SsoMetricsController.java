@@ -8,7 +8,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -17,6 +16,7 @@ import com.njydsz.common.auth.annotation.AuthApiPermission;
 import com.njydsz.common.base.api.ApiVersion;
 import com.njydsz.common.core.response.YdszResponse;
 import com.njydsz.common.redis.service.ops.RedisStringOps;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 
 /**
  * SSO 指标控制器。
@@ -39,7 +39,6 @@ import com.njydsz.common.redis.service.ops.RedisStringOps;
  * @author ydsz-team
  * @since 26.10.01
  */
-@Slf4j
 @ApiVersion("26.10.01")
 @AuthApiPermission(roleCodes = "admin")
 @RestController
@@ -61,6 +60,7 @@ public class SsoMetricsController {
   private static final String OAUTH2_ACTIVE_TOKENS_KEY = "userinfo:oauth2:token:active:count";
 
   private final RedisStringOps redisStringOps;
+  private final ControllerFallbackSupport fallbackSupport;
 
   /**
    * 获取 SSO 指标总览。
@@ -102,15 +102,16 @@ public class SsoMetricsController {
    * @return 整型值，不存在返回 0
    */
   private long getLongFromRedis(String key) {
-    try {
-      String value = redisStringOps.get(key, String.class);
-      if (value != null && !value.isBlank()) {
-        return Long.parseLong(value);
-      }
-    } catch (Exception e) {
-      log.warn("Failed to read metric from Redis: key={}, error={}", key, e.getMessage());
-    }
-    return 0;
+    return fallbackSupport.orDefault(
+        () -> {
+          String value = redisStringOps.get(key, String.class);
+          if (value != null && !value.isBlank()) {
+            return Long.parseLong(value);
+          }
+          return 0L;
+        },
+        () -> 0L,
+        "Failed to read metric from Redis: key=" + key);
   }
 
   /**

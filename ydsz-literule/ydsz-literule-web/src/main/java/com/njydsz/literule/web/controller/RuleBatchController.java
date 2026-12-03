@@ -30,6 +30,7 @@ import com.njydsz.common.core.code.YdszResultCode;
 import com.njydsz.common.core.response.YdszResponse;
 import com.njydsz.common.safe.idempotent.annotation.Idempotent;
 import com.njydsz.common.safe.ratelimit.annotation.RateLimit;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.literule.domain.dto.RuleBatchCategoryDTO;
 import com.njydsz.literule.domain.dto.RuleBatchPriorityDTO;
 import com.njydsz.literule.domain.dto.RuleBatchToggleDTO;
@@ -76,6 +77,9 @@ public class RuleBatchController {
 
   /** 规则链图服务（SPI，由 project 模块提供实现） */
   private final RuleChainGraphProvider ruleChainGraphProvider;
+
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
 
   /**
    * 删除规则（软删除：将状态置为 ARCHIVED，保留版本历史）
@@ -138,12 +142,8 @@ public class RuleBatchController {
    * @return {@link RuleStatus}；无法解析时返回 null
    */
   private RuleStatus parseStatusSafely(String status) {
-    try {
-      return RuleStatus.valueOf(status);
-    } catch (Exception e) {
-      log.warn("规则状态解析失败，status={}", status, e);
-      return null;
-    }
+    return fallbackSupport.orNull(
+        () -> RuleStatus.valueOf(status), "规则状态解析失败, status=" + status);
   }
 
   /**
@@ -180,28 +180,43 @@ public class RuleBatchController {
     int success = 0;
     List<String> failed = new ArrayList<>(COLLECTION_CAPACITY);
     for (String code : ruleCodes) {
-      try {
-        RuleDefinitionDTO def = ruleAdminService.getByCode(code);
-        if (def == null) {
-          failed.add(code + ": 不存在");
-          continue;
-        }
-        if (Boolean.TRUE.equals(enabled) && !"PUBLISHED".equals(def.getStatus())) {
-          failed.add(code + ": 未发布的规则不能启用");
-          continue;
-        }
-        def.setEnabled(enabled);
-        ruleAdminService.save(def, operator, "[批量] " + (enabled ? "启用" : "停用"));
+      // 单条异常降级为跳过本条（不把异常消息写回响应）
+      String failure =
+          fallbackSupport.orDefault(
+              () -> toggleOne(code, enabled, operator),
+              () -> code,
+              "[LiteRule] 批量启停操作异常, code=" + code);
+      if (failure == null) {
         success++;
-      } catch (Exception e) {
-        log.warn("操作异常, 降级处理: reason={}", e.getMessage());
-        failed.add(code + ": " + e.getMessage());
+      } else {
+        failed.add(failure);
       }
     }
     Map<String, Object> result = new LinkedHashMap<>(COLLECTION_CAPACITY);
     result.put("success", success);
     result.put("failed", failed);
     return YdszResponse.success(result);
+  }
+
+  /**
+   * 单条规则启停，返回失败明细；成功返回 null。
+   *
+   * @param code 规则编码
+   * @param enabled 是否启用
+   * @param operator 操作人
+   * @return 失败明细；成功返回 null
+   */
+  private String toggleOne(String code, Boolean enabled, String operator) {
+    RuleDefinitionDTO def = ruleAdminService.getByCode(code);
+    if (def == null) {
+      return code + ": 不存在";
+    }
+    if (Boolean.TRUE.equals(enabled) && !"PUBLISHED".equals(def.getStatus())) {
+      return code + ": 未发布的规则不能启用";
+    }
+    def.setEnabled(enabled);
+    ruleAdminService.save(def, operator, "[批量] " + (enabled ? "启用" : "停用"));
+    return null;
   }
 
   /**
@@ -238,27 +253,43 @@ public class RuleBatchController {
     int success = 0;
     List<String> failed = new ArrayList<>(COLLECTION_CAPACITY);
     for (String code : ruleCodes) {
-      try {
-        RuleDefinitionDTO def = ruleAdminService.getByCode(code);
-        if (def == null) {
-          failed.add(code + ": 不存在");
-          continue;
-        }
-        int newPriority = (def.getPriority()) + delta.intValue();
-        // 钳制 0-100 范围
-        newPriority = Math.max(0, Math.min(100, newPriority));
-        def.setPriority(newPriority);
-        ruleAdminService.save(def, operator, "[批量] 优先级调整 " + (delta > 0 ? "+" : "") + delta);
+      // 单条异常降级为跳过本条（不把异常消息写回响应）
+      String failure =
+          fallbackSupport.orDefault(
+              () -> adjustPriorityOne(code, delta, operator),
+              () -> code,
+              "[LiteRule] 批量优先级调整操作异常, code=" + code);
+      if (failure == null) {
         success++;
-      } catch (Exception e) {
-        log.warn("操作异常, 降级处理: reason={}", e.getMessage());
-        failed.add(code + ": " + e.getMessage());
+      } else {
+        failed.add(failure);
       }
     }
     Map<String, Object> result = new LinkedHashMap<>(COLLECTION_CAPACITY);
     result.put("success", success);
     result.put("failed", failed);
     return YdszResponse.success(result);
+  }
+
+  /**
+   * 单条规则优先级调整，返回失败明细；成功返回 null。
+   *
+   * @param code 规则编码
+   * @param delta 优先级偏移量
+   * @param operator 操作人
+   * @return 失败明细；成功返回 null
+   */
+  private String adjustPriorityOne(String code, int delta, String operator) {
+    RuleDefinitionDTO def = ruleAdminService.getByCode(code);
+    if (def == null) {
+      return code + ": 不存在";
+    }
+    int newPriority = def.getPriority() + delta;
+    // 钳制 0-100 范围
+    newPriority = Math.max(0, Math.min(100, newPriority));
+    def.setPriority(newPriority);
+    ruleAdminService.save(def, operator, "[批量] 优先级调整 " + (delta > 0 ? "+" : "") + delta);
+    return null;
   }
 
   /**
@@ -292,23 +323,39 @@ public class RuleBatchController {
     int success = 0;
     List<String> failed = new ArrayList<>(COLLECTION_CAPACITY);
     for (String code : ruleCodes) {
-      try {
-        RuleDefinitionDTO def = ruleAdminService.getByCode(code);
-        if (def == null) {
-          failed.add(code + ": 不存在");
-          continue;
-        }
-        def.setCategory(category);
-        ruleAdminService.save(def, operator, "[批量] 分类调整为 " + category);
+      // 单条异常降级为跳过本条（不把异常消息写回响应）
+      String failure =
+          fallbackSupport.orDefault(
+              () -> adjustCategoryOne(code, category, operator),
+              () -> code,
+              "[LiteRule] 批量分类调整操作异常, code=" + code);
+      if (failure == null) {
         success++;
-      } catch (Exception e) {
-        log.warn("操作异常, 降级处理: reason={}", e.getMessage());
-        failed.add(code + ": " + e.getMessage());
+      } else {
+        failed.add(failure);
       }
     }
     Map<String, Object> result = new LinkedHashMap<>(COLLECTION_CAPACITY);
     result.put("success", success);
     result.put("failed", failed);
     return YdszResponse.success(result);
+  }
+
+  /**
+   * 单条规则分类调整，返回失败明细；成功返回 null。
+   *
+   * @param code 规则编码
+   * @param category 目标分类路径
+   * @param operator 操作人
+   * @return 失败明细；成功返回 null
+   */
+  private String adjustCategoryOne(String code, String category, String operator) {
+    RuleDefinitionDTO def = ruleAdminService.getByCode(code);
+    if (def == null) {
+      return code + ": 不存在";
+    }
+    def.setCategory(category);
+    ruleAdminService.save(def, operator, "[批量] 分类调整为 " + category);
+    return null;
   }
 }

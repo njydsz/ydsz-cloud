@@ -35,6 +35,7 @@ import com.njydsz.common.exception.custom.BusinessException;
 import com.njydsz.common.file.storage.IFileStorage;
 import com.njydsz.common.safe.idempotent.annotation.Idempotent;
 import com.njydsz.common.util.net.ClientIpResolver;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.nextwiki.domain.enums.NextwikiExceptionCode;
 import com.njydsz.nextwiki.domain.vo.FileNodeVO;
 import com.njydsz.nextwiki.server.metrics.NextwikiMetrics;
@@ -118,6 +119,9 @@ public class DownloadController {
   /** Micrometer 指标采集（记录下载次数） */
   private final NextwikiMetrics nextwikiMetrics;
 
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
+
   /**
    * 将指定文件夹递归打包为 ZIP 流式下载。
    *
@@ -147,13 +151,19 @@ public class DownloadController {
     String zipName = folder.getName() + ".zip";
     setDownloadHeaders(response, zipName, "application/zip");
 
-    try (ZipOutputStream zos =
-        new ZipOutputStream(response.getOutputStream(), StandardCharsets.UTF_8)) {
-      downloadFolderFromFlatList(folder, zos, userId);
-      zos.finish();
-      zos.flush();
-    } catch (Exception e) {
-      log.error("[DownloadController] 文件夹打包下载失败: folderId={}", folderId, e);
+    Boolean packaged =
+        fallbackSupport.orNull(
+            () -> {
+              try (ZipOutputStream zos =
+                  new ZipOutputStream(response.getOutputStream(), StandardCharsets.UTF_8)) {
+                downloadFolderFromFlatList(folder, zos, userId);
+                zos.finish();
+                zos.flush();
+              }
+              return Boolean.TRUE;
+            },
+            "[DownloadController] 文件夹打包下载失败: folderId=" + folderId);
+    if (packaged == null) {
       throw new BusinessException(NextwikiExceptionCode.FILE_DOWNLOAD_FAILED);
     }
 
@@ -186,25 +196,27 @@ public class DownloadController {
     for (FileNodeVO node : allDescendants) {
       String relativePath = computeRelativePath(folderBasePath, node.getPath(), node.getName());
       if (node.isFolder()) {
-        try {
-          zos.putNextEntry(new ZipEntry(relativePath + "/"));
-          zos.closeEntry();
-        } catch (Exception e) {
-          log.warn("[DownloadController] 添加目录条目失败: {}", relativePath, e);
-        }
+        fallbackSupport.orNull(
+            () -> {
+              zos.putNextEntry(new ZipEntry(relativePath + "/"));
+              zos.closeEntry();
+              return Boolean.TRUE;
+            },
+            "[DownloadController] 添加目录条目失败: " + relativePath);
       } else {
-        try {
-          zos.putNextEntry(new ZipEntry(relativePath));
-          if (storage != null && node.getStorageKey() != null) {
-            try (InputStream is =
-                storage.downloadAsStream(node.getBucketName(), node.getStorageKey())) {
-              is.transferTo(zos);
-            }
-          }
-          zos.closeEntry();
-        } catch (Exception e) {
-          log.warn("[DownloadController] 添加文件条目失败: {}", relativePath, e);
-        }
+        fallbackSupport.orNull(
+            () -> {
+              zos.putNextEntry(new ZipEntry(relativePath));
+              if (storage != null && node.getStorageKey() != null) {
+                try (InputStream is =
+                    storage.downloadAsStream(node.getBucketName(), node.getStorageKey())) {
+                  is.transferTo(zos);
+                }
+              }
+              zos.closeEntry();
+              return Boolean.TRUE;
+            },
+            "[DownloadController] 添加文件条目失败: " + relativePath);
       }
     }
   }
@@ -311,18 +323,18 @@ public class DownloadController {
     long fileSize = node.getSize() != null ? node.getSize() : 0;
     String rangeValue = rangeHeader.substring(RANGE_PREFIX_LENGTH); // strip "bytes="
     String[] parts = rangeValue.split("-");
-    long start = 0;
-    long end = fileSize - 1;
-    try {
-      start = Long.parseLong(parts[0].trim());
-      if (parts.length > 1 && !parts[1].trim().isEmpty()) {
-        end = Long.parseLong(parts[1].trim());
-      }
-    } catch (NumberFormatException e) {
+    String startValue = parts.length > 0 ? parts[0].trim() : "";
+    String endValue = parts.length > 1 ? parts[1].trim() : "";
+    boolean endProvided = parts.length > 1 && !endValue.isEmpty();
+    long parsedStart = fallbackSupport.parseLong(startValue, Long.MIN_VALUE);
+    long parsedEnd = fallbackSupport.parseLong(endValue, Long.MIN_VALUE);
+    if (parsedStart == Long.MIN_VALUE || (endProvided && parsedEnd == Long.MIN_VALUE)) {
       // 预期行为：Range 头格式非法时返回 416（RFC 7233），非异常场景，无需日志
       response.setStatus(HttpServletResponse.SC_REQUESTED_RANGE_NOT_SATISFIABLE);
       return false;
     }
+    long start = parsedStart;
+    long end = endProvided ? parsedEnd : fileSize - 1;
     if (start > end || start >= fileSize) {
       response.setHeader(HttpHeaders.CONTENT_RANGE, "bytes */" + fileSize);
       response.setStatus(HttpServletResponse.SC_REQUESTED_RANGE_NOT_SATISFIABLE);
@@ -332,33 +344,40 @@ public class DownloadController {
       end = fileSize - 1;
     }
     long contentLength = end - start + 1;
+    final long rangeStart = start;
     response.setStatus(HttpServletResponse.SC_PARTIAL_CONTENT);
     response.setHeader(HttpHeaders.CONTENT_RANGE, "bytes " + start + "-" + end + "/" + fileSize);
     response.setHeader(HttpHeaders.ACCEPT_RANGES, "bytes");
     response.setHeader(HttpHeaders.CONTENT_LENGTH, String.valueOf(contentLength));
     setDownloadHeaders(response, node.getName(), node.getMimeType());
-    try (InputStream is =
-        storage.downloadAsStream(node.getBucketName(), node.getStorageKey())) {
-      // P0-5: InputStream.skip 不保证一次跳过指定字节数（可能返回更小值），
-      // 使用循环跳过确保大文件 Range 下载不丢字节
-      skipFully(is, start);
-      long remaining = contentLength;
-      byte[] buffer = new byte[BUFFER_SIZE];
-      while (remaining > 0) {
-        int toRead = (int) Math.min(buffer.length, remaining);
-        int read = is.read(buffer, 0, toRead);
-        if (read == -1) {
-          break;
-        }
-        response.getOutputStream().write(buffer, 0, read);
-        remaining -= read;
-      }
-      response.getOutputStream().flush();
-      return true;
-    } catch (Exception e) {
-      log.error("[DownloadController] Range 下载失败: nodeId={}", node.getId(), e);
+    Boolean downloaded =
+        fallbackSupport.orNull(
+            () -> {
+              try (InputStream is =
+                  storage.downloadAsStream(node.getBucketName(), node.getStorageKey())) {
+                // P0-5: InputStream.skip 不保证一次跳过指定字节数（可能返回更小值），
+                // 使用循环跳过确保大文件 Range 下载不丢字节
+                skipFully(is, rangeStart);
+                long remaining = contentLength;
+                byte[] buffer = new byte[BUFFER_SIZE];
+                while (remaining > 0) {
+                  int toRead = (int) Math.min(buffer.length, remaining);
+                  int read = is.read(buffer, 0, toRead);
+                  if (read == -1) {
+                    break;
+                  }
+                  response.getOutputStream().write(buffer, 0, read);
+                  remaining -= read;
+                }
+                response.getOutputStream().flush();
+                return Boolean.TRUE;
+              }
+            },
+            "[DownloadController] Range 下载失败: nodeId=" + node.getId());
+    if (downloaded == null) {
       throw new BusinessException(NextwikiExceptionCode.FILE_DOWNLOAD_FAILED);
     }
+    return true;
   }
 
   /**
@@ -458,11 +477,17 @@ public class DownloadController {
     String fileName = extractFileNameFromStorageKey(storageKey);
     setDownloadHeaders(response, fileName, MediaType.APPLICATION_OCTET_STREAM_VALUE);
 
-    try (InputStream is = storage.downloadAsStream(null, storageKey)) {
-      is.transferTo(response.getOutputStream());
-      response.getOutputStream().flush();
-    } catch (Exception e) {
-      log.error("[DownloadController] 签名URL下载失败: sign={}", sign, e);
+    Boolean downloaded =
+        fallbackSupport.orNull(
+            () -> {
+              try (InputStream is = storage.downloadAsStream(null, storageKey)) {
+                is.transferTo(response.getOutputStream());
+                response.getOutputStream().flush();
+              }
+              return Boolean.TRUE;
+            },
+            "[DownloadController] 签名URL下载失败: sign=" + sign);
+    if (downloaded == null) {
       throw new BusinessException(NextwikiExceptionCode.FILE_DOWNLOAD_FAILED);
     }
 

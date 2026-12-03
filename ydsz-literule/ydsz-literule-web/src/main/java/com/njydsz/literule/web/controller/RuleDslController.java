@@ -22,8 +22,10 @@ import com.njydsz.common.audit.enums.AuditType;
 import com.njydsz.common.base.api.ApiVersion;
 import com.njydsz.common.core.code.YdszResultCode;
 import com.njydsz.common.core.response.YdszResponse;
+import com.njydsz.common.exception.custom.BusinessException;
 import com.njydsz.common.locales.util.I18n;
 import com.njydsz.common.safe.ratelimit.annotation.RateLimit;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.literule.domain.Rule;
 import com.njydsz.literule.domain.enums.LiteruleExceptionCode;
 import com.njydsz.literule.domain.enums.RuleSeverity;
@@ -84,6 +86,9 @@ public class RuleDslController {
 
   private final ExpressionEngine evaluator;
 
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
+
   /**
    * 校验 DSL 内容。
    *
@@ -120,53 +125,75 @@ public class RuleDslController {
       return YdszResponse.error(YdszResultCode.VALIDATION_FAILED, "DSL content must not be blank");
     }
 
-    Map<String, Object> result = new LinkedHashMap<>(COLLECTION_CAPACITY);
-    try {
-      RuleDsl dsl =
-          "json".equalsIgnoreCase(format)
-              ? RuleDslParser.parseJson(content)
-              : RuleDslParser.parseYaml(content);
+    RuleDsl dsl = fallbackSupport.orNull(() -> parseDsl(content, format), "[DSL] DSL 解析失败");
+    if (dsl == null) {
+      Map<String, Object> invalid = new LinkedHashMap<>(COLLECTION_CAPACITY);
+      invalid.put("valid", false);
+      invalid.put("errors", List.of("格式不合法"));
+      invalid.put("ruleCount", 0);
+      return YdszResponse.success(invalid);
+    }
 
-      // 校验 DSL 结构
-      RuleDslParser.validate(dsl);
+    Map<String, Object> result =
+        fallbackSupport.orNull(() -> validateDsl(dsl), "[DSL] DSL 校验失败");
+    if (result == null) {
+      throw BusinessException.builder()
+          .resultCode(LiteruleExceptionCode.DSL_PARSE_ERROR)
+          .build();
+    }
+    return YdszResponse.success(result);
+  }
 
-      // 校验表达式语法
-      List<String> errors = new ArrayList<>(COLLECTION_CAPACITY);
-      int ruleCount = 0;
-      if (dsl.getRules() != null) {
-        for (RuleDslEntry entry : dsl.getRules()) {
-          ruleCount++;
-          String type = entry.getType() == null ? "expression" : entry.getType().toLowerCase();
-          if ("expression".equals(type) && entry.getCondition() != null) {
-            if (!evaluator.validate(entry.getCondition())) {
-              errors.add("规则 " + entry.getCode() + " 的条件表达式语法错误: " + entry.getCondition());
-            }
+  /**
+   * 解析 YAML / JSON DSL 文本。
+   *
+   * @param content DSL 文本
+   * @param format 格式（yaml / json）
+   * @return DSL 模型
+   */
+  private RuleDsl parseDsl(String content, String format) {
+    return "json".equalsIgnoreCase(format)
+        ? RuleDslParser.parseJson(content)
+        : RuleDslParser.parseYaml(content);
+  }
+
+  /**
+   * 校验 DSL 结构与表达式语法，生成校验结果。
+   *
+   * @param dsl DSL 模型
+   * @return 校验结果（valid + errors + ruleCount + chainCount）
+   */
+  private Map<String, Object> validateDsl(RuleDsl dsl) {
+    // 校验 DSL 结构
+    RuleDslParser.validate(dsl);
+
+    // 校验表达式语法
+    List<String> errors = new ArrayList<>(COLLECTION_CAPACITY);
+    int ruleCount = 0;
+    if (dsl.getRules() != null) {
+      for (RuleDslEntry entry : dsl.getRules()) {
+        ruleCount++;
+        String type = entry.getType() == null ? "expression" : entry.getType().toLowerCase();
+        if ("expression".equals(type) && entry.getCondition() != null) {
+          if (!evaluator.validate(entry.getCondition())) {
+            errors.add("规则 " + entry.getCode() + " 的条件表达式语法错误: " + entry.getCondition());
           }
-          if (entry.getSeverityExpression() != null && !entry.getSeverityExpression().isBlank()) {
-            if (!evaluator.validate(entry.getSeverityExpression())) {
-              errors.add(
-                  "规则 " + entry.getCode() + " 的严重度表达式语法错误: " + entry.getSeverityExpression());
-            }
+        }
+        if (entry.getSeverityExpression() != null && !entry.getSeverityExpression().isBlank()) {
+          if (!evaluator.validate(entry.getSeverityExpression())) {
+            errors.add(
+                "规则 " + entry.getCode() + " 的严重度表达式语法错误: " + entry.getSeverityExpression());
           }
         }
       }
-
-      result.put("valid", errors.isEmpty());
-      result.put("errors", errors);
-      result.put("ruleCount", ruleCount);
-      result.put("chainCount", dsl.getChains() != null ? dsl.getChains().size() : 0);
-      return YdszResponse.success(result);
-
-    } catch (IllegalArgumentException e) {
-      log.warn("参数非法, 返回校验失败: reason={}", e.getMessage());
-      result.put("valid", false);
-      result.put("errors", List.of("格式不合法"));
-      result.put("ruleCount", 0);
-      return YdszResponse.success(result);
-    } catch (Exception e) {
-      log.warn("[DSL] 校验失败", e);
-      return YdszResponse.error(LiteruleExceptionCode.DSL_PARSE_ERROR);
     }
+
+    Map<String, Object> result = new LinkedHashMap<>(COLLECTION_CAPACITY);
+    result.put("valid", errors.isEmpty());
+    result.put("errors", errors);
+    result.put("ruleCount", ruleCount);
+    result.put("chainCount", dsl.getChains() != null ? dsl.getChains().size() : 0);
+    return result;
   }
 
   /**
@@ -196,16 +223,20 @@ public class RuleDslController {
       return YdszResponse.error(YdszResultCode.VALIDATION_FAILED, "DSL content must not be blank");
     }
 
-    try {
-      RuleDsl dsl =
-          "json".equalsIgnoreCase(format)
-              ? RuleDslParser.parseJson(content)
-              : RuleDslParser.parseYaml(content);
-      return YdszResponse.success(toDslVO(dsl));
-    } catch (Exception e) {
-      log.warn("[DSL] 解析失败", e);
-      return YdszResponse.error(LiteruleExceptionCode.DSL_PARSE_ERROR);
+    RuleDslVO vo =
+        fallbackSupport.orNull(
+            () ->
+                toDslVO(
+                    "json".equalsIgnoreCase(format)
+                        ? RuleDslParser.parseJson(content)
+                        : RuleDslParser.parseYaml(content)),
+            "[DSL] 解析失败");
+    if (vo == null) {
+      throw BusinessException.builder()
+          .resultCode(LiteruleExceptionCode.DSL_PARSE_ERROR)
+          .build();
     }
+    return YdszResponse.success(vo);
   }
 
   /**
@@ -247,45 +278,62 @@ public class RuleDslController {
       }
     }
 
-    try {
-      RuleDsl dsl =
-          "json".equalsIgnoreCase(format)
-              ? RuleDslParser.parseJson(content)
-              : RuleDslParser.parseYaml(content);
-
-      RuleDslParser.validate(dsl);
-
-      List<Rule> rules = RuleDslConverter.toRules(dsl, evaluator);
-      RuleContextVO context = RuleContextVO.of(facts, "DSL_PREVIEW", "MANUAL");
-
-      List<Map<String, Object>> results = new ArrayList<>(COLLECTION_CAPACITY);
-      for (Rule rule : rules) {
-        try {
-          RuleResultVO result = rule.evaluate(context);
-          Map<String, Object> r = new LinkedHashMap<>(COLLECTION_CAPACITY);
-          r.put("ruleCode", result.getRuleCode());
-          r.put("triggered", result.isTriggered());
-          r.put("severity", result.getSeverity() != null ? RuleSeverity.fromCode(result.getSeverity()).name() : null);
-          r.put("title", result.getTitle());
-          r.put("description", result.getDescription());
-          results.add(r);
-        } catch (Exception e) {
-          log.warn("操作异常, 降级处理: reason={}", e.getMessage());
-          Map<String, Object> r = new LinkedHashMap<>(COLLECTION_CAPACITY);
-          r.put("ruleCode", rule.getCode());
-          r.put("triggered", false);
-          r.put("error", I18n.message("literule.rule.evaluate.failed"));
-          results.add(r);
-          log.warn("[DSL] 预览规则执行异常: ruleCode={}", rule.getCode(), e);
-        }
-      }
-
-      return YdszResponse.success(results);
-
-    } catch (Exception e) {
-      log.warn("[DSL] 预览失败", e);
-      return YdszResponse.error(LiteruleExceptionCode.DSL_PARSE_ERROR);
+    List<Map<String, Object>> results =
+        fallbackSupport.orNull(() -> previewResults(content, format, facts), "[DSL] 预览失败");
+    if (results == null) {
+      throw BusinessException.builder()
+          .resultCode(LiteruleExceptionCode.DSL_PARSE_ERROR)
+          .build();
     }
+    return YdszResponse.success(results);
+  }
+
+  /**
+   * 解析 DSL 并逐条试评估，生成预览结果。
+   *
+   * @param content DSL 文本
+   * @param format 格式（yaml / json）
+   * @param facts 事实数据
+   * @return 预览结果列表
+   */
+  private List<Map<String, Object>> previewResults(
+      String content, String format, Map<String, Object> facts) {
+    RuleDsl dsl = parseDsl(content, format);
+
+    RuleDslParser.validate(dsl);
+
+    List<Rule> rules = RuleDslConverter.toRules(dsl, evaluator);
+    RuleContextVO context = RuleContextVO.of(facts, "DSL_PREVIEW", "MANUAL");
+
+    List<Map<String, Object>> results = new ArrayList<>(COLLECTION_CAPACITY);
+    for (Rule rule : rules) {
+      Map<String, Object> r =
+          fallbackSupport.orDefault(
+              () -> {
+                RuleResultVO result = rule.evaluate(context);
+                Map<String, Object> item = new LinkedHashMap<>(COLLECTION_CAPACITY);
+                item.put("ruleCode", result.getRuleCode());
+                item.put("triggered", result.isTriggered());
+                item.put(
+                    "severity",
+                    result.getSeverity() != null
+                        ? RuleSeverity.fromCode(result.getSeverity()).name()
+                        : null);
+                item.put("title", result.getTitle());
+                item.put("description", result.getDescription());
+                return item;
+              },
+              () -> {
+                Map<String, Object> item = new LinkedHashMap<>(COLLECTION_CAPACITY);
+                item.put("ruleCode", rule.getCode());
+                item.put("triggered", false);
+                item.put("error", I18n.message("literule.rule.evaluate.failed"));
+                return item;
+              },
+              "[DSL] 预览规则执行异常, ruleCode=" + rule.getCode());
+      results.add(r);
+    }
+    return results;
   }
 
   /** RuleDsl → RuleDslVO 转换 */

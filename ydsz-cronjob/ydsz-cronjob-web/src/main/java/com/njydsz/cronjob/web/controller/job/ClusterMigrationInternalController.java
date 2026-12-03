@@ -22,6 +22,7 @@ import com.njydsz.common.exception.custom.SysException;
 import com.njydsz.common.locales.util.I18n;
 import com.njydsz.common.safe.idempotent.annotation.Idempotent;
 import com.njydsz.common.safe.ratelimit.annotation.RateLimit;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.cronjob.domain.dto.post.JobPostDTO;
 import com.njydsz.cronjob.domain.vo.JobVO;
 import com.njydsz.cronjob.server.service.job.JobService;
@@ -52,6 +53,9 @@ public class ClusterMigrationInternalController {
 
   private final JobService jobService;
 
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
+
   /**
    * 接收远程集群的任务注册请求。
    *
@@ -75,33 +79,38 @@ public class ClusterMigrationInternalController {
   @RateLimit(resource = "cronjob.migrate.register", threshold = 100)
   @PostMapping("/register")
   public YdszResponse<Boolean> register(@Valid @RequestBody JobVO jobVO) {
-    try {
-      // 将 JobVO 转换为 JobPostDTO 后注册
-      JobPostDTO dto = new JobPostDTO();
-      dto.setJobKey(jobVO.getJobKey());
-      dto.setJobName(jobVO.getJobName());
-      dto.setJobGroup(jobVO.getJobGroup());
-      dto.setScheduleType(jobVO.getScheduleType());
-      dto.setCronExpression(jobVO.getCronExpression());
-      dto.setFixedRateMs(jobVO.getFixedRateMs());
-      dto.setFixedDelayMs(jobVO.getFixedDelayMs());
-      dto.setHandler(jobVO.getHandler());
-      dto.setParamsJson(jobVO.getParamsJson());
-      dto.setShardTotal(jobVO.getShardTotal());
-      dto.setSlowThresholdMs(jobVO.getSlowThresholdMs());
-      dto.setCluster(jobVO.getCluster());
-      dto.setTimezone(jobVO.getTimezone());
-      dto.setStatus(jobVO.getStatus());
-      boolean result = jobService.register(dto);
-      return YdszResponse.success(result);
-    } catch (Exception e) {
-      log.warn("[ClusterMigration] 接收注册失败: jobKey={}", jobVO.getJobKey(), e);
+    Boolean result =
+        fallbackSupport.orNull(
+            () -> {
+              // 将 JobVO 转换为 JobPostDTO 后注册
+              JobPostDTO dto = new JobPostDTO();
+              dto.setJobKey(jobVO.getJobKey());
+              dto.setJobName(jobVO.getJobName());
+              dto.setJobGroup(jobVO.getJobGroup());
+              dto.setScheduleType(jobVO.getScheduleType());
+              dto.setCronExpression(jobVO.getCronExpression());
+              dto.setFixedRateMs(jobVO.getFixedRateMs());
+              dto.setFixedDelayMs(jobVO.getFixedDelayMs());
+              dto.setHandler(jobVO.getHandler());
+              dto.setParamsJson(jobVO.getParamsJson());
+              dto.setShardTotal(jobVO.getShardTotal());
+              dto.setSlowThresholdMs(jobVO.getSlowThresholdMs());
+              dto.setCluster(jobVO.getCluster());
+              dto.setTimezone(jobVO.getTimezone());
+              dto.setStatus(jobVO.getStatus());
+              return jobService.register(dto);
+            },
+            "[ClusterMigration] 接收注册失败: jobKey=" + jobVO.getJobKey());
+    if (result == null) {
+      // 不把 e.getMessage() 返回给客户端：可能含底层异常细节
       throw SysException.builder()
           .resultCode(CoreExceptionCode.SYSTEM_ERROR)
-          .message(I18n.message("cronjob.cluster.registration_failed", new Object[]{e.getMessage()}))
-          .cause(e)
+          .message(
+              I18n.message(
+                  "cronjob.cluster.registration_failed", new Object[] {jobVO.getJobKey()}))
           .build();
     }
+    return YdszResponse.success(result);
   }
 
   /**
@@ -125,17 +134,20 @@ public class ClusterMigrationInternalController {
       content = "'migrateUnregister'")
   @PostMapping("/unregister")
   public YdszResponse<Boolean> unregister(@Valid @RequestBody UnregisterRequest request) {
-    try {
-      boolean result = jobService.unregister(request.getJobKey());
-      return YdszResponse.success(result);
-    } catch (Exception e) {
-      log.warn("[ClusterMigration] 接收注销失败: jobKey={}", request.getJobKey(), e);
+    Boolean result =
+        fallbackSupport.orNull(
+            () -> jobService.unregister(request.getJobKey()),
+            "[ClusterMigration] 接收注销失败: jobKey=" + request.getJobKey());
+    if (result == null) {
+      // 不把 e.getMessage() 返回给客户端：可能含底层异常细节
       throw SysException.builder()
           .resultCode(CoreExceptionCode.SYSTEM_ERROR)
-          .message(I18n.message("cronjob.cluster.deregistration_failed", new Object[]{e.getMessage()}))
-          .cause(e)
+          .message(
+              I18n.message(
+                  "cronjob.cluster.deregistration_failed", new Object[] {request.getJobKey()}))
           .build();
     }
+    return YdszResponse.success(result);
   }
 
   /**

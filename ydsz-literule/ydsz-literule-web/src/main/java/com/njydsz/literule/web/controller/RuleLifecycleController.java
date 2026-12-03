@@ -33,6 +33,7 @@ import com.njydsz.common.core.response.YdszResponse;
 import com.njydsz.common.locales.util.I18n;
 import com.njydsz.common.safe.idempotent.annotation.Idempotent;
 import com.njydsz.common.safe.ratelimit.annotation.RateLimit;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.literule.domain.dto.RuleApproveDTO;
 import com.njydsz.literule.domain.dto.RuleDefinitionDTO;
 import com.njydsz.literule.domain.dto.RuleDelegateDTO;
@@ -82,6 +83,9 @@ public class RuleLifecycleController {
 
   /** 多级审批流服务（P1-3）：可选注入，未配置 RuleConfigProvider 时为空 */
   private final ObjectProvider<RuleApprovalService> ruleApprovalServiceProvider;
+
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
 
   /** Web 层转换器（Spring 单例注入） */
   @Resource
@@ -289,12 +293,8 @@ public class RuleLifecycleController {
     if (status == null || status.isBlank()) {
       return null;
     }
-    try {
-      return RuleStatus.valueOf(status);
-    } catch (IllegalArgumentException e) {
-      log.warn("规则状态解析失败，status={}", status);
-      return null;
-    }
+    return fallbackSupport.orNull(
+        () -> RuleStatus.valueOf(status), "规则状态解析失败, status=" + status);
   }
 
   /**

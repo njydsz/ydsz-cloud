@@ -25,7 +25,10 @@ import com.njydsz.common.audit.enums.AuditAction;
 import com.njydsz.common.audit.enums.AuditType;
 import com.njydsz.common.auth.annotation.AuthApiPermission;
 import com.njydsz.common.base.api.ApiVersion;
+import com.njydsz.common.core.code.YdszResultCode;
 import com.njydsz.common.core.response.YdszResponse;
+import com.njydsz.common.exception.custom.BusinessException;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.literule.server.debug.BreakpointHit;
 import com.njydsz.literule.server.debug.DebugCommand;
 import com.njydsz.literule.server.debug.DebugSession;
@@ -63,6 +66,9 @@ public class RuleDebugController {
 
   /** 规则断点调试器（可选，ydsz.literule.debug.enabled=false 时不可用） */
   private final ObjectProvider<RuleDebugger> debuggerProvider;
+
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
 
   /** 获取调试器；未启用时返回 null */
   private RuleDebugger debugger() {
@@ -287,13 +293,18 @@ public class RuleDebugController {
     if (commandStr == null || commandStr.isBlank()) {
       return YdszResponse.error("command must not be blank");
     }
-    DebugCommand command;
-    try {
-      command = DebugCommand.valueOf(commandStr.toUpperCase());
-    } catch (IllegalArgumentException e) {
-      log.warn("参数非法, 返回校验失败: reason={}", e.getMessage());
-      return YdszResponse.error(
-          "Invalid debug command: " + commandStr + ", valid values: RESUME / STEP_OVER / STEP_INTO / STEP_OUT / TERMINATE");
+    DebugCommand command =
+        fallbackSupport.orNull(
+            () -> DebugCommand.valueOf(commandStr.toUpperCase()),
+            "参数非法, 返回校验失败");
+    if (command == null) {
+      throw BusinessException.builder()
+          .resultCode(YdszResultCode.UNKNOWN)
+          .message(
+              "Invalid debug command: "
+                  + commandStr
+                  + ", valid values: RESUME / STEP_OVER / STEP_INTO / STEP_OUT / TERMINATE")
+          .build();
     }
     boolean ok = debugger.submitCommand(sessionId, command);
     if (!ok) {

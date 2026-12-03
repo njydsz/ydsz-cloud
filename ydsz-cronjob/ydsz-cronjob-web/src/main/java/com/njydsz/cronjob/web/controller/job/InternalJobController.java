@@ -28,6 +28,7 @@ import com.njydsz.common.safe.idempotent.annotation.Idempotent;
 import com.njydsz.common.safe.idempotent.annotation.IdempotentExempt;
 import com.njydsz.common.safe.ratelimit.annotation.RateLimit;
 import com.njydsz.common.util.id.TracerUtils;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.cronjob.domain.job.MapContext;
 import com.njydsz.cronjob.domain.job.MapProcessor;
 import com.njydsz.cronjob.domain.job.ProcessResult;
@@ -92,6 +93,9 @@ public class InternalJobController {
   /** P0-1: Spring 应用上下文（用于获取 MapProcessor Bean） */
   private final ApplicationContext applicationContext;
 
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
+
   /**
    * 接收远程派发请求并在本地执行任务。
    *
@@ -141,30 +145,26 @@ public class InternalJobController {
     } else {
       TracerUtils.getOrCreateTraceId();
     }
-    try {
-      log.info(
-          "[InternalJob] 接收远程派发: key={} triggerType={} shard={}/{} traceId={}",
-          request.getJob().getJobKey(),
-          request.getTriggerType(),
-          request.getShardIndex(),
-          request.getShardTotal(),
-          TracerUtils.getTraceId());
-      String logId =
-          taskDispatcher.executeLocally(
-              request.getJob(), request.getTriggerType(),
-              request.getShardIndex(), request.getShardTotal());
-      return YdszResponse.success(logId);
-    } catch (Exception e) {
-      log.error(
-          "[InternalJob] 远程派发执行异常: key={} reason={}",
-          request.getJob().getJobKey(),
-          e.getMessage(),
-          e);
-      // 执行异常时返回 null（执行器端已记录 FAILED 日志，或锁被持有）
-      return YdszResponse.success(null);
-    } finally {
-      TracerUtils.clear();
-    }
+    YdszResponse<String> executed =
+        fallbackSupport.orDefault(
+            () -> {
+              log.info(
+                  "[InternalJob] 接收远程派发: key={} triggerType={} shard={}/{} traceId={}",
+                  request.getJob().getJobKey(),
+                  request.getTriggerType(),
+                  request.getShardIndex(),
+                  request.getShardTotal(),
+                  TracerUtils.getTraceId());
+              return YdszResponse.success(
+                  taskDispatcher.executeLocally(
+                      request.getJob(), request.getTriggerType(),
+                      request.getShardIndex(), request.getShardTotal()));
+            },
+            // 执行异常时返回 null（执行器端已记录 FAILED 日志，或锁被持有）
+            () -> YdszResponse.success(null),
+            "[InternalJob] 远程派发执行异常: key=" + request.getJob().getJobKey());
+    TracerUtils.clear();
+    return executed;
   }
 
   /**
@@ -219,16 +219,15 @@ public class InternalJobController {
           request.getHandler(),
           TracerUtils.getTraceId());
       // 获取 MapProcessor Bean
-      MapProcessor processor;
-      try {
-        processor = applicationContext.getBean(request.getHandler(), MapProcessor.class);
-      } catch (Exception e) {
-        log.error(
-            "[InternalJob] 获取 MapProcessor Bean 失败: handler={} reason={}",
-            request.getHandler(),
-            e.getMessage());
+      MapProcessor processor =
+          fallbackSupport.orNull(
+              () -> applicationContext.getBean(request.getHandler(), MapProcessor.class),
+              "[InternalJob] 获取 MapProcessor Bean 失败: handler=" + request.getHandler());
+      if (processor == null) {
         return YdszResponse.success(
-            ProcessResult.failed(I18n.message("cronjob.map.processor.bean.failed") + e.getMessage()));
+            ProcessResult.failed(
+                I18n.message(
+                    "cronjob.map.processor.bean.failed", new Object[] {request.getHandler()})));
       }
       // 构造子任务上下文并执行
       MapContext context = new MapContext();
@@ -238,21 +237,19 @@ public class InternalJobController {
       context.setTaskName(request.getTaskName());
       context.setTaskParams(request.getTaskParams());
       context.setRoot(false);
-      ProcessResult result;
-      try {
-        result = processor.process(context);
-        if (result == null) {
-          result = ProcessResult.success();
-        }
-      } catch (Exception e) {
-        log.error(
-            "[InternalJob] 子任务执行异常: key={} taskName={} reason={}",
-            request.getJobKey(),
-            request.getTaskName(),
-            e.getMessage(),
-            e);
-        result = ProcessResult.failed(e.getClass().getSimpleName() + ": " + e.getMessage());
-      }
+      ProcessResult result =
+          fallbackSupport.orDefault(
+              () -> {
+                ProcessResult processed = processor.process(context);
+                return processed != null ? processed : ProcessResult.success();
+              },
+              () ->
+                  ProcessResult.failed(
+                      I18n.message(
+                          "cronjob.map.subtask.result.exception",
+                          new Object[] {request.getTaskName()})),
+              "[InternalJob] 子任务执行异常: key=" + request.getJobKey()
+                  + " taskName=" + request.getTaskName());
       return YdszResponse.success(result);
     } finally {
       TracerUtils.clear();
@@ -309,25 +306,20 @@ public class InternalJobController {
       } else {
         TracerUtils.getOrCreateTraceId();
       }
-      try {
-        String logId =
-            taskDispatcher.executeLocally(
-                request.getJob(),
-                request.getTriggerType(),
-                request.getShardIndex(),
-                request.getShardTotal());
-        logIds.add(logId);
-      } catch (Exception e) {
-        log.error(
-            "[InternalJob] 批量派发分片执行异常: key={} shard={} reason={}",
-            request.getJob().getJobKey(),
-            request.getShardIndex(),
-            e.getMessage());
-        // 与单发语义一致：执行异常不返回 error，执行器端已记录 FAILED 日志
-        logIds.add(null);
-      } finally {
-        TracerUtils.clear();
-      }
+      String logId =
+          fallbackSupport.orDefault(
+              () ->
+                  taskDispatcher.executeLocally(
+                      request.getJob(),
+                      request.getTriggerType(),
+                      request.getShardIndex(),
+                      request.getShardTotal()),
+              // 与单发语义一致：执行异常不返回 error，执行器端已记录 FAILED 日志
+              () -> null,
+              "[InternalJob] 批量派发分片执行异常: key=" + request.getJob().getJobKey()
+                  + " shard=" + request.getShardIndex());
+      logIds.add(logId);
+      TracerUtils.clear();
     }
     return YdszResponse.success(logIds);
   }

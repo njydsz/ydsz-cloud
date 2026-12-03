@@ -34,6 +34,7 @@ import com.njydsz.common.locales.util.I18n;
 import com.njydsz.common.safe.idempotent.annotation.Idempotent;
 import com.njydsz.common.safe.idempotent.annotation.RepeatSubmit;
 import com.njydsz.common.safe.ratelimit.annotation.RateLimit;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.system.domain.dto.DictItemBatchDTO;
 import com.njydsz.system.domain.dto.DictItemDTO;
 import com.njydsz.system.domain.query.DictItemPageQuery;
@@ -86,6 +87,9 @@ public class DictItemController {
   private final DictItemService service;
   private final DictItemBatchService batchService;
   private final DictItemImportService importService;
+
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
 
   /**
    * 分页查询字典项
@@ -390,13 +394,15 @@ public class DictItemController {
     if (file == null || file.isEmpty()) {
       return YdszResponse.error(I18n.message("system.dictitem.import.file.empty"));
     }
-    try {
-      return YdszResponse.success(importService.importFromExcel(file.getInputStream()));
-    } catch (Exception e) {
-      log.error("Excel 导入字典项失败 fileName={}", file.getOriginalFilename(), e);
+    Map<String, Object> result =
+        fallbackSupport.orNull(
+            () -> importService.importFromExcel(file.getInputStream()),
+            "Excel 导入字典项失败 fileName=" + file.getOriginalFilename());
+    if (result == null) {
       // 不把 e.getMessage() 返回给客户端：可能含类名/路径/SQL 片段
       return YdszResponse.error(I18n.message("system.dictitem.import.failed"));
     }
+    return YdszResponse.success(result);
   }
 
   /** 分页安全上限：防止 pageSize=999999 导致深度分页 OOM */

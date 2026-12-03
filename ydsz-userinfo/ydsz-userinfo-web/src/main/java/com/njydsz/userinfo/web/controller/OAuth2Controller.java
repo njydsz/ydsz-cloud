@@ -16,6 +16,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -36,6 +37,7 @@ import com.njydsz.common.exception.custom.BusinessException;
 import com.njydsz.common.redis.service.ops.RedisStringOps;
 import com.njydsz.common.safe.ratelimit.annotation.RateLimit;
 import com.njydsz.common.util.security.DigestUtils;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.userinfo.domain.enums.UserInfoExceptionCode;
 import com.njydsz.userinfo.server.config.UserInfoProperties;
 import com.njydsz.userinfo.server.oauth2.OAuthCodeContext;
@@ -106,6 +108,9 @@ public class OAuth2Controller {
   private final TokenBlacklistService tokenBlacklistService;
   private final UserInfoProperties properties;
 
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
+
   /**
    * 手动构造器（替代 @RequiredArgsConstructor），将 TokenBlacklistService 改为 ObjectProvider 注入以支持可选依赖。
    *
@@ -119,10 +124,31 @@ public class OAuth2Controller {
       TokenService tokenService,
       ObjectProvider<TokenBlacklistService> tokenBlacklistServiceProvider,
       UserInfoProperties properties) {
+    this(redisStringOps, tokenService, tokenBlacklistServiceProvider, properties,
+        new ControllerFallbackSupport());
+  }
+
+  /**
+   * Spring 注入构造器。
+   *
+   * @param redisStringOps Redis 字符串操作服务
+   * @param tokenService Token 签发/校验服务
+   * @param tokenBlacklistServiceProvider Token 黑名单服务提供者（可选，不可用时为 null）
+   * @param properties 用户信息配置属性
+   * @param fallbackSupport Controller 降级与参数解析支持
+   */
+  @Autowired
+  public OAuth2Controller(
+      RedisStringOps redisStringOps,
+      TokenService tokenService,
+      ObjectProvider<TokenBlacklistService> tokenBlacklistServiceProvider,
+      UserInfoProperties properties,
+      ControllerFallbackSupport fallbackSupport) {
     this.redisStringOps = redisStringOps;
     this.tokenService = tokenService;
     this.tokenBlacklistService = tokenBlacklistServiceProvider.getIfAvailable();
     this.properties = properties;
+    this.fallbackSupport = fallbackSupport;
   }
 
   /** 授权码有效期（秒）：5 分钟，符合 RFC 6749 §4.1.2 建议（推荐 ≤ 10 分钟） */
@@ -539,12 +565,14 @@ public class OAuth2Controller {
    * @return 类型安全的授权码上下文
    */
   private OAuthCodeContext parseCodeContext(String storedContext) {
-    try {
-      return OAuthCodeContext.fromJson(storedContext);
-    } catch (Exception e) {
-      log.error("Failed to parse OAuth2 code context", e);
+    OAuthCodeContext context =
+        fallbackSupport.orNull(
+            () -> OAuthCodeContext.fromJson(storedContext),
+            "Failed to parse OAuth2 code context");
+    if (context == null) {
       throw new BusinessException(UserInfoExceptionCode.OAUTH2_CODE_INVALID);
     }
+    return context;
   }
 
   /**

@@ -47,6 +47,7 @@ import com.njydsz.common.safe.ratelimit.annotation.RateLimit;
 import com.njydsz.common.util.date.DateUtils;
 import com.njydsz.common.util.id.TracerUtils;
 import com.njydsz.common.util.mask.MaskUtils;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.message.domain.dto.BatchSendResultDTO;
 import com.njydsz.message.domain.dto.MessageItemRequestDTO;
 import com.njydsz.message.domain.dto.MessageLogQueryDTO;
@@ -120,6 +121,9 @@ public class MessageController {
 
   /** 国际化消息工具 */
   private final I18nMessages i18nMessages;
+
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
 
   /** 导出分页查询每页大小 */
   private static final int EXPORT_PAGE_SIZE = 200;
@@ -289,24 +293,26 @@ public class MessageController {
    * @param rowCount 导出行数
    */
   private void publishDataExportAudit(String exportModule, String bizType, int rowCount) {
-    try {
-      DataExportAuditEvent event = DataExportAuditEvent.builder()
-          .userId(AuthContextUtils.getUserId())
-          .username(AuthContextUtils.getUsername())
-          .exportModule(exportModule)
-          .bizType(bizType)
-          .rowCount(rowCount)
-          .traceId(TracerUtils.getTraceId())
-          .clientIp(RequestContext.getClientIp())
-          .tenantId(AuthContextUtils.getTenantIdOrDefault())
-          .exportedAt(System.currentTimeMillis())
-          .build();
-      eventPublisher.publishEvent(event);
-      log.debug(I18n.message("message.log.other.Audit_module_{}_bizType_{}_rowCount_{}.21d1c0"),
-          exportModule, bizType, rowCount);
-    } catch (Exception e) {
-      log.warn(I18n.message("message.log.other.Audit_exportModule_{}_reason_{}.7b191f"), exportModule, e.getMessage());
-    }
+    fallbackSupport.runQuietly(
+        () -> {
+          DataExportAuditEvent event = DataExportAuditEvent.builder()
+              .userId(AuthContextUtils.getUserId())
+              .username(AuthContextUtils.getUsername())
+              .exportModule(exportModule)
+              .bizType(bizType)
+              .rowCount(rowCount)
+              .traceId(TracerUtils.getTraceId())
+              .clientIp(RequestContext.getClientIp())
+              .tenantId(AuthContextUtils.getTenantIdOrDefault())
+              .exportedAt(System.currentTimeMillis())
+              .build();
+          eventPublisher.publishEvent(event);
+          log.debug(I18n.message("message.log.other.Audit_module_{}_bizType_{}_rowCount_{}.21d1c0"),
+              exportModule, bizType, rowCount);
+        },
+        I18n.message(
+            "message.log.other.Audit_exportModule_{}_reason_{}.7b191f",
+            new Object[] {exportModule}));
   }
 
   // ==================== 私有转换方法（domain VO → excel VO） ====================

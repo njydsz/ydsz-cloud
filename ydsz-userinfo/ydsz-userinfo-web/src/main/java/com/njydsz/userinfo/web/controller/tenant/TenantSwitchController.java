@@ -24,6 +24,7 @@ import com.njydsz.common.core.response.YdszResponse;
 import com.njydsz.common.exception.custom.BusinessException;
 import com.njydsz.common.locales.util.I18n;
 import com.njydsz.common.redis.service.ops.RedisStringOps;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.userinfo.domain.enums.UserInfoExceptionCode;
 
 /**
@@ -67,6 +68,8 @@ public class TenantSwitchController {
 
   @Qualifier("redisStringOps")
   private final RedisStringOps redisStringOps;
+
+  private final ControllerFallbackSupport fallbackSupport;
 
   /**
    * 切换当前用户的活动租户上下文。
@@ -188,18 +191,18 @@ public class TenantSwitchController {
    * @param token 当前 access_token
    */
   private void blacklistCurrentToken(String token) {
-    try {
-      // 计算剩余 TTL，黑名单只需覆盖到 token 自然过期
-      Long remainingTtl = tokenService.getAccessTokenRemainingTtl(token);
-      if (remainingTtl != null && remainingTtl > 0) {
-        String jti = extractJti(token);
-        if (jti != null) {
-          redisStringOps.set(TOKEN_BLACKLIST_PREFIX + jti, "1", remainingTtl);
-        }
-      }
-    } catch (Exception e) {
-      log.warn(I18n.message("userinfo.吊销旧.token.失败.error=", new Object[]{e.getMessage()}));
-    }
+    fallbackSupport.runQuietly(
+        () -> {
+          // 计算剩余 TTL，黑名单只需覆盖到 token 自然过期
+          Long remainingTtl = tokenService.getAccessTokenRemainingTtl(token);
+          if (remainingTtl != null && remainingTtl > 0) {
+            String jti = extractJti(token);
+            if (jti != null) {
+              redisStringOps.set(TOKEN_BLACKLIST_PREFIX + jti, "1", remainingTtl);
+            }
+          }
+        },
+        I18n.message("userinfo.吊销旧.token.失败.error="));
   }
 
   /**
@@ -209,16 +212,16 @@ public class TenantSwitchController {
    * @return jti 字符串
    */
   private String extractJti(String token) {
-    try {
-      UserInfo info = tokenService.parseAccessToken(token);
-      if (info != null && info.getExtras() != null) {
-        Object jti = info.getExtras().get("jti");
-        return jti != null ? jti.toString() : null;
-      }
-    } catch (Exception e) {
-      log.warn(I18n.message("userinfo.提取.jti.失败.error=", new Object[]{e.getMessage()}));
-    }
-    return null;
+    return fallbackSupport.orNull(
+        () -> {
+          UserInfo info = tokenService.parseAccessToken(token);
+          if (info != null && info.getExtras() != null) {
+            Object jti = info.getExtras().get("jti");
+            return jti != null ? jti.toString() : null;
+          }
+          return null;
+        },
+        I18n.message("userinfo.提取.jti.失败.error="));
   }
 
   /**

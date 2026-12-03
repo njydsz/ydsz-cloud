@@ -23,9 +23,11 @@ import com.njydsz.common.auth.annotation.AuthApiPermission;
 import com.njydsz.common.base.api.ApiVersion;
 import com.njydsz.common.core.code.YdszResultCode;
 import com.njydsz.common.core.response.YdszResponse;
+import com.njydsz.common.exception.custom.BusinessException;
 import com.njydsz.common.locales.util.I18n;
 import com.njydsz.common.util.date.DateUtils;
 import com.njydsz.common.util.diff.FieldDiff;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.literule.domain.vo.AuditLogEntryVO;
 import com.njydsz.literule.server.audit.RuleAuditLogService;
 
@@ -71,6 +73,9 @@ public class RuleAuditLogController {
   private static final int MAX_LIMIT_500 = 500;
 
   private final RuleAuditLogService auditLogService;
+
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
 
   /**
    * 查询最近的审计日志
@@ -163,21 +168,23 @@ public class RuleAuditLogController {
     if (limit <= 0 || limit > MAX_LIMIT_200) {
       limit = DEFAULT_LIMIT;
     }
-    try {
-      AuditAction auditAction = AuditAction.valueOf(action.toUpperCase());
-      return YdszResponse.success(
-          auditLogService.queryByAction(auditAction, limit).stream()
-              .map(this::toAuditLogVO)
-              .toList());
-    } catch (IllegalArgumentException e) {
-      log.warn("参数非法, 返回校验失败: reason={}", e.getMessage());
-      return YdszResponse.error(
-          YdszResultCode.VALIDATION_FAILED,
-          "Invalid action type: "
-              + action
-              + ", valid values: CREATE / UPDATE / DELETE / IMPORT / EXPORT / ENABLE / DISABLE / APPROVE / "
-              + "REJECT / RESET / LOCK / UNLOCK / BACKUP / RESTORE / SYNC / CLEAN / OTHER");
+    AuditAction auditAction =
+        fallbackSupport.orNull(
+            () -> AuditAction.valueOf(action.toUpperCase()), "参数非法, 返回校验失败");
+    if (auditAction == null) {
+      throw BusinessException.builder()
+          .resultCode(YdszResultCode.VALIDATION_FAILED)
+          .message(
+              "Invalid action type: "
+                  + action
+                  + ", valid values: CREATE / UPDATE / DELETE / IMPORT / EXPORT / ENABLE / DISABLE / APPROVE / "
+                  + "REJECT / RESET / LOCK / UNLOCK / BACKUP / RESTORE / SYNC / CLEAN / OTHER")
+          .build();
     }
+    return YdszResponse.success(
+        auditLogService.queryByAction(auditAction, limit).stream()
+            .map(this::toAuditLogVO)
+            .toList());
   }
 
   /**
@@ -202,20 +209,25 @@ public class RuleAuditLogController {
     if (limit <= 0 || limit > MAX_LIMIT_500) {
       limit = DEFAULT_LIMIT;
     }
-    try {
-      LocalDateTime start = DateUtils.parseIso(startTime);
-      LocalDateTime end = DateUtils.parseIso(endTime);
-      return YdszResponse.success(
-          auditLogService.queryByTimeRange(start, end, limit).stream()
-              .map(this::toAuditLogVO)
-              .toList());
-    } catch (Exception e) {
-      log.error("[LiteRule] 审计日志查询失败: startTime={}, endTime={}", startTime, endTime, e);
-      // 不把 e.getMessage() 返回给客户端：可能含内部解析细节
-      return YdszResponse.error(
-          YdszResultCode.VALIDATION_FAILED,
-          I18n.message("literule.audit.log.time.format.invalid"));
+    final int queryLimit = limit;
+    List<AuditLogEntryVO> entries =
+        fallbackSupport.orNull(
+            () -> {
+              LocalDateTime start = DateUtils.parseIso(startTime);
+              LocalDateTime end = DateUtils.parseIso(endTime);
+              return auditLogService.queryByTimeRange(start, end, queryLimit).stream()
+                  .map(this::toAuditLogVO)
+                  .toList();
+            },
+            "[LiteRule] 审计日志查询失败: startTime=" + startTime + ", endTime=" + endTime);
+    if (entries == null) {
+      // 不把异常消息返回给客户端：可能含内部解析细节
+      throw BusinessException.builder()
+          .resultCode(YdszResultCode.VALIDATION_FAILED)
+          .message(I18n.message("literule.audit.log.time.format.invalid"))
+          .build();
     }
+    return YdszResponse.success(entries);
   }
 
   /** AuditLogEntry → AuditLogEntryVO 转换 */

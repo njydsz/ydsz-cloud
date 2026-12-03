@@ -1,6 +1,6 @@
 package com.njydsz.userinfo.web.controller;
 
-import java.io.IOException;
+import java.io.InputStream;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -35,6 +35,7 @@ import com.njydsz.common.locales.util.I18n;
 import com.njydsz.common.safe.annotation.SensitiveOperation;
 import com.njydsz.common.safe.idempotent.annotation.Idempotent;
 import com.njydsz.common.safe.ratelimit.annotation.RateLimit;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.common.web.support.ExportResponseSupport;
 import com.njydsz.userinfo.domain.dto.AssignRolesDTO;
 import com.njydsz.userinfo.domain.dto.BatchUserStatusDTO;
@@ -110,6 +111,9 @@ public class UserAccountController {
   private final UserLifecycleService lifecycleService;
   /** 导出文件响应写入支持（统一处理 IO/未知异常） */
   private final ExportResponseSupport exportResponseSupport;
+
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
 
   /**
    * 分页查询用户列表
@@ -397,14 +401,14 @@ public class UserAccountController {
     if (file == null || file.isEmpty()) {
       throw new BusinessException(UserInfoExceptionCode.IMPORT_FILE_EMPTY);
     }
-    try {
-      UserImportResultDTO result =
-          userExcelService.importUsers(file.getInputStream(), file.getOriginalFilename());
-      return YdszResponse.success(result);
-    } catch (IOException e) {
-      log.error(I18n.message("userinfo.导入用户文件读取失败"), e);
+    InputStream inputStream =
+        fallbackSupport.orNull(file::getInputStream, I18n.message("userinfo.导入用户文件读取失败"));
+    if (inputStream == null) {
       throw new BusinessException(UserInfoExceptionCode.IMPORT_READ_FAILED);
     }
+    UserImportResultDTO result =
+        userExcelService.importUsers(inputStream, file.getOriginalFilename());
+    return YdszResponse.success(result);
   }
 
   /**

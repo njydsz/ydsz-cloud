@@ -29,6 +29,7 @@ import com.njydsz.common.file.storage.IFileStorageProvider;
 import com.njydsz.common.file.util.FileOps;
 import com.njydsz.common.safe.idempotent.annotation.Idempotent;
 import com.njydsz.common.util.security.DigestUtils;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.nextwiki.domain.enums.NextwikiExceptionCode;
 import com.njydsz.nextwiki.domain.vo.FileNodeVO;
 import com.njydsz.nextwiki.server.config.NextwikiProperties;
@@ -109,6 +110,9 @@ public class WopiController {
   @Autowired(required = false)
   private IFileStorageProvider fileStorageProvider;
 
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
+
   /**
    * CheckFileInfo — 获取文件元信息
    *
@@ -185,14 +189,14 @@ public class WopiController {
       return new byte[0];
     }
 
-    try {
-      return storage
-          .downloadAsStream(node.getBucketName(), node.getStorageKey())
-          .readAllBytes();
-    } catch (Exception e) {
-      log.error("[WopiController] GetFile 失败: fileId={}", fileId, e);
-      return new byte[0];
-    }
+    byte[] downloaded =
+        fallbackSupport.orNull(
+            () ->
+                storage
+                    .downloadAsStream(node.getBucketName(), node.getStorageKey())
+                    .readAllBytes(),
+            "[WopiController] GetFile 失败: fileId=" + fileId);
+    return downloaded != null ? downloaded : new byte[0];
   }
 
   /**
@@ -242,22 +246,23 @@ public class WopiController {
       return WopiPutFileResponse.error("storage not configured");
     }
 
-    try {
-      String storageKey = node.getStorageKey();
-      MultipartFile multipartFile =
-          FileOps.toMultipartFile(
-              writeTempFile(content), node.getName(), node.getMimeType());
-      storage.upload(null, storageKey, multipartFile);
+    WopiPutFileResponse saved =
+        fallbackSupport.orNull(
+            () -> {
+              String storageKey = node.getStorageKey();
+              MultipartFile multipartFile =
+                  FileOps.toMultipartFile(
+                      writeTempFile(content), node.getName(), node.getMimeType());
+              storage.upload(null, storageKey, multipartFile);
 
-      // 委托 WopiFileService 更新文件元数据（含事务）
-      wopiFileService.updateFileMeta(fileId, userId, content.length);
+              // 委托 WopiFileService 更新文件元数据（含事务）
+              wopiFileService.updateFileMeta(fileId, userId, content.length);
 
-      log.info("[WopiController] PutFile 成功: fileId={}, size={}", fileId, content.length);
-      return WopiPutFileResponse.ok();
-    } catch (Exception e) {
-      log.error("[WopiController] PutFile 失败: fileId={}", fileId, e);
-      return WopiPutFileResponse.error("File save failed");
-    }
+              log.info("[WopiController] PutFile 成功: fileId={}, size={}", fileId, content.length);
+              return WopiPutFileResponse.ok();
+            },
+            "[WopiController] PutFile 失败: fileId=" + fileId);
+    return saved != null ? saved : WopiPutFileResponse.error("File save failed");
   }
 
   /**

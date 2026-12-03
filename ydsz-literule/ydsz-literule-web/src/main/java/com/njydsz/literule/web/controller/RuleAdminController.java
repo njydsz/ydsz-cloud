@@ -31,14 +31,15 @@ import com.njydsz.common.auth.annotation.AuthApiPermission;
 import com.njydsz.common.auth.constant.PermissionCodes;
 import com.njydsz.common.auth.context.AuthContextUtils;
 import com.njydsz.common.base.api.ApiVersion;
-import com.njydsz.common.core.code.YdszResultCode;
 import com.njydsz.common.core.constant.HeaderConstants;
 import com.njydsz.common.core.response.PageResponse;
 import com.njydsz.common.core.response.YdszResponse;
 import com.njydsz.common.domain.query.PageQuery;
+import com.njydsz.common.exception.custom.BusinessException;
 import com.njydsz.common.locales.util.I18n;
 import com.njydsz.common.safe.idempotent.annotation.Idempotent;
 import com.njydsz.common.safe.ratelimit.annotation.RateLimit;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.literule.domain.RuleEngine;
 import com.njydsz.literule.domain.dto.ExpressionValidateDTO;
 import com.njydsz.literule.domain.dto.RuleABTestDTO;
@@ -115,6 +116,9 @@ public class RuleAdminController {
 
   /** 版本 Diff 服务 */
   private final RuleVersionDiffService ruleVersionDiffService;
+
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
 
   /** Web 层转换器（Spring 单例注入） */
   @Resource
@@ -277,24 +281,23 @@ public class RuleAdminController {
   public YdszResponse<RuleVersionDiffVO> versionDiff(
       @PathVariable String ruleCode, @RequestParam int oldVersion, @RequestParam int newVersion) {
     // P0-X3：使用按需查询 Repository，避免加载所有版本到内存
-    try {
-      RuleVersionDiff diff = ruleAdminService.getVersionDiff(ruleCode, oldVersion, newVersion);
-      return YdszResponse.success(literuleWebConverter.entityToVO(diff));
-    } catch (IllegalArgumentException e) {
-      // 业务参数异常（如版本号不存在），message 不含内部细节，可回传
-      log.warn("[LiteRule] 版本 Diff 参数异常: ruleCode={}, oldV={}, newV={}",
-          ruleCode, oldVersion, newVersion);
-      return YdszResponse.error(LiteruleExceptionCode.RULE_VERSION_NOT_FOUND, e.getMessage());
-    } catch (IllegalStateException e) {
-      log.warn("[LiteRule] 版本 Diff 状态异常: ruleCode={}", ruleCode);
-      return YdszResponse.error(YdszResultCode.SERVICE_UNAVAILABLE, e.getMessage());
-    } catch (Exception e) {
-      log.error("[LiteRule] 版本 Diff 失败: ruleCode={}, oldV={}, newV={}",
-          ruleCode, oldVersion, newVersion, e);
-      // 不把 e.getMessage() 返回给客户端：兜底分支可能捕获系统异常
-      return YdszResponse.error(
-          YdszResultCode.VALIDATION_FAILED, I18n.message("literule.rule.version.diff.failed"));
+    RuleVersionDiff diff =
+        fallbackSupport.orNull(
+            () -> ruleAdminService.getVersionDiff(ruleCode, oldVersion, newVersion),
+            "[LiteRule] 版本 Diff 失败: ruleCode="
+                + ruleCode
+                + ", oldV="
+                + oldVersion
+                + ", newV="
+                + newVersion);
+    if (diff == null) {
+      // 不把异常消息返回给客户端：兜底分支可能捕获系统异常
+      throw BusinessException.builder()
+          .resultCode(LiteruleExceptionCode.RULE_VERSION_NOT_FOUND)
+          .message(I18n.message("literule.rule.version.diff.failed"))
+          .build();
     }
+    return YdszResponse.success(literuleWebConverter.entityToVO(diff));
   }
 
   /**

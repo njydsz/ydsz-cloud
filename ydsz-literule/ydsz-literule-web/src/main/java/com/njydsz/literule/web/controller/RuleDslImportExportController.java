@@ -26,8 +26,10 @@ import com.njydsz.common.audit.enums.AuditType;
 import com.njydsz.common.base.api.ApiVersion;
 import com.njydsz.common.core.code.YdszResultCode;
 import com.njydsz.common.core.response.YdszResponse;
+import com.njydsz.common.exception.custom.BusinessException;
 import com.njydsz.common.locales.util.I18n;
 import com.njydsz.common.safe.ratelimit.annotation.RateLimit;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.literule.domain.dto.RuleDefinitionDTO;
 import com.njydsz.literule.domain.enums.LiteruleExceptionCode;
 import com.njydsz.literule.server.config.RuleAdminService;
@@ -55,7 +57,7 @@ import com.njydsz.literule.server.dsl.RuleDslParser;
  *
  * <h3>导入语义</h3>
  *
- * <p>导入行为为 "upsert"：已存在的规则覆盖更新，不存在的规则创建。 每条规则独立 try-catch，单条失败不影响其他规则导入，失败详情通过 errors 字段返回。
+ * <p>导入行为为 "upsert"：已存在的规则覆盖更新，不存在的规则创建。 每条规则独立降级，单条失败不影响其他规则导入，失败详情通过 errors 字段返回。
  *
  * <h3>导出格式</h3>
  *
@@ -80,6 +82,9 @@ public class RuleDslImportExportController {
 
 
   private final RuleAdminService ruleAdminService;
+
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
 
   /**
    * 导入 DSL 规则到引擎。
@@ -112,55 +117,83 @@ public class RuleDslImportExportController {
       return YdszResponse.error(YdszResultCode.VALIDATION_FAILED, "DSL content must not be blank");
     }
 
-    try {
-      RuleDsl dsl =
-          "json".equalsIgnoreCase(format)
-              ? RuleDslParser.parseJson(content)
-              : RuleDslParser.parseYaml(content);
+    Map<String, Object> result =
+        fallbackSupport.orNull(() -> doImportDsl(content, format, operator), "[DSL] 导入失败");
+    if (result == null) {
+      // 不把异常消息返回给客户端：可能含 YAML 内部结构细节
+      throw BusinessException.builder()
+          .resultCode(LiteruleExceptionCode.DSL_PARSE_ERROR)
+          .message(I18n.message("literule.dsl.import.failed"))
+          .build();
+    }
+    return YdszResponse.success(result);
+  }
 
-      RuleDslParser.validate(dsl);
+  /**
+   * 解析 DSL 并逐条导入规则，生成导入结果。
+   *
+   * @param content DSL 文本
+   * @param format 格式（yaml / json）
+   * @param operator 操作人
+   * @return 导入结果（成功 / 失败计数 + 详细信息）
+   */
+  private Map<String, Object> doImportDsl(String content, String format, String operator) {
+    RuleDsl dsl =
+        "json".equalsIgnoreCase(format)
+            ? RuleDslParser.parseJson(content)
+            : RuleDslParser.parseYaml(content);
 
-      int successCount = 0;
-      int failCount = 0;
-      List<String> errors = new ArrayList<>(COLLECTION_CAPACITY);
-      List<String> importedCodes = new ArrayList<>(COLLECTION_CAPACITY);
+    RuleDslParser.validate(dsl);
 
-      if (dsl.getRules() != null) {
-        for (RuleDslEntry entry : dsl.getRules()) {
-          try {
-            RuleDefinitionDTO def = RuleDslConverter.toRuleDefinition(entry);
-            ruleAdminService.save(def, operator, "DSL 导入");
-            successCount++;
-            importedCodes.add(entry.getCode());
-          } catch (Exception e) {
-            failCount++;
-            errors.add("Rule " + entry.getCode() + " import failed: " + e.getMessage());
-            log.warn("[DSL] 规则 {} 导入失败: {}", entry.getCode(), e.getMessage());
-          }
+    int successCount = 0;
+    int failCount = 0;
+    List<String> errors = new ArrayList<>(COLLECTION_CAPACITY);
+    List<String> importedCodes = new ArrayList<>(COLLECTION_CAPACITY);
+
+    if (dsl.getRules() != null) {
+      for (RuleDslEntry entry : dsl.getRules()) {
+        // 单条异常降级为跳过本条（不把异常消息写回响应）
+        Boolean ok =
+            fallbackSupport.orNull(
+                () -> importDslEntry(entry, operator),
+                "[DSL] 规则 " + entry.getCode() + " 导入失败");
+        if (Boolean.TRUE.equals(ok)) {
+          successCount++;
+          importedCodes.add(entry.getCode());
+        } else {
+          failCount++;
+          errors.add("Rule " + entry.getCode() + " import failed");
         }
       }
-
-      Map<String, Object> result = new LinkedHashMap<>(COLLECTION_CAPACITY);
-      result.put("totalRules", dsl.getRules() != null ? dsl.getRules().size() : 0);
-      result.put("successCount", successCount);
-      result.put("failCount", failCount);
-      result.put("importedCodes", importedCodes);
-      result.put("errors", errors);
-      result.put(
-          "summary",
-          String.format(
-              "total %d, success %d, failed %d",
-              dsl.getRules() != null ? dsl.getRules().size() : 0, successCount, failCount));
-
-      log.info("[DSL] 导入完成: success={}, fail={}", successCount, failCount);
-      return YdszResponse.success(result);
-
-    } catch (Exception e) {
-      log.warn("[DSL] 导入失败", e);
-      // 不把 e.getMessage() 返回给客户端：可能含 YAML 内部结构细节
-      return YdszResponse.error(
-          LiteruleExceptionCode.DSL_PARSE_ERROR, I18n.message("literule.dsl.import.failed"));
     }
+
+    Map<String, Object> result = new LinkedHashMap<>(COLLECTION_CAPACITY);
+    result.put("totalRules", dsl.getRules() != null ? dsl.getRules().size() : 0);
+    result.put("successCount", successCount);
+    result.put("failCount", failCount);
+    result.put("importedCodes", importedCodes);
+    result.put("errors", errors);
+    result.put(
+        "summary",
+        String.format(
+            "total %d, success %d, failed %d",
+            dsl.getRules() != null ? dsl.getRules().size() : 0, successCount, failCount));
+
+    log.info("[DSL] 导入完成: success={}, fail={}", successCount, failCount);
+    return result;
+  }
+
+  /**
+   * 导入单条 DSL 规则。
+   *
+   * @param entry DSL 规则条目
+   * @param operator 操作人
+   * @return true=导入成功；导入失败抛异常由调用方降级
+   */
+  private Boolean importDslEntry(RuleDslEntry entry, String operator) {
+    RuleDefinitionDTO def = RuleDslConverter.toRuleDefinition(entry);
+    ruleAdminService.save(def, operator, "DSL 导入");
+    return Boolean.TRUE;
   }
 
   /**

@@ -35,6 +35,7 @@ import com.njydsz.common.search.api.SearchResponse;
 import com.njydsz.common.search.api.SearchSuggestion;
 import com.njydsz.common.search.service.IndexRebuildService;
 import com.njydsz.common.search.service.UnifiedSearchService;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 
 /**
  * 全局统一搜索 Controller。
@@ -86,6 +87,7 @@ public class GlobalSearchController {
   private final SearchAnalyticsService searchAnalyticsService;
   private final ClickFeedbackService clickFeedbackService;
   private final IndexRebuildService indexRebuildService;
+  private final ControllerFallbackSupport fallbackSupport;
 
   // ============================== 检索端点 ==============================
 
@@ -367,11 +369,9 @@ public class GlobalSearchController {
    * @param request 搜索请求（就地修改）
    */
   private void fillUserContext(SearchRequest request) {
-    try {
-      request.setUserId(AuthContextUtils.getUserId());
-    } catch (Exception e) {
-      log.debug(I18n.message("system.web.search.unlogin.skip"));
-    }
+    fallbackSupport.runQuietly(
+        () -> request.setUserId(AuthContextUtils.getUserId()),
+        I18n.message("system.web.search.unlogin.skip"));
     request.setTenantId(AuthContextUtils.getTenantIdOrDefault());
   }
 

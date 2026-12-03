@@ -31,6 +31,7 @@ import com.njydsz.common.core.response.YdszResponse;
 import com.njydsz.common.json.YdszJson;
 import com.njydsz.common.safe.idempotent.annotation.Idempotent;
 import com.njydsz.common.safe.ratelimit.annotation.RateLimit;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.literule.domain.dto.RuleDefinitionDTO;
 import com.njydsz.literule.domain.dto.RuleImportDTO;
 import com.njydsz.literule.server.config.RuleAdminService;
@@ -68,6 +69,9 @@ public class RuleImportExportController {
 
   /** 规则管理服务 */
   private final RuleAdminService ruleAdminService;
+
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
 
   /**
    * 导出全部规则为 JSON
@@ -230,20 +234,12 @@ public class RuleImportExportController {
     int imported = 0;
     int skipped = 0;
     for (Map<String, Object> ruleMap : rules) {
-      try {
-        String code = (String) ruleMap.get("code");
-        if (code == null || code.isBlank()) {
-          skipped++;
-          continue;
-        }
-        RuleDefinitionDTO def = YdszJson.convertValue(ruleMap, RuleDefinitionDTO.class);
-        // 导入时重置版本和状态
-        def.setVersion(1);
-        def.setStatus("DRAFT");
-        ruleAdminService.save(def, operator, "导入规则");
+      // 单条异常降级为跳过本条（不把异常消息写回响应）
+      Boolean ok =
+          fallbackSupport.orNull(() -> importOne(ruleMap, operator), "[LiteRule] 导入规则失败");
+      if (Boolean.TRUE.equals(ok)) {
         imported++;
-      } catch (Exception e) {
-        log.warn("[LiteRule] 导入规则失败: {}", e.getMessage());
+      } else {
         skipped++;
       }
     }
@@ -251,5 +247,25 @@ public class RuleImportExportController {
     result.put("imported", imported);
     result.put("skipped", skipped);
     return YdszResponse.success(result);
+  }
+
+  /**
+   * 导入单条规则，返回是否成功。
+   *
+   * @param ruleMap 规则原始数据
+   * @param operator 操作人
+   * @return true=导入成功；null=编码为空跳过或导入失败
+   */
+  private Boolean importOne(Map<String, Object> ruleMap, String operator) {
+    String code = (String) ruleMap.get("code");
+    if (code == null || code.isBlank()) {
+      return null;
+    }
+    RuleDefinitionDTO def = YdszJson.convertValue(ruleMap, RuleDefinitionDTO.class);
+    // 导入时重置版本和状态
+    def.setVersion(1);
+    def.setStatus("DRAFT");
+    ruleAdminService.save(def, operator, "导入规则");
+    return Boolean.TRUE;
   }
 }

@@ -735,6 +735,7 @@ public class FlowTaskController {
       type = AuditType.OPERATION,
       action = AuditAction.CREATE,
       content = "'markRead'")
+  @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_TASK_VIEW)
   @Operation(summary = "标记任务已阅")
   public YdszResponse<Void> markRead(@PathVariable String taskId) {
     String userId = AuthContextUtils.getUserId();

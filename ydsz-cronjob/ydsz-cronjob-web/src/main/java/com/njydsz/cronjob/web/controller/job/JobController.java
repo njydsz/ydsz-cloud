@@ -51,6 +51,7 @@ import com.njydsz.common.safe.ratelimit.annotation.RateLimit;
 import com.njydsz.common.safe.ratelimit.enums.RateLimitDimension;
 import com.njydsz.common.util.date.DateUtils;
 import com.njydsz.common.util.id.TracerUtils;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.cronjob.domain.dto.BatchResultDTO;
 import com.njydsz.cronjob.domain.dto.job.JobBatchDTO;
 import com.njydsz.cronjob.domain.dto.job.JobBatchUpdateDTO;
@@ -120,6 +121,9 @@ public class JobController {
 
   /** 事件发布器 */
   private final ApplicationEventPublisher eventPublisher;
+
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
 
   /**
    * 新增任务
@@ -197,25 +201,31 @@ public class JobController {
   @GetMapping("/cron/validate")
   public YdszResponse<Map<String, Object>> validateCron(
       @RequestParam String expr, @RequestParam(defaultValue = "5") int count) {
-    Map<String, Object> result = new HashMap<>(COLLECTION_CAPACITY);
-    try {
-      CronExpression cron = CronExpression.parse(expr);
-      result.put("valid", true);
-      List<String> nextFireTimes = new ArrayList<>(COLLECTION_CAPACITY);
-      LocalDateTime now = LocalDateTime.now();
-      for (int i = 0; i < count; i++) {
-        now = cron.next(now);
-        if (now == null) {
-          break;
-        }
-        nextFireTimes.add(now.toString());
-      }
-      result.put("nextFireTimes", nextFireTimes);
-    } catch (IllegalArgumentException e) {
-      result.put("valid", false);
-      result.put("error", I18n.message("cronjob.job.cron.expression.invalid"));
-      log.warn("[Cron] 表达式校验失败: expr={}, err={}", expr, e.getMessage());
-    }
+    Map<String, Object> result =
+        fallbackSupport.orDefault(
+            () -> {
+              Map<String, Object> valid = new HashMap<>(COLLECTION_CAPACITY);
+              CronExpression cron = CronExpression.parse(expr);
+              valid.put("valid", true);
+              List<String> nextFireTimes = new ArrayList<>(COLLECTION_CAPACITY);
+              LocalDateTime now = LocalDateTime.now();
+              for (int i = 0; i < count; i++) {
+                now = cron.next(now);
+                if (now == null) {
+                  break;
+                }
+                nextFireTimes.add(now.toString());
+              }
+              valid.put("nextFireTimes", nextFireTimes);
+              return valid;
+            },
+            () -> {
+              Map<String, Object> invalid = new HashMap<>(COLLECTION_CAPACITY);
+              invalid.put("valid", false);
+              invalid.put("error", I18n.message("cronjob.job.cron.expression.invalid"));
+              return invalid;
+            },
+            "[Cron] 表达式校验失败: expr=" + expr);
     return YdszResponse.success(result);
   }
 
@@ -699,24 +709,24 @@ public class JobController {
    * @param rowCount 导出行数
    */
   private void publishDataExportAudit(String exportModule, String bizType, int rowCount) {
-    try {
-      DataExportAuditEvent event = DataExportAuditEvent.builder()
-          .userId(AuthContextUtils.getUserId())
-          .username(AuthContextUtils.getUsername())
-          .exportModule(exportModule)
-          .bizType(bizType)
-          .rowCount(rowCount)
-          .traceId(TracerUtils.getTraceId())
-          .clientIp(RequestContext.getClientIp())
-          .tenantId(AuthContextUtils.getTenantIdOrDefault())
-          .exportedAt(System.currentTimeMillis())
-          .build();
-      eventPublisher.publishEvent(event);
-      log.debug("[Audit] 数据导出事件已发布: module={}, bizType={}, rowCount={}",
-          exportModule, bizType, rowCount);
-    } catch (Exception e) {
-      log.warn("[Audit] 发布数据导出事件异常: exportModule={}, reason={}", exportModule, e.getMessage());
-    }
+    fallbackSupport.runQuietly(
+        () -> {
+          DataExportAuditEvent event = DataExportAuditEvent.builder()
+              .userId(AuthContextUtils.getUserId())
+              .username(AuthContextUtils.getUsername())
+              .exportModule(exportModule)
+              .bizType(bizType)
+              .rowCount(rowCount)
+              .traceId(TracerUtils.getTraceId())
+              .clientIp(RequestContext.getClientIp())
+              .tenantId(AuthContextUtils.getTenantIdOrDefault())
+              .exportedAt(System.currentTimeMillis())
+              .build();
+          eventPublisher.publishEvent(event);
+          log.debug("[Audit] 数据导出事件已发布: module={}, bizType={}, rowCount={}",
+              exportModule, bizType, rowCount);
+        },
+        "[Audit] 发布数据导出事件异常: exportModule=" + exportModule);
   }
 
   // ==================== 私有转换方法（domain VO → excel VO） ====================

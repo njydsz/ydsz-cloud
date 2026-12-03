@@ -54,6 +54,7 @@ import com.njydsz.common.safe.idempotent.annotation.Idempotent;
 import com.njydsz.common.safe.ratelimit.annotation.RateLimit;
 import com.njydsz.common.socket.push.SsePushChannel;
 import com.njydsz.common.socket.push.SsePushChannelFactory;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 
 /**
  * Agent 统一入口 Controller（执行 + 对话 + 历史）
@@ -129,6 +130,9 @@ public class AgentController {
    */
   private final AgentRequestGuard requestGuard;
 
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
+
   /**
    * 构造器 — 使用 ObjectProvider 实现 AgentRequestGuard 的可选注入。
    *
@@ -138,13 +142,16 @@ public class AgentController {
    * @param ssePushChannelFactory SSE 通道工厂（统一心跳保活与资源清理）
    * @param agentFacade Agent 应用门面（执行 / 对话 / 历史等能力入口）
    * @param requestGuardProvider 请求守卫提供者（可选注入，缺失时降级跳过校验）
+   * @param fallbackSupport Controller 降级支持（SSE 断连静默处理）
    */
   public AgentController(
       SsePushChannelFactory ssePushChannelFactory,
       AgentFacade agentFacade,
-      ObjectProvider<AgentRequestGuard> requestGuardProvider) {
+      ObjectProvider<AgentRequestGuard> requestGuardProvider,
+      ControllerFallbackSupport fallbackSupport) {
     this.ssePushChannelFactory = ssePushChannelFactory;
     this.agentFacade = agentFacade;
+    this.fallbackSupport = fallbackSupport;
     this.requestGuard = requestGuardProvider.getIfAvailable();
     if (this.requestGuard == null) {
       log.warn("[Agent] AgentRequestGuard 未注册，幂等和限流校验将跳过");
@@ -270,20 +277,25 @@ public class AgentController {
                   String nodeId = progressEvent.getNodeId();
                   int completed = progressEvent.getCompletedCount();
                   int total = progressEvent.getTotalCount();
-                  try {
-                    String progressData = String.format("{\"eventType\":\"%s\",\"nodeId\":\"%s\","
-                            + "\"nodeType\":\"%s\",\"completedCount\":%d,\"totalCount\":%d,"
-                            + "\"error\":\"%s\"}",
-                        status,
-                        nodeId != null ? nodeId : "",
-                        progressEvent.getNodeType() != null ? progressEvent.getNodeType() : "",
-                        completed,
-                        total,
-                        progressEvent.getError() != null ? progressEvent.getError() : "");
-                    channel.sendEvent("progress", progressData);
-                  } catch (Exception e) {
-                    log.debug("[Agent-API] SSE progress 发送失败（客户端已断开）: {}", e.getMessage());
-                  }
+                  fallbackSupport.orNull(
+                      () -> {
+                        String progressData =
+                            String.format(
+                                "{\"eventType\":\"%s\",\"nodeId\":\"%s\","
+                                    + "\"nodeType\":\"%s\",\"completedCount\":%d,\"totalCount\":%d,"
+                                    + "\"error\":\"%s\"}",
+                                status,
+                                nodeId != null ? nodeId : "",
+                                progressEvent.getNodeType() != null
+                                    ? progressEvent.getNodeType()
+                                    : "",
+                                completed,
+                                total,
+                                progressEvent.getError() != null ? progressEvent.getError() : "");
+                        channel.sendEvent("progress", progressData);
+                        return Boolean.TRUE;
+                      },
+                      "[Agent-API] SSE progress 发送失败（客户端已断开）");
                 },
                 // P0-2/P0-3: 类型化事件帧 — 工具调用开始/完成、思考链、HITL 审批请求等
                 event -> sendSseEvent(channel, event)));
@@ -305,11 +317,12 @@ public class AgentController {
     if (event == null) {
       return;
     }
-    try {
-      channel.sendEvent(event.getEvent(), event.toPayload());
-    } catch (Exception e) {
-      log.debug("[Agent-API] SSE 事件发送失败（客户端已断开）: type={}", event.getEvent());
-    }
+    fallbackSupport.orNull(
+        () -> {
+          channel.sendEvent(event.getEvent(), event.toPayload());
+          return Boolean.TRUE;
+        },
+        "[Agent-API] SSE 事件发送失败（客户端已断开）: type=" + event.getEvent());
   }
 
   // ==========================================================================

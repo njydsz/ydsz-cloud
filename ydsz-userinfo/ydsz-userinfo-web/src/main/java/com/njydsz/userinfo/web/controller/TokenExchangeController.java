@@ -23,6 +23,7 @@ import com.njydsz.common.auth.token.TokenService;
 import com.njydsz.common.base.api.ApiVersion;
 import com.njydsz.common.core.response.YdszResponse;
 import com.njydsz.common.exception.custom.BusinessException;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.userinfo.domain.enums.UserInfoExceptionCode;
 import com.njydsz.userinfo.server.auth.CrossDomainTokenService;
 import com.njydsz.userinfo.server.auth.SessionManager;
@@ -68,6 +69,7 @@ public class TokenExchangeController {
   private final CrossDomainTokenService crossDomainTokenService;
   private final TokenService tokenService;
   private final SessionManager sessionManager;
+  private final ControllerFallbackSupport fallbackSupport;
 
   /**
    * 令牌交换：用父域 Token 换取子域可用 Token。
@@ -221,17 +223,20 @@ public class TokenExchangeController {
       return YdszResponse.success(vo);
     }
 
-    try {
-      sessionManager.revokeSession(token);
-      vo.setSuccess(true);
-      vo.setMessage("Session revoked successfully");
-      log.info("Logout notification processed for token, origin: {}", origin);
-    } catch (Exception e) {
-      log.warn("Failed to process logout notification: {}", e.getMessage());
-      vo.setSuccess(false);
-      vo.setMessage("Failed to revoke session");
-    }
-    return YdszResponse.success(vo);
+    return fallbackSupport.orDefault(
+        () -> {
+          sessionManager.revokeSession(token);
+          vo.setSuccess(true);
+          vo.setMessage("Session revoked successfully");
+          log.info("Logout notification processed for token, origin: {}", origin);
+          return YdszResponse.success(vo);
+        },
+        () -> {
+          vo.setSuccess(false);
+          vo.setMessage("Failed to revoke session");
+          return YdszResponse.success(vo);
+        },
+        "Failed to process logout notification");
   }
 
   // ==================== 请求/响应 DTO ====================

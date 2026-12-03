@@ -43,6 +43,8 @@
 |---|---|---|
 | **MQ 跨租户修复**：发布侧显式透传 `tenantId` 入广播 JSON；订阅线程读取并 `TenantContextHolder.set(...)` 恢复上下文后再匹配，`finally` 还原。原实现订阅线程 `correlateMessage(null,...)` 会回落默认租户，导致跨租户漏触发/误触发 | `MessageEventServiceImpl.java`、`FlowMessageListener.java` | workflow-server compile ✅ |
 | **三方召回去伪成功**：钉钉/飞书/企微由 `platformSuccess()` 改为 `RecallResult.failed(...)`（本地仍标记，但不再谎报平台成功）；新增 i18n key `message.recall.platform.unsupported`（三语） | `DingTalk/Feishu/WeComRecallChannel.java`、`message-messages*.properties` | message-server compile ✅ |
+| **桩去伪成功**：`DocumentConversionApplicationService.convertHtmlToPdf` 不再输出冒充 PDF 的 HTML，改为显式抛不支持异常；`BatchChatTaskExecutor` 不再将未接线的 LLM 调用计入 `successCount`，并返回 `llmCallWired=false` | nextwiki-server / agent-server | 两模块 compile ✅ |
+| **权限注解（有依据部分）**：`FlowDefinitionController` 4 个设计器工具端点（→ `WORKFLOW_DEFINITION_DESIGN`/`WORKFLOW_TASK_OPERATE`）；`FlowInstanceController` 触发规则 创建/删除/启停（→ `WORKFLOW_INSTANCE_CONTROL`）；`FlowTaskController` 标记已阅（→ `WORKFLOW_TASK_VIEW`）。均复用同资源既有码 | workflow web Controller ×3 | 目标文件无编译错误；模块整体被并行 WIP（`FlowDefinitionController` 的 `fallbackSupport`/`BusinessException.builder`）阻塞，非本改动 |
 | 删除 `BytecodeInterpreter.CALL_FUNCTION` 过时 TODO（该函数已委托 `FunctionRegistry`，非桩） | `BytecodeInterpreter.java` | literule-server compile ✅ |
 
 ### 2.5 性能
@@ -105,8 +107,8 @@
 
 | 项目 | 卡点 | 建议 |
 |---|---|---|
-| 权限注解覆盖 | `AuthApiPermissionAspect` 类级+方法级都生效且 AND；apiCode 必须分配角色否则全量 403；实测多数"缺口"已有注解 | 产品/安全定义权限码后，仅补语义明确且有同资源依据者 |
-| HTML→PDF / BatchChat 桩 | "跳过 vs 失败"语义未定 | 确认后改 501/特性开关 |
+| 权限注解覆盖 | 有同资源依据的部分已落地（workflow 4 端点）；其余需产品定义权限码后再补 | 按模块逐个评估 |
+| ~~HTML→PDF / BatchChat 桩~~ **已收口** | — | §2.4 |
 | 内部接口签名收口 | 运行期 `internal-call.enabled` 开关；相关配置正被并行 WIP 修改 | WIP 稳定后统一实施 |
 | ~~逐方法 `@ApiResponse`~~ **已完成** | — | 全仓推广（§2.7） |
 | Controller try-catch / C 类吞异常 | 需逐处核对语义，部分降级/隔离属合理保留 | literule 先行专项 |

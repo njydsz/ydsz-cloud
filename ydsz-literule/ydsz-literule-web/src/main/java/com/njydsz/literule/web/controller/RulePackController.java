@@ -35,6 +35,7 @@ import com.njydsz.common.core.code.YdszResultCode;
 import com.njydsz.common.core.response.YdszResponse;
 import com.njydsz.common.safe.idempotent.annotation.Idempotent;
 import com.njydsz.common.safe.ratelimit.annotation.RateLimit;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.literule.domain.vo.InstallResultVO;
 import com.njydsz.literule.domain.vo.PackDiffVO;
 import com.njydsz.literule.domain.vo.PackUpdateInfoVO;
@@ -81,6 +82,9 @@ public class RulePackController {
   /** 规则压测服务（P2-9）：可选注入，未装配时为 null */
   private final ObjectProvider<RuleStressTestService> ruleStressTestServiceProvider;
 
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
+
   /** Web 层转换器（Spring 单例注入） */
   @Resource
   private LiteruleWebConverter literuleWebConverter;
@@ -91,12 +95,15 @@ public class RulePackController {
    *
    * @param rulePackProviderProvider 规则包服务提供者（可选）
    * @param ruleStressTestServiceProvider 规则压测服务提供者（可选）
+   * @param fallbackSupport Controller 降级与参数解析支持
    */
   public RulePackController(
       ObjectProvider<RulePackProvider> rulePackProviderProvider,
-      ObjectProvider<RuleStressTestService> ruleStressTestServiceProvider) {
+      ObjectProvider<RuleStressTestService> ruleStressTestServiceProvider,
+      ControllerFallbackSupport fallbackSupport) {
     this.rulePackProvider = rulePackProviderProvider.getIfAvailable();
     this.ruleStressTestServiceProvider = ruleStressTestServiceProvider;
+    this.fallbackSupport = fallbackSupport;
   }
 
   /**
@@ -421,12 +428,8 @@ public class RulePackController {
     if (v instanceof Number n) {
       return n.intValue();
     }
-    try {
-      return Integer.parseInt(v.toString());
-    } catch (NumberFormatException e) {
-      // 预期行为：数值解析失败时降级返回默认值，非异常场景
-      return defaultValue;
-    }
+    // 预期行为：数值解析失败时降级返回默认值，非异常场景
+    return fallbackSupport.parseInt(v.toString(), defaultValue);
   }
 
   /**
@@ -479,11 +482,10 @@ public class RulePackController {
     }
     List<InstallResult> results = new ArrayList<>(COLLECTION_CAPACITY);
     for (String packCode : packCodes) {
-      try {
-        results.add(rulePackProvider.install(packCode, null, operator));
-      } catch (Exception e) {
-        log.warn("[RuleAdmin] 批量更新知识包失败: packCode={}, err={}", packCode, e.getMessage());
-      }
+      // 单条异常降级为跳过本条
+      fallbackSupport.runQuietly(
+          () -> results.add(rulePackProvider.install(packCode, null, operator)),
+          "[RuleAdmin] 批量更新知识包失败: packCode=" + packCode);
     }
     return YdszResponse.success(
         results.stream().map(literuleWebConverter::entityToVO).toList());

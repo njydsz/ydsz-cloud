@@ -72,17 +72,21 @@ public class RepeatSubmitTokenController {
       @Parameter(description = "Token 有效期（毫秒），默认 60000")
           @RequestParam(defaultValue = "60000")
           long ttlMillis) {
-    try {
-      String userId = userIdResolver.getCurrentUserId();
-      String token = tokenService.generateToken(userId, ttlMillis);
-      log.debug(
-          "[ydsz-lock] [repeat-submit] 生成 Token 成功 | userId={}, ttl={}ms",
-          userId,
-          ttlMillis);
-      return YdszResponse.success(token);
-    } catch (IllegalArgumentException e) {
-      log.warn(I18n.message("system.web.repeat.submit.token.fail", new Object[]{e.getMessage()}));
-      return YdszResponse.error(YdszResultCode.UNAUTHORIZED, "User not logged in, cannot generate Token");
+    String userId = userIdResolver.getCurrentUserId();
+    if (userId == null || userId.isBlank()) {
+      // 与原实现等价：cause 为 generateToken 对空 userId 抛出的 IllegalArgumentException 文案
+      log.warn(
+          I18n.message(
+              "system.web.repeat.submit.token.fail",
+              new Object[]{"Generating repeat-submit token requires userId"}));
+      return YdszResponse.error(
+          YdszResultCode.UNAUTHORIZED, "User not logged in, cannot generate Token");
     }
+    String token = tokenService.generateToken(userId, ttlMillis);
+    log.debug(
+        "[ydsz-lock] [repeat-submit] 生成 Token 成功 | userId={}, ttl={}ms",
+        userId,
+        ttlMillis);
+    return YdszResponse.success(token);
   }
 }

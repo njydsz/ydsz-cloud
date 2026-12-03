@@ -20,6 +20,7 @@ import com.njydsz.common.lock.admin.DistributedLockAdmin;
 import com.njydsz.common.lock.metrics.LockMetrics;
 import com.njydsz.common.lock.scheduler.LockWatchDog;
 import com.njydsz.common.lock.strategy.LockStrategy;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 
 /**
  * 分布式锁运维管理端点（ydsz-system-web）
@@ -90,13 +91,18 @@ public class LockAdminController {
   /** 分布式锁运维管理实例（由 common-lock 模块提供，收敛所有 Redis 操作） */
   private final DistributedLockAdmin lockAdmin;
 
+  /** Controller 降级与参数解析支持 */
+  private final ControllerFallbackSupport fallbackSupport;
+
   public LockAdminController(
       LockMetrics lockMetrics,
       LockWatchDog lockWatchDog,
-      LockStrategy lockStrategy) {
+      LockStrategy lockStrategy,
+      ControllerFallbackSupport fallbackSupport) {
     this.lockMetrics = lockMetrics;
     this.lockWatchDog = lockWatchDog;
     this.lockAdmin = lockStrategy.getLockAdmin();
+    this.fallbackSupport = fallbackSupport;
   }
 
   /**
@@ -331,18 +337,15 @@ public class LockAdminController {
 
     for (String key : keys) {
       String fullKey = LOCK_KEY_PREFIX + key;
-      try {
-        boolean released = lockAdmin.forceUnlock(fullKey);
-        if (released) {
-          successCount++;
-        } else {
-          failCount++;
-          failedKeys.add(key);
-        }
-      } catch (Exception e) {
+      boolean released = fallbackSupport.orDefault(
+          () -> lockAdmin.forceUnlock(fullKey),
+          () -> false,
+          "[ydsz-lock] [admin] batch force unlock failed key=" + fullKey);
+      if (released) {
+        successCount++;
+      } else {
         failCount++;
         failedKeys.add(key);
-        log.warn(I18n.message("system.web.lock.batch.release.err", new Object[]{fullKey, e.getMessage()}));
       }
     }
 
@@ -382,19 +385,18 @@ public class LockAdminController {
   private Map<String, Object> buildLockInfo(String redisKey) {
     Map<String, Object> info = new HashMap<>(COLLECTION_INIT_CAPACITY);
     info.put("key", redisKey);
-    try {
-      long ttl = lockAdmin.getTtl(redisKey);
-      info.put("ttlMs", ttl >= 0 ? ttl : -1);
-      info.put("watched", lockWatchDog.isWatching(redisKey));
-      LockWatchDog.WatchTask task = lockWatchDog.getActiveTasksSnapshot().get(redisKey);
-      if (task != null) {
-        info.put("renewCount", task.getRenewCount());
-        info.put("lockType", task.getLockType());
-      }
-    } catch (Exception e) {
-      log.warn(
-          "[ydsz-lock] [admin] 构建锁信息异常 key={} cause={}", redisKey, e.getMessage());
-    }
+    fallbackSupport.runQuietly(
+        () -> {
+          long ttl = lockAdmin.getTtl(redisKey);
+          info.put("ttlMs", ttl >= 0 ? ttl : -1);
+          info.put("watched", lockWatchDog.isWatching(redisKey));
+          LockWatchDog.WatchTask task = lockWatchDog.getActiveTasksSnapshot().get(redisKey);
+          if (task != null) {
+            info.put("renewCount", task.getRenewCount());
+            info.put("lockType", task.getLockType());
+          }
+        },
+        "[ydsz-lock] [admin] 构建锁信息异常 key=" + redisKey);
     return info;
   }
 

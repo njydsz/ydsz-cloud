@@ -103,12 +103,14 @@ public class BatchChatTaskExecutor implements AsyncTaskExecutor {
           // 构建本轮请求
           ChatRequest request = buildChatRequest(userMessage, systemPrompt, model);
 
-          // TODO: 实际部署时注入 ChatService 完成 LLM 调用
-          // 当前骨架：估算 Token 成本并计入统计
+          // LLM 调用尚未接入（需注入 ChatService）：此处不得计入成功，避免上游误判批量已生效
           totalEstimatedTokens += tokenCostCalculator != null
               ? tokenCostCalculator.estimateBeforeCall(request).getEstimatedTotalTokens()
               : userMessage.length() / CHARS_PER_TOKEN;
-          successCount++;
+          failCount++;
+          log.warn(
+              "[AsyncTask:BATCH_CHAT] 会话 {} 未执行：LLM 调用未接入 ChatService",
+              conversationId);
         } catch (Exception e) {
           failCount++;
           log.warn("[AsyncTask:BATCH_CHAT] 会话 {} 处理失败: {}", conversationId, e.getMessage());
@@ -126,7 +128,8 @@ public class BatchChatTaskExecutor implements AsyncTaskExecutor {
           "total", total,
           "successCount", successCount,
           "failCount", failCount,
-          "totalEstimatedTokens", totalEstimatedTokens)));
+          "totalEstimatedTokens", totalEstimatedTokens,
+          "llmCallWired", false)));
 
       log.info("[AsyncTask:BATCH_CHAT] 执行完成: taskId={}, total={}, success={}, fail={}",
           task.getId(), total, successCount, failCount);
