@@ -3,6 +3,8 @@ package com.njydsz.cronjob.web.controller.cluster;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -69,6 +71,11 @@ public class ClusterMigrationController {
    * @return 批量操作结果
    */
   @Operation(summary = "任务集群漂移")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_MIGRATE)
   @Idempotent(key = "ydsz:cronjob:cluster:migrate:lock", ttlSeconds = 30)
   @Audit(
@@ -88,6 +95,11 @@ public class ClusterMigrationController {
    * @return 远程集群名称列表
    */
   @Operation(summary = "查询可用目标集群")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_VIEW)
   @GetMapping("/list")
   public YdszResponse<List<String>> listClusters() {
@@ -100,6 +112,11 @@ public class ClusterMigrationController {
    * @return true 表示已启用
    */
   @Operation(summary = "集群漂移开关状态")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_VIEW)
   @GetMapping("/enabled")
   public YdszResponse<Boolean> enabled() {

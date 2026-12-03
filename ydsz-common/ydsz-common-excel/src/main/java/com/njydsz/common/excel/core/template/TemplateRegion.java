@@ -67,12 +67,21 @@ public final class TemplateRegion {
     return targetStartRow;
   }
 
-  /** 区域包含的行数 */
+  /**
+   * 区域包含的行数。
+   *
+   * @return 行数（= sourceEndRow - sourceStartRow + 1）
+   */
   public int getRowSpan() {
     return rowSpan;
   }
 
-  /** 根据迭代下标 i 计算该次写入的目标起始行 */
+  /**
+   * 根据迭代下标 i 计算该次写入的目标起始行。
+   *
+   * @param index 数据项的迭代下标（从 0 开始）
+   * @return 目标起始行；{@code targetStartRow < 0} 时返回源区域起始行
+   */
   public int resolveTargetRow(int index) {
     if (targetStartRow < 0) {
       return sourceStartRow;

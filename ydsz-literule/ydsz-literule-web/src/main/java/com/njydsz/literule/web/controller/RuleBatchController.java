@@ -7,6 +7,7 @@ import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -94,6 +95,11 @@ public class RuleBatchController {
       content = "'deleteRule'")
   @RateLimit(resource = "literule.rule_batch.deleteRule", threshold = 50)
   @Operation(summary = "删除规则（软删除）", description = "将规则状态置为 ARCHIVED 并禁用，保留版本历史，同步清理画布")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @ApiResponse(responseCode = "200", description = "成功")
   @DeleteMapping("/{ruleCode}")
   @AuthApiPermission(apiCodes = "execution:rule:delete")
@@ -157,6 +163,11 @@ public class RuleBatchController {
       content = "'postmapping'")
   @RateLimit(resource = "literule.rule_batch.batchToggle", threshold = 50)
   @Operation(summary = "批量启停规则", description = "对多条规则执行启用或停用操作，启用时校验规则状态必须为 PUBLISHED")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @ApiResponse(responseCode = "200", description = "成功")
   @PostMapping("/batch-toggle")
   @AuthApiPermission(apiCodes = "execution:rule:toggle")
@@ -208,6 +219,11 @@ public class RuleBatchController {
       content = "'postmapping'")
   @RateLimit(resource = "literule.rule_batch.batchPriority", threshold = 50)
   @Operation(summary = "批量调整规则优先级", description = "对多条规则按偏移量调整优先级，结果钳制在 0-100 范围内")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @ApiResponse(responseCode = "200", description = "成功")
   @PostMapping("/batch-priority")
   public YdszResponse<Map<String, Object>> batchPriority(
@@ -260,6 +276,11 @@ public class RuleBatchController {
       content = "'postmapping'")
   @RateLimit(resource = "literule.rule_batch.batchCategory", threshold = 50)
   @Operation(summary = "批量调整规则分类", description = "将多条规则批量移动到指定的分类路径下")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @ApiResponse(responseCode = "200", description = "成功")
   @PostMapping("/batch-category")
   public YdszResponse<Map<String, Object>> batchCategory(

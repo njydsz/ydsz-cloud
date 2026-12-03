@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -93,6 +95,11 @@ public class DebugController {
       action = AuditAction.QUERY,
       content = "'listTraces'")
   @Operation(summary = "列出最近执行链路")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/traces")
   public YdszResponse<List<AgentTraceListDTO>> listTraces(
       @RequestParam(defaultValue = "20") int limit) {
@@ -128,6 +135,11 @@ public class DebugController {
       action = AuditAction.QUERY,
       content = "'getTrace: ' + #traceId")
   @Operation(summary = "查询链路详情")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/trace/{traceId}")
   public YdszResponse<AgentTraceDetailDTO> getTrace(@PathVariable String traceId) {
     TraceMeta meta = agentDebuggerService.getTraceMeta(traceId);
@@ -174,6 +186,11 @@ public class DebugController {
   @Idempotent(key = "ydsz:agent:DebugController:replayTrace:lock", ttlSeconds = 5)
   @RateLimit(resource = "agent.debug.replayTrace", threshold = 50)
   @Operation(summary = "重放指定链路")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/trace/{traceId}/replay")
   public YdszResponse<String> replayTrace(@PathVariable String traceId) {
     log.info("[Debug-API] 重放链路: traceId={}", traceId);

@@ -14,6 +14,7 @@ import com.njydsz.literule.domain.vo.RuleTemplateVO;
  * <p>当消费方未提供自定义实现时，使用此空实现避免启动时 Bean 缺失。
  * 所有方法返回空列表或不执行任何操作。
  *
+ * @author ydsz-team
  * @since 26.10.01
  */
 @Component

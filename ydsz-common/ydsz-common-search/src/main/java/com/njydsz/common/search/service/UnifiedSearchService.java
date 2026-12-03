@@ -182,7 +182,9 @@ public class UnifiedSearchService {
     int maxSize = Math.max(4, properties.getIndex().getThreadPoolSize() * 2);
     // 使用 InternalExecutorFactory 创建符合云顶规范 15.4 的兜底线程池
     // 兜底线程池：仅在外部未注入线程池时使用，生产环境由 ydsz.thread.pools.* 统一管理
+    // CHECKSTYLE.OFF: RegexpSinglelineJava — 需直接构造以配置优雅停机参数（外部未注入线程池时兜底）
     ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+    // CHECKSTYLE.ON: RegexpSinglelineJava
     executor.setCorePoolSize(coreSize);
     executor.setMaxPoolSize(maxSize);
     executor.setQueueCapacity(256);

@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -134,6 +136,11 @@ public class FlowInstanceController {
   @RateLimit(resource = "workflow.FlowInstance.startProcess", threshold = 50)
   @PostMapping("/instance/start")
   @Operation(summary = "启动流程实例")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_INSTANCE_START)
   public YdszResponse<String> startProcess(@Valid @RequestBody FlowStartProcessDTO dto) {
     return YdszResponse.success(workflowFacade.startProcess(dto));
@@ -154,6 +161,11 @@ public class FlowInstanceController {
       content = "'批量启动流程: ' + #dtos.size() + ' 条")
   @PostMapping("/instance/batchStart")
   @Operation(summary = "批量启动流程实例")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_INSTANCE_START)
   public YdszResponse<FlowBatchStartResultVO> batchStartInstances(
       @Valid @RequestBody List<FlowStartProcessDTO> dtos) {
@@ -176,6 +188,11 @@ public class FlowInstanceController {
       content = "'保存草稿:' + #dto.flowCode")
   @PostMapping("/instance/draft/save")
   @Operation(summary = "保存流程草稿")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_INSTANCE_START)
   public YdszResponse<String> saveDraft(@Valid @RequestBody FlowSaveDraftDTO dto) {
     return YdszResponse.success(draftInstanceService.saveDraft(dto));
@@ -197,6 +214,11 @@ public class FlowInstanceController {
       content = "'提交草稿:' + #dto.instanceId")
   @PostMapping("/instance/draft/submit")
   @Operation(summary = "提交流程草稿")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_INSTANCE_START)
   public YdszResponse<String> submitDraft(@Valid @RequestBody FlowSubmitDraftDTO dto) {
     return YdszResponse.success(
@@ -219,6 +241,11 @@ public class FlowInstanceController {
       content = "'取消草稿'")
   @PostMapping("/instance/{id}/draft/cancel")
   @Operation(summary = "取消流程草稿")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_INSTANCE_CONTROL)
   public YdszResponse<Void> cancelDraft(@PathVariable String id) {
     draftInstanceService.cancelDraft(id);
@@ -233,6 +260,11 @@ public class FlowInstanceController {
    * @return 统一响应结果，包含流程实例视图
    */
   @Operation(summary = "按业务类型与业务ID查询流程实例")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/instance/byBusiness")
   public YdszResponse<FlowInstanceViewDTO> getByBusiness(
       @RequestParam String businessType, @RequestParam String businessId) {
@@ -254,6 +286,11 @@ public class FlowInstanceController {
       action = AuditAction.CREATE,
       content = "'terminate'")
   @Operation(summary = "终止流程实例")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_INSTANCE_CONTROL)
   public YdszResponse<Void> terminate(
       @PathVariable String id, @RequestParam(required = false) String reason) {
@@ -276,6 +313,11 @@ public class FlowInstanceController {
       action = AuditAction.DISABLE,
       content = "'suspend'")
   @Operation(summary = "挂起流程实例")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_INSTANCE_CONTROL)
   public YdszResponse<Void> suspend(@PathVariable String id) {
     workflowFacade.suspendProcess(id);
@@ -297,6 +339,11 @@ public class FlowInstanceController {
       action = AuditAction.ENABLE,
       content = "'activate'")
   @Operation(summary = "激活流程实例")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_INSTANCE_CONTROL)
   public YdszResponse<Void> activate(@PathVariable String id) {
     workflowFacade.activateProcess(id);
@@ -318,6 +365,11 @@ public class FlowInstanceController {
       action = AuditAction.CREATE,
       content = "'recall'")
   @Operation(summary = "撤回流程")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_INSTANCE_START)
   public YdszResponse<Boolean> recall(
       @PathVariable String id, @RequestParam(required = false) String targetNodeCode) {
@@ -333,6 +385,11 @@ public class FlowInstanceController {
    */
   @GetMapping("/instance/{id}/recallableNodes")
   @Operation(summary = "查询可撤回的历史节点列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_INSTANCE_START)
   public YdszResponse<List<FlowRecallableNodeVO>> listRecallableNodes(@PathVariable String id) {
     return YdszResponse.success(
@@ -355,6 +412,11 @@ public class FlowInstanceController {
       action = AuditAction.RESTORE,
       content = "'rollback'")
   @Operation(summary = "回滚已完成的流程实例")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_INSTANCE_ROLLBACK)
   public YdszResponse<Boolean> rollback(
       @PathVariable String id,
@@ -391,6 +453,11 @@ public class FlowInstanceController {
       action = AuditAction.CREATE,
       content = "'resubmit'")
   @Operation(summary = "驳回后快速重审")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_INSTANCE_RESUBMIT)
   public YdszResponse<String> resubmit(
       @PathVariable String id,
@@ -409,6 +476,11 @@ public class FlowInstanceController {
    * @return 统一响应结果，包含审计轨迹列表
    */
   @Operation(summary = "审计轨迹查询")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/instance/{id}/auditTrail")
   public YdszResponse<List<FlowAuditTrailVO>> auditTrail(@PathVariable String id) {
     return YdszResponse.success(workflowFacade.listAuditTrail(id));
@@ -421,6 +493,11 @@ public class FlowInstanceController {
    * @return 统一响应结果，包含时间线列表
    */
   @Operation(summary = "审批轨迹时间线查询")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/instance/{id}/timeline")
   public YdszResponse<List<FlowTimelineVO>> timeline(@PathVariable String id) {
     return YdszResponse.success(workflowFacade.getTimeline(id));
@@ -433,6 +510,11 @@ public class FlowInstanceController {
    * @return 统一响应结果，包含 definition / nodes / skips，nodes 中每个节点带 active 标记
    */
   @Operation(summary = "流程图查询")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/instance/{id}/diagram")
   public YdszResponse<FlowDiagramVO> diagram(@PathVariable String id) {
     return YdszResponse.success(workflowFacade.getDiagram(id));
@@ -445,6 +527,11 @@ public class FlowInstanceController {
    * @return 步骤列表（按 timestamp 升序）
    */
   @Operation(summary = "流程回放步骤序列")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/instance/{id}/replay")
   public YdszResponse<List<FlowReplayStepVO>> replay(@PathVariable String id) {
     return YdszResponse.success(workflowFacade.getReplaySteps(id));
@@ -464,6 +551,11 @@ public class FlowInstanceController {
    * @return 统一响应结果，包含分页实例列表
    */
   @Operation(summary = "实例多维分页查询")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/instance/page")
   public YdszResponse<PageResponse<List<FlowInstanceVO>>> instancePage(
       @RequestParam(defaultValue = "1") @Min(1) int pageNo,
@@ -500,6 +592,11 @@ public class FlowInstanceController {
    * @return 统一响应结果，包含分页实例列表
    */
   @Operation(summary = "我发起的流程实例分页查询")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/instance/my")
   public YdszResponse<PageResponse<List<FlowInstanceVO>>> instanceMy(
       @RequestParam(required = false) String flowCode,
@@ -535,6 +632,11 @@ public class FlowInstanceController {
    */
   @GetMapping("/instance/all")
   @Operation(summary = "全部流程实例查询")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_MONITOR_VIEW)
   public YdszResponse<PageResponse<List<Map<String, Object>>>> instanceAll(
       @RequestParam(defaultValue = "1") @Min(1) int page,
@@ -554,6 +656,11 @@ public class FlowInstanceController {
    * @return 统一响应结果，包含变量 Map
    */
   @Operation(summary = "读取流程变量")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/instance/{id}/variables")
   public YdszResponse<Map<String, Object>> getVariables(@PathVariable String id) {
     return YdszResponse.success(instanceService.getVariables(id));
@@ -575,6 +682,11 @@ public class FlowInstanceController {
       action = AuditAction.CREATE,
       content = "'setVariables'")
   @Operation(summary = "批量写入流程变量")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_INSTANCE_CONTROL)
   public YdszResponse<Void> setVariables(
       @PathVariable String id, @Valid @RequestBody FlowInstanceVariablesDTO dto) {
@@ -597,6 +709,11 @@ public class FlowInstanceController {
       action = AuditAction.CREATE,
       content = "'urge'")
   @Operation(summary = "催办")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_INSTANCE_VIEW)
   public YdszResponse<List<String>> urge(
       @PathVariable String id, @RequestParam(required = false) String comment) {
@@ -621,6 +738,11 @@ public class FlowInstanceController {
       action = AuditAction.CREATE,
       content = "'urgeByNode'")
   @Operation(summary = "节点级催办")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_INSTANCE_VIEW)
   public YdszResponse<List<String>> urgeByNode(
       @PathVariable String id,
@@ -638,6 +760,11 @@ public class FlowInstanceController {
    * @return 渲染数据（nodeCode / formFieldsConfig / variables）
    */
   @Operation(summary = "获取表单渲染数据")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/instance/{id}/formRender")
   public YdszResponse<Map<String, Object>> getFormRenderData(
       @PathVariable String id, @RequestParam(required = false) String taskId) {
@@ -662,6 +789,11 @@ public class FlowInstanceController {
       action = AuditAction.CREATE,
       content = "'migrateInstances'")
   @Operation(summary = "执行实例迁移")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission
   public YdszResponse<InstanceMigrationResultDTO> migrateInstances(
       @Valid @RequestBody InstanceMigrationDTO dto) {
@@ -684,6 +816,11 @@ public class FlowInstanceController {
       action = AuditAction.CREATE,
       content = "'previewMigration'")
   @Operation(summary = "预览实例迁移")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission
   public YdszResponse<InstanceMigrationResultDTO> previewMigration(
       @Valid @RequestBody InstanceMigrationDTO dto) {
@@ -698,6 +835,11 @@ public class FlowInstanceController {
    * @return 统一响应结果，包含「旧节点编码 → 新节点编码」的映射
    */
   @Operation(summary = "自动映射节点编码")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/instance/migrate/autoMap")
   public YdszResponse<Map<String, String>> autoMapNodes(
       @RequestParam Long sourceDefinitionId, @RequestParam Long targetDefinitionId) {
@@ -715,6 +857,11 @@ public class FlowInstanceController {
    * @return 触发规则列表（含 sourceFlowCode / targetFlowCode / conditionExpression / enabled）
    */
   @Operation(summary = "列出所有触发规则")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/instance/trigger/list")
   public YdszResponse<List<FlowAutoTriggerVO>> listTriggers() {
     return YdszResponse.success(autoTriggerService.listAll());
@@ -731,6 +878,11 @@ public class FlowInstanceController {
    * @return 空响应
    */
   @Operation(summary = "创建触发规则")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Idempotent(key = "ydsz:workflow:trigger:create", ttlSeconds = 5)
   @RateLimit(resource = "workflow.FlowAutoTrigger.create", threshold = 50)
   @PostMapping("/instance/trigger")
@@ -758,6 +910,11 @@ public class FlowInstanceController {
    * @return 空响应
    */
   @Operation(summary = "删除触发规则")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Idempotent(key = "ydsz:workflow:trigger:delete", ttlSeconds = 5)
   @RateLimit(resource = "workflow.FlowAutoTrigger.delete", threshold = 50)
   @DeleteMapping("/instance/trigger/{id}")
@@ -782,6 +939,11 @@ public class FlowInstanceController {
    * @return 切换后的状态（id / enabled）
    */
   @Operation(summary = "启用/禁用触发规则")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Idempotent(key = "ydsz:workflow:trigger:toggle", ttlSeconds = 5)
   @PutMapping("/instance/trigger/{id}/toggle")
   public YdszResponse<Map<String, Object>> toggleTrigger(@PathVariable String id) {

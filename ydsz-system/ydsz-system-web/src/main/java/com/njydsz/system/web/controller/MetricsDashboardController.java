@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.client.ServiceInstance;
@@ -86,6 +88,11 @@ public class MetricsDashboardController {
    * @return 仪表盘数据
    */
   @Operation(summary = "获取运维仪表盘完整数据")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/dashboard")
   public YdszResponse<Map<String, Object>> dashboard() {
     log.debug(I18n.message("system.web.metrics.dashboard"));

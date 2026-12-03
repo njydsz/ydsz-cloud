@@ -7,6 +7,8 @@ import java.util.Map;
 import java.util.Objects;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
@@ -132,6 +134,10 @@ public class AgentController {
    *
    * <p>当容器中不存在 AgentRequestGuard Bean 时 {@link #requestGuard} 置为 {@code null}，
    * 调用处通过 null 检查安全降级，不影响 Agent 核心执行能力。
+   *
+   * @param ssePushChannelFactory SSE 通道工厂（统一心跳保活与资源清理）
+   * @param agentFacade Agent 应用门面（执行 / 对话 / 历史等能力入口）
+   * @param requestGuardProvider 请求守卫提供者（可选注入，缺失时降级跳过校验）
    */
   public AgentController(
       SsePushChannelFactory ssePushChannelFactory,
@@ -166,12 +172,19 @@ public class AgentController {
   @JsonView(ChatResponseViews.Detail.class)
   @PostMapping("/execute")
   @Operation(summary = "同步执行 Agent", description = "等待完整响应后返回，适用于非实时对话场景")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<ChatResponseDTO> execute(
       @Valid @RequestBody AgentExecutionRequestDTO request) {
     log.info(
         "[Agent-API] 执行请求: agentCode={}, stream={}", request.getAgentCode(), request.isStream());
     applyTraceContext(request);
-    if (requestGuard != null) { requestGuard.check(request.getRequestId(), null); }
+    if (requestGuard != null) {
+      requestGuard.check(request.getRequestId(), null);
+    }
     AgentExecutionRequest execReq = toExecutionRequest(request);
     ChatResponse response = agentFacade.execute(execReq);
     return YdszResponse.success(toDTO(response));
@@ -210,10 +223,17 @@ public class AgentController {
   @RateLimit(resource = "agent.agent.executeStream", threshold = 50)
   @PostMapping(value = "/execute/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
   @Operation(summary = "流式执行 Agent（SSE）", description = "逐 chunk 推送 LLM 响应，支持心跳保活和断连检测")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public SseEmitter executeStream(@Valid @RequestBody AgentExecutionRequestDTO request) {
     log.info("[Agent-API] 流式执行请求: agentCode={}", request.getAgentCode());
     applyTraceContext(request);
-    if (requestGuard != null) { requestGuard.check(request.getRequestId(), null); }
+    if (requestGuard != null) {
+      requestGuard.check(request.getRequestId(), null);
+    }
     // P0-SOCKET: 使用 SsePushChannelFactory 创建 SSE 通道（统一心跳保活 + cleanup）
     SsePushChannel channel = ssePushChannelFactory.create();
     SseExecutor executor = new SseExecutor(channel);
@@ -315,9 +335,16 @@ public class AgentController {
   @JsonView(ChatResponseViews.Detail.class)
   @PostMapping("/chat")
   @Operation(summary = "同步对话", description = "等待 LLM 返回完整响应后返回")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<ChatResponseDTO> chat(@Valid @RequestBody ChatRequestDTO request) {
     applyTraceContext(request);
-    if (requestGuard != null) { requestGuard.check(request.getRequestId(), null); }
+    if (requestGuard != null) {
+      requestGuard.check(request.getRequestId(), null);
+    }
     ChatResponse response;
     // 多模态输入优先：multimodalContent 非空时使用 Vision 模型对话
     if (request.getMultimodalContent() != null && !request.getMultimodalContent().isEmpty()) {
@@ -358,9 +385,16 @@ public class AgentController {
   @RateLimit(resource = "agent.chat.chatStream", threshold = 50)
   @PostMapping(value = "/chat/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
   @Operation(summary = "流式对话（SSE）", description = "逐 token 推送 LLM 响应")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public SseEmitter chatStream(@Valid @RequestBody ChatRequestDTO request) {
     applyTraceContext(request);
-    if (requestGuard != null) { requestGuard.check(request.getRequestId(), null); }
+    if (requestGuard != null) {
+      requestGuard.check(request.getRequestId(), null);
+    }
     // P0-SOCKET: 使用 SsePushChannelFactory 创建 SSE 通道
     SsePushChannel channel = ssePushChannelFactory.create();
     SseExecutor executor = new SseExecutor(channel);
@@ -452,11 +486,18 @@ public class AgentController {
   @RateLimit(resource = "agent.chat.batch", threshold = 10)
   @PostMapping("/chat/batch")
   @Operation(summary = "批量对话（并行）", description = "并行处理多条对话请求，单条失败不影响其他条目")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<BatchChatResponseDTO> batchChat(
       @Valid @RequestBody BatchChatRequestDTO request) {
     log.info("[Batch-API] 批量对话请求: itemsCount={}", request.getItems().size());
     applyTraceContext(request);
-    if (requestGuard != null) { requestGuard.check(request.getRequestId(), null); }
+    if (requestGuard != null) {
+      requestGuard.check(request.getRequestId(), null);
+    }
     // DTO → 应用层 BatchChatItem 转换
     List<BatchChatItem> facadeItems = new ArrayList<>(request.getItems().size());
     for (BatchChatRequestDTO.BatchChatItem dto : request.getItems()) {
@@ -490,6 +531,11 @@ public class AgentController {
       content = "'history: ' + #conversationId")
   @GetMapping("/history")
   @Operation(summary = "获取对话历史")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<Map<String, Object>>> history(@RequestParam String conversationId) {
     List<ChatMessage> messages = agentFacade.getHistory(conversationId);
     List<Map<String, Object>> result = new ArrayList<>(COLLECTION_CAPACITY);
@@ -525,6 +571,11 @@ public class AgentController {
   @RateLimit(resource = "agent.chat.clearHistory", threshold = 50)
   @DeleteMapping("/history")
   @Operation(summary = "清除对话历史")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Void> clearHistory(
       @RequestParam String conversationId, @RequestParam(required = false) String requestId) {
     agentFacade.clearHistory(conversationId);

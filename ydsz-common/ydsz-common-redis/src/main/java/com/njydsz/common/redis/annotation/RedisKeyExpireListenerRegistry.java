@@ -193,7 +193,9 @@ public class RedisKeyExpireListenerRegistry implements SmartInitializingSingleto
           // 检查是否为 **（双层通配）
           if (i + 1 < pattern.length() && pattern.charAt(i + 1) == '*') {
             regex.append(".*");
-            i++; // 跳过第二个 *
+            // CHECKSTYLE.OFF: ModifiedControlVariable — 预读下一个字符，需手动跳过已消费的 '*'
+            i++;
+            // CHECKSTYLE.ON: ModifiedControlVariable
           } else {
             regex.append("[^:]*");
           }

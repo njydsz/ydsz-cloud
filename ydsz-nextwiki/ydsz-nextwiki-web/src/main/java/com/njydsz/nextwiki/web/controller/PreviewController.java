@@ -1,6 +1,8 @@
 package com.njydsz.nextwiki.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -93,6 +95,11 @@ public class PreviewController {
   @RateLimit(resource = "nextwiki.preview.generatePreview", threshold = 50)
   @PostMapping("/{fileNodeId}/generate")
   @Operation(summary = "生成预览（异步）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_PREVIEW_GENERATE)
   public YdszResponse<Void> generatePreview(@PathVariable String fileNodeId) {
     previewService.generatePreview(fileNodeId);
@@ -109,6 +116,11 @@ public class PreviewController {
    */
   @GetMapping("/supported")
   @Operation(summary = "检查文件是否支持预览")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_PREVIEW_VIEW)
   public YdszResponse<Boolean> isSupported(@RequestParam String suffix) {
     return YdszResponse.success(previewService.isPreviewSupported(suffix));
@@ -134,6 +146,11 @@ public class PreviewController {
    */
   @GetMapping("/type")
   @Operation(summary = "获取预览类型")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_PREVIEW_VIEW)
   public YdszResponse<String> getPreviewType(@RequestParam String suffix) {
     return YdszResponse.success(previewService.getPreviewType(suffix));

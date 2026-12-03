@@ -99,12 +99,22 @@ public class WeComAppChannel implements MessageChannel {
 
     String accessToken = getAccessToken(cfg);
     if (accessToken == null) {
-      return MessageSendResultVO.fail(CHANNEL_TYPE, null, I18n.message("message.error.wecom.token.fetch.failed"), I18n.message("message.error.wecom.token.fetch.failed"), null);
+      return MessageSendResultVO.fail(
+          CHANNEL_TYPE,
+          null,
+          I18n.message("message.error.wecom.token.fetch.failed"),
+          I18n.message("message.error.wecom.token.fetch.failed"),
+          null);
     }
 
     String receiver = request.getReceiver();
     if (!StringUtils.hasText(receiver)) {
-      return MessageSendResultVO.fail(CHANNEL_TYPE, null, I18n.message("message.error.receiver.userid.required"), I18n.message("message.error.receiver.userid.required"), null);
+      return MessageSendResultVO.fail(
+          CHANNEL_TYPE,
+          null,
+          I18n.message("message.error.receiver.userid.required"),
+          I18n.message("message.error.receiver.userid.required"),
+          null);
     }
 
     Map<String, Object> payload = buildPayload(request, cfg.getAgentId(), receiver);

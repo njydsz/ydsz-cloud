@@ -3,6 +3,8 @@ package com.njydsz.cronjob.web.controller.connector;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -74,6 +76,11 @@ public class ConnectorController {
    * @return 已注册连接器类型列表
    */
   @Operation(summary = "查询已注册连接器类型")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_CONNECTOR_VIEW)
   @GetMapping("/types")
   public YdszResponse<List<String>> types() {
@@ -90,6 +97,11 @@ public class ConnectorController {
    * @return true=连接成功，false=连接失败
    */
   @Operation(summary = "测试连接")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_CONNECTOR_TEST)
   @RateLimit(resource = "cronjob.connector.testConnection", threshold = 50)
   @Idempotent(key = "ydsz:cronjob:ConnectorController:testConnection:lock", ttlSeconds = 5)
@@ -120,6 +132,11 @@ public class ConnectorController {
    * @return 远程任务列表（含名称/调度规则/Handler 等）
    */
   @Operation(summary = "查询远程任务列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_CONNECTOR_VIEW)
   @RateLimit(resource = "cronjob.connector.listRemoteTasks", threshold = 50)
   @Idempotent(key = "ydsz:cronjob:ConnectorController:listRemoteTasks:lock", ttlSeconds = 5)
@@ -145,6 +162,11 @@ public class ConnectorController {
    * @return 导入成功的任务列表
    */
   @Operation(summary = "导入任务")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_CREATE)
   @RateLimit(resource = "cronjob.connector.importTasks", threshold = 50)
   @Idempotent(key = "ydsz:cronjob:ConnectorController:importTasks:lock", ttlSeconds = 5)
@@ -169,6 +191,11 @@ public class ConnectorController {
    * @return 导出结果
    */
   @Operation(summary = "导出任务")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_VIEW)
   @RateLimit(resource = "cronjob.connector.exportTasks", threshold = 50)
   @Idempotent(key = "ydsz:cronjob:ConnectorController:exportTasks:lock", ttlSeconds = 5)

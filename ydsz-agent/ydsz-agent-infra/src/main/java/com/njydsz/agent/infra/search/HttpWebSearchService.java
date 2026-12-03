@@ -54,6 +54,9 @@ public class HttpWebSearchService implements WebSearchService {
    * 构造器：使用 ObjectProvider 解决 Spring 容器中 RestClient.Builder 缺失问题。
    *
    * <p>当容器中不存在 RestClient.Builder Bean 时，回退到 {@link RestClient#builder()} 直接构造。
+   *
+   * @param properties Agent 配置（提供 Web 搜索的 provider / endpoint / apiKey 等参数）
+   * @param restClientBuilderProvider RestClient.Builder 提供者（容器缺失时回退自行构造）
    */
   public HttpWebSearchService(AgentProperties properties,
       ObjectProvider<RestClient.Builder> restClientBuilderProvider) {

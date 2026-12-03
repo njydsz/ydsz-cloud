@@ -112,7 +112,15 @@ public class BpmnXmlParser {
     // P3-1: 解析 BPMN 2.0 BPMNDI 段，提取节点/边的可视化坐标
     parseDiagramCoordinates(root, model);
 
-    log.info(I18n.message("workflow.bpmn.parser.complete", new Object[]{model.getProcessId(), model.getNodes().size(), model.getSkips().size(), model.getNodeCoordinates() != null ? model.getNodeCoordinates().size() : 0, model.getSkipCoordinates() != null ? model.getSkipCoordinates().size() : 0}));
+    log.info(
+        I18n.message(
+            "workflow.bpmn.parser.complete",
+            new Object[] {
+                model.getProcessId(),
+                model.getNodes().size(),
+                model.getSkips().size(),
+                model.getNodeCoordinates() != null ? model.getNodeCoordinates().size() : 0,
+                model.getSkipCoordinates() != null ? model.getSkipCoordinates().size() : 0}));
     return model;
   }
 

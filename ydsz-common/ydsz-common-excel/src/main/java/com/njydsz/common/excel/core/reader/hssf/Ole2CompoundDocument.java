@@ -57,7 +57,9 @@ public final class Ole2CompoundDocument implements AutoCloseable {
 
   /** 流对象 — 名 → 字节内容 */
   public static final class StreamEntry {
+    /** 流名称（如 Workbook） */
     public final String name;
+    /** 流的字节内容 */
     public final byte[] data;
 
     StreamEntry(String name, byte[] data) {

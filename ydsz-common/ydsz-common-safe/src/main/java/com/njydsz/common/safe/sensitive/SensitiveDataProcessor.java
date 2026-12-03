@@ -171,7 +171,9 @@ public final class SensitiveDataProcessor {
       throw e;
     } catch (Exception e) {
       // fail-closed：处理失败不再返回原始对象，防止未脱敏数据泄露
-      throw new SensitiveDataProcessingException("Sensitive data processing failed, refusing to return original object to prevent data leakage: " + clazz.getName(), e);
+      throw new SensitiveDataProcessingException(
+          "Sensitive data processing failed, refusing to return original object to prevent data leakage: "
+              + clazz.getName(), e);
     }
   }
 

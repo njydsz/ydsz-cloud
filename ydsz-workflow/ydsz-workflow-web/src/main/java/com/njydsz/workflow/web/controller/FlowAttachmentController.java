@@ -3,6 +3,8 @@ package com.njydsz.workflow.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -49,6 +51,11 @@ public class FlowAttachmentController {
    */
   @GetMapping("/attachment/task/{taskId}")
   @Operation(summary = "查询任务附件")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<FlowAttachmentVO>> listByTask(@PathVariable String taskId) {
     return YdszResponse.success(attachmentService.listByTask(taskId));
   }
@@ -61,6 +68,11 @@ public class FlowAttachmentController {
    */
   @GetMapping("/attachment/instance/{instanceId}")
   @Operation(summary = "查询实例附件")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<FlowAttachmentVO>> listByInstance(@PathVariable String instanceId) {
     return YdszResponse.success(attachmentService.listByInstance(instanceId));
   }
@@ -82,6 +94,11 @@ public class FlowAttachmentController {
       action = AuditAction.DELETE,
       content = "'delete'")
   @Operation(summary = "删除附件（逻辑删除）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Void> delete(
       @PathVariable String attachmentId, @RequestParam String operatorId) {
     attachmentService.delete(attachmentId, operatorId);
@@ -96,6 +113,11 @@ public class FlowAttachmentController {
    */
   @GetMapping("/attachment/{attachmentId}/preview")
   @Operation(summary = "附件在线预览（根据文件类型返回预览策略）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<FlowAttachmentPreviewDTO> preview(@PathVariable String attachmentId) {
     return YdszResponse.success(attachmentService.previewAttachment(attachmentId));
   }

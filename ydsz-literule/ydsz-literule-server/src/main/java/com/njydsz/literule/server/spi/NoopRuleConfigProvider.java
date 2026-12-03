@@ -15,6 +15,7 @@ import com.njydsz.literule.domain.dto.RuleDefinitionDTO;
  *
  * <p><b>使用场景：</b>开发/测试环境未配置规则引擎数据源时，避免因 Bean 链断裂导致服务启动失败。
  *
+ * @author ydsz-team
  * @since 26.10.08
  */
 public class NoopRuleConfigProvider implements RuleConfigProvider {

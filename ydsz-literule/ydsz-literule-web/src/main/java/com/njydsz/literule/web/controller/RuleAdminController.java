@@ -7,6 +7,7 @@ import java.util.Map;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
@@ -127,6 +128,11 @@ public class RuleAdminController {
    * @since 26.10.01
    */
   @Operation(summary = "分页查询规则定义", description = "分页查询规则引擎中所有规则定义，支持按页码、页大小、排序字段进行分页")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @ApiResponse(responseCode = "200", description = "分页规则定义列表")
     @AuthApiPermission(apiCodes = PermissionCodes.LITERULE_RULE_VIEW)
   @GetMapping
@@ -147,6 +153,11 @@ public class RuleAdminController {
    * @return 规则定义
    */
   @Operation(summary = "查询单条规则定义", description = "根据规则编码查询单条规则定义的详细信息")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Parameter(name = "ruleCode", description = "规则编码", required = true)
   @ApiResponse(responseCode = "200", description = "规则定义详情")
     @AuthApiPermission(apiCodes = PermissionCodes.LITERULE_RULE_VIEW)
@@ -165,6 +176,11 @@ public class RuleAdminController {
    * @return 保存后的规则定义
    */
   @Operation(summary = "新增/更新规则", description = "创建新规则或更新已有规则的定义（条件表达式、严重度、优先级等）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Parameter(name = "X-Operator", description = "操作人（Header）", required = false)
   @Parameter(name = "changeDesc", description = "变更描述", required = false)
   @ApiResponse(responseCode = "200", description = "保存后的规则定义")
@@ -195,6 +211,11 @@ public class RuleAdminController {
    * @return 操作结果
    */
   @Operation(summary = "切换规则启停", description = "启用或禁用指定编码的规则")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Parameter(name = "ruleCode", description = "规则编码", required = true)
   @ApiResponse(responseCode = "200", description = "操作成功")
   @Idempotent(key = "ruleAdmin:toggle", ttlSeconds = 5, message = "请勿重复提交")
@@ -224,6 +245,11 @@ public class RuleAdminController {
    * @return 分页版本历史
    */
   @Operation(summary = "分页查询规则版本历史", description = "分页查询规则的版本历史记录，按版本号降序")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Parameter(name = "ruleCode", description = "规则编码", required = true)
   @Parameter(name = "pageNum", description = "页码（默认 1）", required = false)
   @Parameter(name = "pageSize", description = "每页条数（默认 20，最大 100）", required = false)
@@ -355,13 +381,17 @@ public class RuleAdminController {
    *
    * @param ruleCode 规则编码（可选，null 时评估全部规则，命中结果按此过滤）
    * @param scenario 场景标识（可选，用于规则过滤和统计分组，缺省 DEFAULT）
-   * @param tenantId 租户 ID（可选，取 X-Tenant-Id 请求头，缺省使用引擎默认租户）
    * @param traceId 链路追踪 ID（可选，取 X-Trace-Id 请求头）
    * @param facts 事实数据
    * @return 触发的规则结果列表（按严重度倒序），未触发任何规则时返回空列表
    * @since 26.10.01
    */
   @Operation(summary = "规则评估（正式模式）", description = "记录统计、发布触发事件并触发动作分发的正式规则评估")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @ApiResponse(responseCode = "200", description = "触发的规则结果列表")
   @RateLimit(resource = "literule.rule_admin.evaluate", threshold = 50)
     @AuthApiPermission(apiCodes = PermissionCodes.LITERULE_RULE_EDIT)

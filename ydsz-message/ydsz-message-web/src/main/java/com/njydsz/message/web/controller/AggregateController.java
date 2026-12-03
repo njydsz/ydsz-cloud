@@ -3,6 +3,8 @@ package com.njydsz.message.web.controller.batch;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -94,6 +96,11 @@ public class AggregateController {
    * @return 聚合批次分页结果（data 为 MsgAggregateVO 列表，total 为匹配总数；无匹配时 data 为空列表）
    */
   @Operation(summary = "聚合批次分页")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_AGGREGATE_LIST)
   @GetMapping("/page")
   public YdszResponse<PageResponse<List<MsgAggregateVO>>> page(@Valid PageQuery query) {
@@ -111,6 +118,11 @@ public class AggregateController {
    * @return 实际下发的消息数量（0 表示无到期消息）
    */
   @Operation(summary = "按聚合组+接收人强制刷新")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_AGGREGATE_REFRESH)
   @Idempotent(key = "ydsz:message:aggregate:flushByGroup", ttlSeconds = 5)
   @Audit(
@@ -134,6 +146,11 @@ public class AggregateController {
    * @return 实际下发的消息总数（0 表示无到期批次）
    */
   @Operation(summary = "刷新到期批次")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_AGGREGATE_REFRESH)
   @Idempotent(key = "ydsz:message:aggregate:flushDue", ttlSeconds = 5)
   @Audit(

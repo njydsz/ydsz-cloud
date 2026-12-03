@@ -6,6 +6,8 @@ import java.time.Instant;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -75,6 +77,11 @@ public class ReactiveNotificationController {
      * @return SSE 事件流（心跳 events + 业务事件）
      */
     @Operation(summary = "订阅实时响应式事件流")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
     @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<ServerSentEvent<ReactiveEvent>> streamEvents(
             @RequestHeader(value = "X-User-Id", required = false) String userId) {
@@ -123,6 +130,11 @@ public class ReactiveNotificationController {
      * @return 推送结果
      */
     @Operation(summary = "推送事件到响应式流")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
     @PostMapping("/publish")
     public YdszResponse<String> publishEvent(@Valid @RequestBody ReactiveEvent event) {
         // 补充必要字段
@@ -152,6 +164,11 @@ public class ReactiveNotificationController {
      * @return 注册表运行状态
      */
     @Operation(summary = "响应式推送健康检测")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
     @GetMapping("/health")
     public YdszResponse<Map<String, String>> health() {
         return YdszResponse.success(Map.of(

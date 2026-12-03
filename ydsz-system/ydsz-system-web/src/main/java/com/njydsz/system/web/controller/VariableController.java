@@ -3,6 +3,8 @@ package com.njydsz.system.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -84,6 +86,11 @@ public class VariableController {
    * @return 分页结果
    */
   @Operation(summary = "分页查询系统变量（支持搜索过滤）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/page")
   public YdszResponse<PageResponse<List<VariableVO>>> page(@Valid VariablePageQuery query) {
     // pageSize 服务端硬上限截断，防止深度分页 OOM
@@ -98,6 +105,11 @@ public class VariableController {
    * @return 变量详情
    */
   @Operation(summary = "按 ID 查询系统变量")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/{id}")
   public YdszResponse<VariableVO> getById(@PathVariable String id) {
     return YdszResponse.success(service.getById(id));
@@ -112,6 +124,11 @@ public class VariableController {
    * @return 变量值字符串；不存在时返回 null
    */
   @Operation(summary = "按变量键查询变量值")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/key/{variableKey}")
   public YdszResponse<String> getByKey(@PathVariable String variableKey) {
     return YdszResponse.success(service.getVariableValue(variableKey));
@@ -131,6 +148,11 @@ public class VariableController {
       action = AuditAction.CREATE,
       content = "'创建变量: ' + #dto.variableKey")
   @Operation(summary = "创建系统变量")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "system.variable.save", threshold = 50)
   @Idempotent(
       key = "'ydsz:system:variable:save:' + T(com.njydsz.common.auth.context.AuthContextUtils).getUserId()",
@@ -156,6 +178,11 @@ public class VariableController {
       action = AuditAction.UPDATE,
       content = "'更新变量: ' + #dto.variableKey")
   @Operation(summary = "更新系统变量")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "system.variable.update", threshold = 50)
   @Idempotent(
       key = "'ydsz:system:variable:update:' + T(com.njydsz.common.auth.context.AuthContextUtils).getUserId()",
@@ -181,6 +208,11 @@ public class VariableController {
       action = AuditAction.DELETE,
       content = "'删除变量: ' + #id")
   @Operation(summary = "删除系统变量")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "system.variable.remove", threshold = 50)
   @Idempotent(
       key = "'ydsz:system:variable:remove:' + T(com.njydsz.common.auth.context."

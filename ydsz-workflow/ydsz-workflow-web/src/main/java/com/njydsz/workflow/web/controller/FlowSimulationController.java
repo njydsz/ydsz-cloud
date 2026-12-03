@@ -4,6 +4,8 @@ import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.Data;
@@ -48,6 +50,11 @@ public class FlowSimulationController {
   @PostMapping("/run")
   @AuthApiPermission(apiCodes = "flow:def:simulate")
   @Operation(summary = "运行流程模拟", description = "模拟执行流程定义，预测执行路径和分析结果")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<SimulationResult> runSimulation(
       @Parameter(description = "模拟请求", required = true)
       @Valid @RequestBody SimulationRequest request) {

@@ -39,7 +39,6 @@ public interface FlowCommentMapper extends BaseMapper<FlowComment> {
   /**
    * 查询实例下全部一级评论（按创建时间正序）。
    *
-   * @param tenantId 租户 ID
    * @param instanceId 实例 ID
    * @return 一级评论列表（不含回复）
    */
@@ -69,7 +68,6 @@ public interface FlowCommentMapper extends BaseMapper<FlowComment> {
    *
    * <p>前端一次性拉取后本地组装树结构，避免 N+1 查询。
    *
-   * @param tenantId 租户 ID
    * @param instanceId 实例 ID
    * @return 全部评论列表
    */

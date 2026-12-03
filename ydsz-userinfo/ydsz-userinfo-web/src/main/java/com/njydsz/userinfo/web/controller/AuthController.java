@@ -7,6 +7,8 @@ import java.util.Map;
 import java.util.Set;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -144,6 +146,11 @@ public class AuthController {
   @RateLimit(resource = "userinfo.auth.mfaSendCode", threshold = 5)
   @PostMapping("/mfa/send-code")
   @Operation(summary = "发送登录 MFA 短信验证码")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> sendMfaCode(@Valid @RequestBody SendVerifyCodeDTO request) {
     mfaService.sendLoginSmsCode(request.getPhone());
     return YdszResponse.success(true);
@@ -161,6 +168,11 @@ public class AuthController {
   @RateLimit(resource = "userinfo.auth.mfaSendEmailCode", threshold = 5)
   @PostMapping("/mfa/send-email-code")
   @Operation(summary = "发送登录 MFA 邮件验证码")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> sendMfaEmailCode(@Valid @RequestBody SendVerifyCodeDTO request) {
     mfaService.sendLoginEmailCode(request.getEmail());
     return YdszResponse.success(true);
@@ -190,6 +202,11 @@ public class AuthController {
   @SlaMetric(name = "userinfo.auth.login", description = "用户登录", thresholdMillis = 300, slaTarget = 0.995)
   @PostMapping("/login")
   @Operation(summary = "用户登录", description = "账号密码登录，返回 access_token 和 refresh_token")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<LoginVO> login(
       @Valid @RequestBody LoginDTO request,
       HttpServletRequest servletRequest,
@@ -214,6 +231,11 @@ public class AuthController {
   @RateLimit(resource = "userinfo.auth.currentUserInfo", threshold = 100)
   @GetMapping("/userinfo")
   @Operation(summary = "查询当前登录用户信息", description = "返回当前 token 对应的用户资料与角色编码列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<CurrentUserInfoVO> getUserInfo() {
     return YdszResponse.success(authService.getCurrentUserInfo(SecurityUtils.getCurrentUserId()));
   }
@@ -231,6 +253,11 @@ public class AuthController {
   @RateLimit(resource = "userinfo.auth.accessCodes", threshold = 100)
   @GetMapping("/codes")
   @Operation(summary = "查询当前用户按钮级权限码", description = "返回当前用户全部角色的菜单+按钮权限码并集")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Set<String>> getAccessCodes() {
     return YdszResponse.success(authService.getAccessCodes(SecurityUtils.getCurrentUserId()));
   }
@@ -252,6 +279,11 @@ public class AuthController {
       content = "'用户登出'")
   @PostMapping("/logout")
   @Operation(summary = "用户登出", description = "将 access_token 加入黑名单")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Void> logout(@RequestHeader(HeaderConstants.AUTHORIZATION) String token) {
     String accessToken = token != null && token.startsWith("Bearer ") ? token.substring(BEARER_PREFIX_LENGTH) : token;
     authService.logout(accessToken);
@@ -280,6 +312,11 @@ public class AuthController {
   @Idempotent(key = "ydsz:userinfo:AuthController:refresh:lock", ttlSeconds = 5)
   @PostMapping("/refresh")
   @Operation(summary = "刷新 Token", description = "使用 refresh_token 获取新的 access_token")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<LoginVO> refresh(@Valid @RequestBody RefreshRequest request) {
     LoginVO result = authService.refresh(request.getRefreshToken());
     return YdszResponse.success(result);
@@ -317,6 +354,11 @@ public class AuthController {
   @RateLimit(resource = "userinfo.auth.ssoDeviceCode", threshold = 10)
   @PostMapping("/sso/device-code")
   @Operation(summary = "生成设备登录码", description = "已登录用户生成跨设备登录码，供 APP/小程序使用")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> generateDeviceCode(
       @RequestHeader(HeaderConstants.AUTHORIZATION) String authorization) {
     // 1. 校验登录态
@@ -372,6 +414,11 @@ public class AuthController {
   @RateLimit(resource = "userinfo.auth.ssoDeviceExchange", threshold = 20)
   @PostMapping("/sso/device-exchange")
   @Operation(summary = "设备登录码换 Token", description = "用设备登录码换取 access_token，完成跨设备登录")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<LoginVO> exchangeDeviceCode(@RequestParam String code) {
     if (code == null || code.isBlank()) {
       throw new BusinessException(UserInfoExceptionCode.SSO_DEVICE_CODE_INVALID);
@@ -445,6 +492,11 @@ public class AuthController {
    */
   @GetMapping("/sessions")
   @Operation(summary = "查询活跃会话列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Set<String>> listActiveSessions() {
     String userId = RequestContext.getUserId();
     return YdszResponse.success(authService.listActiveSessions(userId));
@@ -467,6 +519,11 @@ public class AuthController {
       content = "'下线指定会话'")
   @DeleteMapping("/sessions/{token}")
   @Operation(summary = "下线指定会话")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Void> kickOutSession(@PathVariable String token) {
     String currentUserId = RequestContext.getUserId();
     if (currentUserId == null || currentUserId.isBlank()) {
@@ -543,6 +600,11 @@ public class AuthController {
    */
   @GetMapping("/secondary-auth/webauthn/challenge")
   @Operation(summary = "获取 WebAuthn 二级认证挑战码", description = "为通行钥二级认证流程生成 WebAuthn 挑战码")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> getWebAuthnChallenge(
       @RequestParam(required = false, defaultValue = "secondary_auth") String scene) {
     String userId = RequestContext.getUserId();
@@ -620,6 +682,11 @@ public class AuthController {
       content = "'下线全部其他会话'")
   @DeleteMapping("/sessions")
   @Operation(summary = "下线全部其他会话")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Void> kickOutOtherSessions(
       @RequestHeader(HeaderConstants.AUTHORIZATION) String currentToken) {
     String userId = RequestContext.getUserId();

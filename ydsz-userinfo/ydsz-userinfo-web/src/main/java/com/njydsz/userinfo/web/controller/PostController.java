@@ -3,6 +3,8 @@ package com.njydsz.userinfo.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -84,6 +86,11 @@ public class PostController {
    */
   @GetMapping("/list")
   @Operation(summary = "查询全部岗位列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<PostVO>> list() {
     return YdszResponse.success(service.list());
   }
@@ -96,6 +103,11 @@ public class PostController {
    */
   @GetMapping("/{id}")
   @Operation(summary = "根据 ID 查询岗位")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<PostVO> getById(@PathVariable String id) {
     return YdszResponse.success(service.getById(id));
   }
@@ -122,6 +134,11 @@ public class PostController {
   @PostMapping
   @AuthApiPermission(apiCodes = "sys:post:add")
   @Operation(summary = "创建岗位")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<String> create(@Valid @RequestBody PostDTO dto) {
     return YdszResponse.success(service.create(dto));
   }
@@ -148,6 +165,11 @@ public class PostController {
   @PutMapping
   @AuthApiPermission(apiCodes = "sys:post:edit")
   @Operation(summary = "更新岗位")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> update(@Valid @RequestBody PostDTO dto) {
     return YdszResponse.success(service.update(dto));
   }
@@ -179,6 +201,11 @@ public class PostController {
   @DeleteMapping("/{id}")
   @AuthApiPermission(apiCodes = "sys:post:delete")
   @Operation(summary = "删除岗位")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> remove(@PathVariable String id) {
     return YdszResponse.success(service.removeById(id));
   }

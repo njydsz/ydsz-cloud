@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
  * <p>封装 ydsz.userinfo.webauthn 前缀下的配置项，用于控制 FIDO2 WebAuthn 的行为。
  *
  * <p>添加 @Component 注解确保始终注册为 Spring Bean，不受 WebAuthnConfiguration 中
- * @ConditionalOnProperty 条件控制（默认 enabled=false 时 WebAuthnConfiguration 不加载，
+ * {@code @ConditionalOnProperty} 条件控制（默认 enabled=false 时 WebAuthnConfiguration 不加载，
  * 但 WebAuthnService 始终需要此 Bean 存在）。
  *
  * @author ydsz-team

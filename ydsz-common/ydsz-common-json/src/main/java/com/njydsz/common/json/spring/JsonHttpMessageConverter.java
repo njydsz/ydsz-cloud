@@ -24,6 +24,7 @@ import com.njydsz.common.json.YdszJson;
 import com.njydsz.common.json.annotation.JsonView;
 import com.njydsz.common.json.provider.DeserializationProvider;
 import com.njydsz.common.json.provider.SerializationProvider;
+
 /**
  * YdszJson HTTP 消息转换器。
  *
@@ -54,8 +55,10 @@ public class JsonHttpMessageConverter extends AbstractGenericHttpMessageConverte
    * <p>使用字符串常量而非 {@code HandlerMapping.BEST_MATCHING_HANDLER_ATTRIBUTE} 避免引入 spring-webmvc 依赖
    * （本模块仅依赖 spring-web optional，保持 L1/L2 分层纯净）。
    */
+  // CHECKSTYLE.OFF: RegexpSinglelineJava — 字符串常量（Spring MVC 请求属性键），非代码引用
   private static final String BEST_MATCHING_HANDLER_ATTRIBUTE =
       "org.springframework.web.servlet.HandlerMapping.bestMatchingHandler";
+  // CHECKSTYLE.ON: RegexpSinglelineJava
 
   /** 读取缓冲区大小（8KB，平衡内存占用与系统调用次数） */
   private static final int READ_BUFFER_SIZE = 8192;

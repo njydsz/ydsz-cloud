@@ -23,7 +23,9 @@ import com.njydsz.common.socket.constant.WebSocketConstants;
  */
 public final class WebSocketContext {
 
+  // CHECKSTYLE.OFF: RegexpSinglelineJava — ThreadLocal 字段，clear() 已在 finally 中调用 remove() 清理（云顶规范 15.1）
   private static final ThreadLocal<String> CURRENT_TENANT_ID = new ThreadLocal<>();
+  // CHECKSTYLE.ON: RegexpSinglelineJava
 
   private WebSocketContext() {}
 

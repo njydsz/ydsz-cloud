@@ -3,6 +3,8 @@ package com.njydsz.nextwiki.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -133,6 +135,11 @@ public class FileChunkController {
   @Idempotent(key = "ydsz:nextwiki:FileController:initChunkUpload:lock", ttlSeconds = 5)
   @PostMapping("/chunk/init")
   @Operation(summary = "初始化分片上传", description = "大文件分片上传，支持断点续传")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_UPLOAD)
   public YdszResponse<ChunkUploadApplicationService.ChunkUploadInit> initChunkUpload(
       @RequestParam("fileName") String fileName,
@@ -164,6 +171,11 @@ public class FileChunkController {
   @Idempotent(key = "ydsz:nextwiki:FileController:uploadChunk:lock", ttlSeconds = 5)
   @PostMapping("/chunk/{uploadId}/{chunkNumber}")
   @Operation(summary = "上传单个分片")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_UPLOAD)
   public YdszResponse<Void> uploadChunk(
       @PathVariable String uploadId,
@@ -191,6 +203,11 @@ public class FileChunkController {
   @Idempotent(key = "ydsz:nextwiki:FileController:completeChunkUpload:lock", ttlSeconds = 5)
   @PostMapping("/chunk/{uploadId}/complete")
   @Operation(summary = "完成分片上传", description = "合并分片并上传到存储")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_UPLOAD)
   public YdszResponse<FileNodeVO> completeChunkUpload(
       @PathVariable String uploadId, @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId) {
@@ -209,6 +226,11 @@ public class FileChunkController {
   @Idempotent(key = "ydsz:nextwiki:FileController:abortChunkUpload:lock", ttlSeconds = 5)
   @DeleteMapping("/chunk/{uploadId}")
   @Operation(summary = "取消分片上传")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_UPLOAD)
   public YdszResponse<Void> abortChunkUpload(@PathVariable String uploadId) {
     chunkUploadService.abortChunkUpload(uploadId);
@@ -225,6 +247,11 @@ public class FileChunkController {
    */
   @GetMapping("/chunk/{uploadId}/uploaded-chunks")
   @Operation(summary = "查询已上传分片列表", description = "用于断点续传")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_UPLOAD)
   public YdszResponse<List<Integer>> getUploadedChunks(@PathVariable String uploadId) {
     // Set 迭代顺序不稳定会导致同一 uploadId 两次查询得到不同数组顺序，
@@ -244,6 +271,11 @@ public class FileChunkController {
    */
   @GetMapping("/chunk/{uploadId}/progress")
   @Operation(summary = "查询分片上传进度", description = "返回已上传数、总数与百分比")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_UPLOAD)
   public YdszResponse<ChunkUploadApplicationService.UploadProgress> getUploadProgress(
       @PathVariable String uploadId) {

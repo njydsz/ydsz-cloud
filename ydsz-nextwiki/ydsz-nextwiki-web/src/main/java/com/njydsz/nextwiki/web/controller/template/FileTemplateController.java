@@ -3,6 +3,8 @@ package com.njydsz.nextwiki.web.controller.template;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -77,6 +79,11 @@ public class FileTemplateController {
    */
   @PostMapping("/file")
   @Operation(summary = "将文件保存为模板")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_UPLOAD)
   public YdszResponse<String> createFromFile(
       @Valid @RequestBody CreateFileTemplateRequest request,
@@ -105,6 +112,11 @@ public class FileTemplateController {
    */
   @GetMapping("/file")
   @Operation(summary = "查询文件模板列表（三级可见性自动过滤）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_VIEW)
   public YdszResponse<List<SpaceTemplateDTO>> listFileTemplates(
       @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId,
@@ -126,6 +138,11 @@ public class FileTemplateController {
    */
   @PostMapping("/file/{templateId}/use")
   @Operation(summary = "从模板创建新文件（暂不支持，预留接口）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_UPLOAD)
   public YdszResponse<String> createFromFileTemplate(
       @PathVariable String templateId,

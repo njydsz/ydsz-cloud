@@ -84,6 +84,15 @@ public class DagInstanceExecutor {
 
   /**
    * 手动构造器（替代 @RequiredArgsConstructor），将 TaskDispatcher 改为 ObjectProvider 注入以支持可选依赖。
+   *
+   * @param dagJoinCounterBridge DAG Join 计数器 Redis 桥接
+   * @param dagInstanceRepository DAG 实例仓储接口
+   * @param dagNodeInstanceRepository DAG 节点实例仓储接口
+   * @param jobDagRepository 任务 DAG 定义仓储接口
+   * @param jobRepository 任务定义仓储接口
+   * @param jobLogRepository 任务执行日志仓储接口
+   * @param dagDefinitionCodec DAG 定义编解码器
+   * @param taskDispatcherProvider 任务派发器提供器（可选依赖）
    */
   public DagInstanceExecutor(
       DagJoinCounterRedisBridge dagJoinCounterBridge,

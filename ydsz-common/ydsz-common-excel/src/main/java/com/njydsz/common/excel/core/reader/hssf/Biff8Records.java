@@ -71,7 +71,9 @@ public final class Biff8Records {
    * BIFF8 记录头。
    */
   public static final class RecordHeader {
+    /** BIFF 记录类型标识 */
     public final int type;
+    /** 记录数据长度（字节） */
     public final int length;
 
     public RecordHeader(int type, int length) {
@@ -84,8 +86,11 @@ public final class Biff8Records {
    * Sheet 定义。
    */
   public static final class SheetDefinition {
-    public final int offset; // BOF offset in Workbook stream
-    public final byte hiddenState; // 0=可见, 1=隐藏, 2=深度隐藏
+    /** Sheet 的 BOF 在 Workbook 流中的偏移 */
+    public final int offset;
+    /** 可见性状态：0=可见，1=隐藏，2=深度隐藏 */
+    public final byte hiddenState;
+    /** Sheet 名称 */
     public final String name;
 
     public SheetDefinition(int offset, byte hiddenState, String name) {

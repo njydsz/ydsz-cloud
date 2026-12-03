@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -88,7 +90,6 @@ public class TeamRunController {
    * 实际 Token 消耗在启动后由成员 Agent 数量和调用轮次决定，
    * 粗略估算 {@code ≈ sum(单个 Agent 预估 Token * Agent 数量 * 平均轮次)}。
    *
-   * @param tenantId 租户 ID（从请求头自动获取）
    * @param request 创建请求体（必填：title / pattern；可选：description / initiatedBy / context）
    * @return 统一响应结果，data 为创建的 {@link TeamRun}（含 teamRunId / status / createdAt 等）
    */
@@ -102,6 +103,11 @@ public class TeamRunController {
   @RateLimit(resource = "agent.teamrun.create", threshold = 10)
   @PostMapping
   @Operation(summary = "创建 Team Run", description = "创建多 Agent 协作任务")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<TeamRun> createTeamRun(@Valid @RequestBody CreateTeamRunRequest request) {
     String tenantId = AuthContextUtils.getTenantIdOrDefault();
     log.info("[TeamRun-API] 创建 Team Run: tenantId={}, title={}, pattern={}",
@@ -125,7 +131,6 @@ public class TeamRunController {
    * <p>Token 配额影响：每个成员 Agent 在启动后都会独立消耗 LLM Token，
    * 新增成员会线性增加总 Token 消耗。租户需确保配额足以支撑所有成员的总调用需求。
    *
-   * @param tenantId 租户 ID（从请求头自动获取）
    * @param teamRunId Team Run ID（路径参数）
    * @param request 添加成员请求体（必填：agentCode / role / executionOrder；可选：agentName / inputContext）
    * @return 统一响应结果，data 为更新后的 {@link TeamRun}（含最新成员列表）
@@ -138,6 +143,11 @@ public class TeamRunController {
       content = "'addMember: ' + #teamRunId")
   @PostMapping("/{teamRunId}/members")
   @Operation(summary = "添加成员", description = "向 Team Run 添加 Agent 成员")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<TeamRun> addMember(
       @PathVariable @NotBlank String teamRunId,
       @Valid @RequestBody AddMemberRequest request) {
@@ -167,7 +177,6 @@ public class TeamRunController {
    *
    * <p>启动时机会话状态从 READY 切换为 RUNNING；已启动的任务不可重复启动。
    *
-   * @param tenantId 租户 ID（从请求头自动获取）
    * @param teamRunId Team Run ID（路径参数）
    * @return 统一响应结果，data 为启动后的 {@link TeamRun}（status 变为 RUNNING）
    */
@@ -179,6 +188,11 @@ public class TeamRunController {
       content = "'startTeamRun: ' + #teamRunId")
   @PostMapping("/{teamRunId}/start")
   @Operation(summary = "启动 Team Run", description = "启动多 Agent 协作执行")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<TeamRun> startTeamRun(@PathVariable @NotBlank String teamRunId) {
     String tenantId = AuthContextUtils.getTenantIdOrDefault();
     log.info("[TeamRun-API] 启动 Team Run: tenantId={}, teamRunId={}", tenantId, teamRunId);
@@ -195,7 +209,6 @@ public class TeamRunController {
    * <p>Token 说明：取消后已消耗的 Token 不予退还（LLM 调用已完成），
    * 但可以防止后续未启动的 Agent 继续消耗 Token。建议发现异常时尽早取消以减少损失。
    *
-   * @param tenantId 租户 ID（从请求头自动获取）
    * @param teamRunId Team Run ID（路径参数）
    * @return 统一响应结果，data 为取消后的 {@link TeamRun}（status 变为 CANCELLED）
    */
@@ -207,6 +220,11 @@ public class TeamRunController {
       content = "'cancelTeamRun: ' + #teamRunId")
   @PostMapping("/{teamRunId}/cancel")
   @Operation(summary = "取消 Team Run", description = "取消正在执行的多 Agent 协作")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<TeamRun> cancelTeamRun(@PathVariable @NotBlank String teamRunId) {
     String tenantId = AuthContextUtils.getTenantIdOrDefault();
     log.info("[TeamRun-API] 取消 Team Run: tenantId={}, teamRunId={}", tenantId, teamRunId);
@@ -217,7 +235,6 @@ public class TeamRunController {
   /**
    * 获取 Team Run 详情。
    *
-   * @param tenantId 租户 ID
    * @param teamRunId Team Run ID
    * @return Team Run 详情
    */
@@ -229,6 +246,11 @@ public class TeamRunController {
       content = "'getTeamRun: ' + #teamRunId")
   @GetMapping("/{teamRunId}")
   @Operation(summary = "获取 Team Run 详情")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<TeamRun> getTeamRun(@PathVariable @NotBlank String teamRunId) {
     String tenantId = AuthContextUtils.getTenantIdOrDefault();
     TeamRun teamRun = orchestrationService.getTeamRun(teamRunId, tenantId);
@@ -238,7 +260,6 @@ public class TeamRunController {
   /**
    * 列出租户下活跃的 Team Run。
    *
-   * @param tenantId 租户 ID
    * @return Team Run 列表
    */
   @AuthApiPermission(apiCodes = PermissionCodes.AGENT_TEAMRUN_VIEW)
@@ -249,6 +270,11 @@ public class TeamRunController {
       content = "'listActiveTeamRuns'")
   @GetMapping
   @Operation(summary = "列出租户下活跃的 Team Run")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<TeamRun>> listActiveTeamRuns() {
     String tenantId = AuthContextUtils.getTenantIdOrDefault();
     List<TeamRun> teamRuns = orchestrationService.listActiveTeamRuns(tenantId);
@@ -263,8 +289,15 @@ public class TeamRunController {
    * 文件名为 {@code teamruns_yyyyMMddHHmmss.xlsx}。
    *
    * <p>Excel 表头和列宽通过 {@link TeamRunExportVO} 上的 {@code @ExcelProperty} 注解定义。
+   *
+   * @param response HTTP 响应对象（用于写出 Excel 文件流）
    */
   @Operation(summary = "导出 Team Run 列表（Excel）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/export")
   public void exportTeamRuns(HttpServletResponse response) throws IOException {
     String fileName = "teamruns_" + DateUtils.formatNow("yyyyMMddHHmmss") + ".xlsx";

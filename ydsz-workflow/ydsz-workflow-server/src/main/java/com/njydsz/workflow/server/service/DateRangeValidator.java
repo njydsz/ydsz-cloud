@@ -3,8 +3,6 @@ package com.njydsz.workflow.server.service;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import com.njydsz.common.locales.util.I18n;
@@ -31,8 +29,11 @@ import com.njydsz.workflow.domain.exception.WorkflowExceptionCode;
  * @since 26.09.23
  */
 @Slf4j
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DateRangeValidator {
+
+  /** 工具类禁止实例化。 */
+  private DateRangeValidator() {
+  }
 
   /** 默认查询天数（近 N 天） */
   public static final int DEFAULT_RANGE_DAYS = 30;

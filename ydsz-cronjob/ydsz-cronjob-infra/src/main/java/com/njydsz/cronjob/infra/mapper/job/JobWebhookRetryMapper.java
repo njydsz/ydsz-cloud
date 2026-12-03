@@ -141,6 +141,10 @@ public interface JobWebhookRetryMapper extends BaseMapper<JobWebhookRetry> {
    */
   /**
    * 批量标记重试成功（单条 CASE WHEN，避免 N 次 round-trip）。
+   *
+   * @param ids 记录 ID 列表
+   * @param successTime 标记成功的时间
+   * @return 更新行数
    */
   @Update(
       "<script>UPDATE ydsz_job_webhook_retry SET "
@@ -155,6 +159,11 @@ public interface JobWebhookRetryMapper extends BaseMapper<JobWebhookRetry> {
 
   /**
    * 批量标记死信。
+   *
+   * @param ids 记录 ID 列表
+   * @param deadTime 标记死信的时间
+   * @param reason 死信原因
+   * @return 更新行数
    */
   @Update(
       "<script>UPDATE ydsz_job_webhook_retry SET "
@@ -172,6 +181,9 @@ public interface JobWebhookRetryMapper extends BaseMapper<JobWebhookRetry> {
 
   /**
    * 批量更新重试状态（CASE WHEN 单条 SQL）。
+   *
+   * @param updates 每个元素为 [id, retryCount, nextRetryTime] 的数组列表
+   * @return 更新行数
    */
   @Update(
       "<script>UPDATE ydsz_job_webhook_retry SET "

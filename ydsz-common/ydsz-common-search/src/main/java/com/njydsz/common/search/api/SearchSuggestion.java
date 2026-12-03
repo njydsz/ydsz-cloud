@@ -91,9 +91,11 @@ public class SearchSuggestion implements Serializable {
   /**
    * 分类建议条目。
    *
-   * @param text 建议文本
-   * @param source 来源类型（用于前端分组与图标渲染）
-   * @param highlight 高亮片段（可选，含 {@code <em>} 标签的 HTML）
+   * <ul>
+   *   <li>{@code text}：建议文本</li>
+   *   <li>{@code source}：来源类型（用于前端分组与图标渲染）</li>
+   *   <li>{@code highlight}：高亮片段（可选，含 em 标签的 HTML）</li>
+   * </ul>
    */
   @Getter
   @AllArgsConstructor

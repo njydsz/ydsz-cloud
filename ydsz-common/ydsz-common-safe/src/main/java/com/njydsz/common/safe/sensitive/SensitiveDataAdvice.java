@@ -112,12 +112,14 @@ public class SensitiveDataAdvice implements ResponseBodyAdvice<Object> {
   }
 
   /** 判断是否为不需要脱敏的框架类型 */
+  // CHECKSTYLE.OFF: RegexpSinglelineJava — 字符串常量（框架包名前缀），非代码引用
   private boolean isFrameworkType(Class<?> clazz) {
     String name = clazz.getName();
     return name.startsWith("org.springframework.boot.actuate")
         || name.startsWith("org.springframework.boot.health")
         || name.startsWith("org.springframework.boot.admin");
   }
+  // CHECKSTYLE.ON: RegexpSinglelineJava
 
   @Override
   @Nullable

@@ -91,6 +91,14 @@ public class DefaultRealtimePushTemplate implements RealtimePushTemplate {
   /**
    * 构造（含批量推送支持）。
    *
+   * @param messagingTemplate STOMP 消息发送模板
+   * @param clusterPublisher 集群广播发布者
+   * @param onlineUserService 在线用户服务
+   * @param offlineMessageStore 离线消息存储
+   * @param webSocketMetrics WebSocket 指标组件
+   * @param messageSerializer 消息序列化器
+   * @param auditService 审计服务
+   * @param retryQueue 消息重试队列
    * @param messageFilters 过滤链
    * @param properties 配置属性
    * @param batchExecutor 批量推送线程池，为 null 时异步批量退化同步

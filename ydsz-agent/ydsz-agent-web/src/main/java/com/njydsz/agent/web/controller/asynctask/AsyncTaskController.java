@@ -5,6 +5,8 @@ import java.util.stream.Collectors;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -69,6 +71,11 @@ public class AsyncTaskController {
   @PostMapping("/submit")
   @AuthApiPermission(apiCodes = "agt:async-task:add")
   @Operation(summary = "提交异步任务", description = "提交一条新异步任务，返回任务 ID")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<String> submitTask(@Valid @RequestBody AsyncTaskSubmitDTO submitDTO) {
     log.info("[AsyncTask-API] 提交任务请求: type={}, tenant={}, userId={}",
         submitDTO.getTaskType(), submitDTO.getTenantCode(), submitDTO.getUserId());
@@ -90,6 +97,11 @@ public class AsyncTaskController {
    */
   @GetMapping("/{taskId}")
   @Operation(summary = "查询任务详情", description = "按任务 ID 查询任务详情（含状态/进度/结果/错误）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<AsyncTaskVO> getTask(
       @PathVariable("taskId")
       @Parameter(description = "任务 ID", required = true)
@@ -108,6 +120,11 @@ public class AsyncTaskController {
   @PostMapping("/{taskId}/cancel")
   @AuthApiPermission(apiCodes = "agt:async-task:add")
   @Operation(summary = "取消任务", description = "取消指定任务（仅非终态任务可取消）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<AsyncTaskVO> cancelTask(
       @PathVariable("taskId")
       @Parameter(description = "任务 ID", required = true)
@@ -125,6 +142,11 @@ public class AsyncTaskController {
    */
   @GetMapping("/active")
   @Operation(summary = "查询租户活跃任务", description = "查询指定租户下所有非终态任务")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<AsyncTaskVO>> listActiveTasks(
       @RequestParam("tenantCode")
       @NotBlank(message = "租户编码不能为空")

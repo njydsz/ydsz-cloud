@@ -65,7 +65,17 @@ public class DatabaseConfigFeatureFlagService implements FeatureFlagService {
     if (value instanceof Number numVal) {
       return numVal.intValue() != 0;
     }
-    String strVal = value.toString().trim().toLowerCase();
+    return parseBooleanString(value.toString().trim().toLowerCase(), defaultValue);
+  }
+
+  /**
+   * 将字符串值解析为布尔开关。
+   *
+   * @param strVal 已去除首尾空格并转为小写的字符串值
+   * @param defaultValue 无法识别时的默认值
+   * @return 识别结果；无法识别时返回 {@code defaultValue}
+   */
+  private boolean parseBooleanString(String strVal, boolean defaultValue) {
     if ("true".equals(strVal) || "1".equals(strVal) || "yes".equals(strVal) || "y".equals(strVal)) {
       return true;
     }

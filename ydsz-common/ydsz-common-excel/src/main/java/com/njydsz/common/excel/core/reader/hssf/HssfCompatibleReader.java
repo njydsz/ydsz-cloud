@@ -82,6 +82,7 @@ public class HssfCompatibleReader implements AutoCloseable {
    * 构造读取器。
    *
    * @param is .xls 输入流
+   * @return 解析完成的 HSSF 兼容读取器
    * @throws IOException 读取异常
    */
   public static HssfCompatibleReader of(InputStream is) throws IOException {

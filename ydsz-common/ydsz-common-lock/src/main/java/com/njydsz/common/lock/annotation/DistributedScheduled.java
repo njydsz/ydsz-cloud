@@ -26,7 +26,8 @@ import java.util.concurrent.TimeUnit;
  *
  * <pre>{@code
  * @Scheduled(fixedDelay = 60_000L)
- * @DistributedScheduled(lockKey = "order:archive", leaseTime = 600, shardTotal = 3, shardIndex = "#{T(java.lang.Integer).parseInt(System.getenv('NODE_INDEX'))}")
+ * @DistributedScheduled(lockKey = "order:archive", leaseTime = 600, shardTotal = 3,
+ *     shardIndex = "#{T(java.lang.Integer).parseInt(System.getenv('NODE_INDEX'))}")
  * public void archiveOrders() {
  *     // 仅处理 orderId % shardTotal == shardIndex 的订单
  *     // shardTotal=3, shardIndex=0 的节点处理 id mod 3 == 0 的订单

@@ -1,6 +1,8 @@
 package com.njydsz.workflow.web.controller.integration;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -96,6 +98,11 @@ public class FlowEmbeddedApprovalController {
    * @return 嵌入式审批面板视图
    */
   @Operation(summary = "加载嵌入式审批面板")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/panel")
   public YdszResponse<EmbeddedApprovalViewDTO> loadPanel(
       @RequestParam String businessType,
@@ -130,6 +137,11 @@ public class FlowEmbeddedApprovalController {
    * @return 统一响应结果
    */
   @Operation(summary = "嵌入式快捷操作")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Idempotent(key = "ydsz:workflow:embeddedApproval:quickAction", ttlSeconds = 5)
   @RateLimit(resource = "workflow.flowembeddedapproval.quickAction", threshold = 50)
   @PostMapping("/action")
@@ -161,6 +173,11 @@ public class FlowEmbeddedApprovalController {
    * @return 空响应
    */
   @Operation(summary = "嵌入式快捷操作（按业务类型+业务ID）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Idempotent(
       key = "ydsz:workflow:FlowEmbeddedApprovalController:quickActionByPath:lock",
       ttlSeconds = 5)

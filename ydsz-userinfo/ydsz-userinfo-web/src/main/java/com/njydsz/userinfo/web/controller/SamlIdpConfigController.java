@@ -3,6 +3,8 @@ package com.njydsz.userinfo.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -57,6 +59,11 @@ public class SamlIdpConfigController {
    */
   @GetMapping("/page")
   @Operation(summary = "分页查询 SAML IdP 配置")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<PageResponse<List<SamlIdpConfigVO>>> page(@Valid SamlIdpPageQuery query) {
     List<SamlIdpConfigVO> list = configService.findByPage(query);
     return YdszResponse.success(PageResponse.success((long) list.size(),
@@ -70,6 +77,11 @@ public class SamlIdpConfigController {
    */
   @GetMapping("/enabled")
   @Operation(summary = "查询已启用 IdP 列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<SamlIdpConfigVO>> listEnabled() {
     return YdszResponse.success(configService.findEnabled());
   }
@@ -87,6 +99,11 @@ public class SamlIdpConfigController {
       content = "'新增 SAML IdP: entityId=' + #dto.entityId")
   @PostMapping
   @Operation(summary = "新增 IdP 配置")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Void> create(@Valid @RequestBody SamlIdpDTO dto) {
     configService.save(dto);
     return YdszResponse.success();
@@ -106,6 +123,11 @@ public class SamlIdpConfigController {
       content = "'更新 SAML IdP: entityId=' + #entityId")
   @PutMapping("/{entityId}")
   @Operation(summary = "更新 IdP 配置", description = "URL 中的 entityId 使用 URLEncode 编码")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Void> update(
       @PathVariable String entityId, @Valid @RequestBody SamlIdpDTO dto) {
     configService.save(dto);
@@ -125,6 +147,11 @@ public class SamlIdpConfigController {
       content = "'删除 SAML IdP: entityId=' + #entityId")
   @DeleteMapping("/{entityId}")
   @Operation(summary = "删除 IdP 配置", description = "逻辑删除")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Void> delete(@PathVariable String entityId) {
     configService.delete(entityId);
     return YdszResponse.success();

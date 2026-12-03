@@ -59,7 +59,12 @@ public class InAppChannel implements MessageChannel {
   @Override
   public MessageSendResultVO send(MessageItemRequestDTO request) {
     if (request.getReceiver() == null || request.getReceiver().isBlank()) {
-      return MessageSendResultVO.fail(CHANNEL_TYPE, null, I18n.message("message.error.receiver.inapp.required"), I18n.message("message.error.receiver.inapp.required"), null);
+      return MessageSendResultVO.fail(
+          CHANNEL_TYPE,
+          null,
+          I18n.message("message.error.receiver.inapp.required"),
+          I18n.message("message.error.receiver.inapp.required"),
+          null);
     }
     String traceId = "INAPP-" + String.valueOf(snowflakeIdGenerator.nextId());
     try {
@@ -70,7 +75,12 @@ public class InAppChannel implements MessageChannel {
             "[INAPP] 站内信发送未落库: receiver={} bizType={}",
             request.getReceiver(),
             request.getBizType());
-        return MessageSendResultVO.fail(CHANNEL_TYPE, null, I18n.message("message.error.inapp.persist.failed"), I18n.message("message.error.inapp.persist.failed"), null);
+        return MessageSendResultVO.fail(
+            CHANNEL_TYPE,
+            null,
+            I18n.message("message.error.inapp.persist.failed"),
+            I18n.message("message.error.inapp.persist.failed"),
+            null);
       }
       log.info(
           "[INAPP] 站内信发送成功: receiver={} bizType={} count={} traceId={}",
@@ -81,7 +91,12 @@ public class InAppChannel implements MessageChannel {
       return MessageSendResultVO.ok(CHANNEL_TYPE, traceId);
     } catch (Exception e) {
       log.error(I18n.message("message.log.server.inapp.error.send.exception"), request.getReceiver(), e.getMessage(), e);
-      return MessageSendResultVO.fail(CHANNEL_TYPE, null, I18n.message("message.error.inapp.send.exception", new Object[]{e.getMessage()}), I18n.message("message.error.inapp.send.exception", new Object[]{e.getMessage()}), null);
+      return MessageSendResultVO.fail(
+          CHANNEL_TYPE,
+          null,
+          I18n.message("message.error.inapp.send.exception", new Object[]{e.getMessage()}),
+          I18n.message("message.error.inapp.send.exception", new Object[]{e.getMessage()}),
+          null);
     }
   }
 

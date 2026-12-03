@@ -7,6 +7,8 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -73,6 +75,11 @@ public class RuleImportExportController {
    * @return 全部规则定义的 JSON 格式数据（不含内部字段）
    */
   @Operation(summary = "导出全部规则为JSON")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.LITERULE_RULE_EXPORT)
   @GetMapping("/export")
   public YdszResponse<Map<String, Object>> exportRules() {
@@ -117,6 +124,11 @@ public class RuleImportExportController {
    * @return YAML 文本（Content-Type: text/plain）
    */
   @Operation(summary = "导出全部规则为YAML")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.LITERULE_RULE_EXPORT)
   @GetMapping(value = "/export.yaml", produces = "text/plain;charset=UTF-8")
   public String exportRulesAsYaml() {
@@ -201,6 +213,11 @@ public class RuleImportExportController {
       content = "'postmapping'")
   @RateLimit(resource = "literule.rule_import_export.importRules", threshold = 50)
   @Operation(summary = "导入规则JSON")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.LITERULE_RULE_IMPORT)
   @PostMapping("/import")
   public YdszResponse<Map<String, Object>> importRules(

@@ -90,7 +90,9 @@ public class ChannelEventPublishGateway implements EventPublishGateway {
    */
   public static class ChannelContextHolder {
 
+    // CHECKSTYLE.OFF: RegexpSinglelineJava — ThreadLocal 字段，publish() 的 finally 已调用 clear()/remove() 清理（云顶规范 15.1）
     private static final ThreadLocal<String> TARGET_TOPIC = new ThreadLocal<>();
+    // CHECKSTYLE.ON: RegexpSinglelineJava
 
     public static void setTargetTopic(String topic) {
       TARGET_TOPIC.set(topic);

@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -102,6 +104,11 @@ public class MessageStatsController {
    * @return 发送总览统计 VO（含各状态计数与成功率）
    */
   @Operation(summary = "发送总览统计")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_LOG_VIEW)
   @GetMapping("/overview")
   public YdszResponse<MessageStatsDTO> overview(
@@ -122,6 +129,11 @@ public class MessageStatsController {
    * @return 各通道统计列表（含通道名、成功数、失败数、重试数、成功率）
    */
   @Operation(summary = "通道维度发送统计")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_LOG_VIEW)
   @GetMapping("/channel")
   public YdszResponse<List<ChannelStatsDTO>> channelStats(
@@ -142,6 +154,11 @@ public class MessageStatsController {
    * @return 回执状态统计 VO（含各状态计数）
    */
   @Operation(summary = "回执统计")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_LOG_VIEW)
   @GetMapping("/receipt")
   public YdszResponse<ReceiptStatsDTO> receiptStats(
@@ -165,6 +182,11 @@ public class MessageStatsController {
    * @return 漏斗统计
    */
   @Operation(summary = "消息转化漏斗分析")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_LOG_VIEW)
   @GetMapping("/funnel")
   public YdszResponse<FunnelStatsDTO> funnel(
@@ -187,6 +209,11 @@ public class MessageStatsController {
    * @return 成本统计 VO（含各通道单条成本、发送数、总成本）
    */
   @Operation(summary = "成本看板")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_LOG_VIEW)
   @GetMapping("/cost")
   public YdszResponse<CostStatsDTO> cost(

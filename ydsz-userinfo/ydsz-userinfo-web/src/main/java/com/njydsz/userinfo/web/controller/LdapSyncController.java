@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -64,6 +66,11 @@ public class LdapSyncController {
     @AuthApiPermission(apiCodes = PermissionCodes.USERINFO_ADMIN_LDAP)
   @PostMapping
   @Operation(summary = "手动触发 LDAP 同步")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<SyncResultVO> triggerSync() {
     log.info("Manual LDAP sync triggered via API");
     currentStatus = new SyncStatusVO("RUNNING", LocalDateTime.now(), null);
@@ -99,6 +106,11 @@ public class LdapSyncController {
     @AuthApiPermission(apiCodes = PermissionCodes.USERINFO_ADMIN_LDAP)
   @GetMapping("/status")
   @Operation(summary = "查询同步状态")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<SyncStatusVO> getStatus() {
     return YdszResponse.success(currentStatus);
   }
@@ -113,6 +125,11 @@ public class LdapSyncController {
     @AuthApiPermission(apiCodes = PermissionCodes.USERINFO_ADMIN_LDAP)
   @GetMapping("/logs")
   @Operation(summary = "查询同步历史")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<SyncLogVO>> getLogs() {
     return YdszResponse.success(new ArrayList<>(syncHistory));
   }

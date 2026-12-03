@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -78,6 +80,11 @@ public class AgentMetadataController {
   @AuthApiPermission(apiCodes = PermissionCodes.AGENT_METADATA_VIEW)
   @GetMapping("/models")
   @Operation(summary = "获取可用模型列表", description = "返回当前 Agent 支持的 LLM Provider 列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<Map<String, Object>>> models() {
     List<Map<String, Object>> result = new ArrayList<>(COLLECTION_CAPACITY);
     for (String provider : llmClient.getAvailableProviders()) {
@@ -97,6 +104,11 @@ public class AgentMetadataController {
   @AuthApiPermission(apiCodes = PermissionCodes.AGENT_METADATA_VIEW)
   @GetMapping("/tools")
   @Operation(summary = "获取已注册工具列表", description = "返回工具注册中心中所有已注册工具的元数据")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<Map<String, Object>>> tools() {
     var defs = toolRegistry.getToolDefinitions();
     List<Map<String, Object>> result =

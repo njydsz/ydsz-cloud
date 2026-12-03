@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -96,6 +98,11 @@ public class RuleDslImportExportController {
   @RateLimit(resource = "literule.rule_dsl_import_export.importDsl", threshold = 50)
   @PostMapping("/import")
   @Operation(summary = "导入DSL规则", description = "将 YAML/JSON DSL 导入到规则引擎（upsert 语义，单条失败不影响整体）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> importDsl(@RequestBody Map<String, Object> request) {
     String content = (String) request.get("content");
     String format = (String) request.getOrDefault("format", "yaml");
@@ -164,6 +171,11 @@ public class RuleDslImportExportController {
    */
   @GetMapping("/export")
   @Operation(summary = "导出全部规则DSL", description = "将引擎中的规则导出为 YAML 格式的 DSL")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> exportAll(
       @RequestParam(value = "category", required = false) String category) {
     List<RuleDefinitionDTO> allRules = ruleAdminService.listAll();
@@ -195,6 +207,11 @@ public class RuleDslImportExportController {
    */
   @GetMapping("/export/{ruleCode}")
   @Operation(summary = "导出单条规则DSL", description = "将指定规则导出为 YAML 格式的 DSL")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> exportSingle(@PathVariable String ruleCode) {
     RuleDefinitionDTO def = ruleAdminService.getByCode(ruleCode);
     if (def == null) {

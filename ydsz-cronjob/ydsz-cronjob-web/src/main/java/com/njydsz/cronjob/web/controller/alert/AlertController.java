@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -81,6 +83,11 @@ public class AlertController {
    * @return 新规则 ID
    */
   @Operation(summary = "创建告警规则")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_ALERT_CREATE)
   @Idempotent(key = "ydsz:cronjob:AlertController:createRule:lock", ttlSeconds = 5)
   @Audit(
@@ -104,6 +111,11 @@ public class AlertController {
    * @return 统一响应结果
    */
   @Operation(summary = "更新告警规则")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_ALERT_UPDATE)
   @Idempotent(key = "ydsz:cronjob:AlertController:updateRule:lock", ttlSeconds = 5)
   @Audit(
@@ -128,6 +140,11 @@ public class AlertController {
    * @return 统一响应结果
    */
   @Operation(summary = "删除告警规则")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_ALERT_DELETE)
   @Idempotent(key = "ydsz:cronjob:AlertController:deleteRule:lock", ttlSeconds = 5)
   @Audit(
@@ -149,6 +166,11 @@ public class AlertController {
    * @return 告警规则详情 VO
    */
   @Operation(summary = "查询告警规则详情")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_ALERT_VIEW)
   @GetMapping("/rule/{id}")
   public YdszResponse<JobAlertRuleVO> getRuleById(@PathVariable String id) {
@@ -163,6 +185,11 @@ public class AlertController {
    * @return 告警规则列表
    */
   @Operation(summary = "查询全部告警规则")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_ALERT_VIEW)
   @GetMapping("/rules")
   public YdszResponse<List<JobAlertRuleVO>> listRules() {
@@ -179,6 +206,11 @@ public class AlertController {
    * @return 统一响应结果
    */
   @Operation(summary = "启用/禁用告警规则")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_ALERT_UPDATE)
   @Idempotent(key = "ydsz:cronjob:AlertController:toggleRule:lock", ttlSeconds = 5)
   @Audit(
@@ -203,6 +235,11 @@ public class AlertController {
    * @return 告警日志列表
    */
   @Operation(summary = "查询任务告警历史")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_ALERT_VIEW)
   @GetMapping("/logs/{jobId}")
   public YdszResponse<List<JobAlertLogVO>> queryAlertLogs(

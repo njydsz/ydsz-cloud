@@ -1,6 +1,8 @@
 package com.njydsz.userinfo.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -61,6 +63,11 @@ public class UserPreferenceController {
   @RateLimit(resource = "userinfo.UserPreference.get", threshold = 100)
   @GetMapping
   @Operation(summary = "查询当前用户偏好配置")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<UserPreferenceVO> get() {
     return YdszResponse.success(service.get(SecurityUtils.getCurrentUserId()));
   }
@@ -76,6 +83,11 @@ public class UserPreferenceController {
   @RateLimit(resource = "userinfo.UserPreference.save", threshold = 20)
   @PutMapping
   @Operation(summary = "保存当前用户偏好配置")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> save(@Valid @RequestBody UserPreferenceDTO dto) {
     return YdszResponse.success(service.save(SecurityUtils.getCurrentUserId(), dto));
   }
@@ -90,6 +102,11 @@ public class UserPreferenceController {
   @RateLimit(resource = "userinfo.UserPreference.reset", threshold = 20)
   @PostMapping("/reset")
   @Operation(summary = "重置当前用户偏好为默认值")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<UserPreferenceVO> reset() {
     return YdszResponse.success(service.reset(SecurityUtils.getCurrentUserId()));
   }

@@ -75,6 +75,7 @@ public interface FlowInstanceMapper extends BaseMapper<FlowInstance> {
    * @param currentNodeName 当前节点名称
    * @param endAt 实例结束时间（进行中传 null）
    * @param durationMs 运行耗时毫秒
+   * @param updatedBy 更新人用户 ID
    * @return 受影响行数
    */
   int updateStatus(
@@ -92,6 +93,7 @@ public interface FlowInstanceMapper extends BaseMapper<FlowInstance> {
    *
    * @param id 流程实例 ID
    * @param variable 流程变量 JSON 字符串
+   * @param updatedBy 更新人用户 ID
    * @return 受影响行数
    */
     int updateVariable(
@@ -133,6 +135,7 @@ public interface FlowInstanceMapper extends BaseMapper<FlowInstance> {
    *
    * @param id 流程实例 ID
    * @param dueAt 截止日期时间
+   * @param updatedBy 更新人用户 ID
    * @return 受影响行数
    */
   int updateDueAt(

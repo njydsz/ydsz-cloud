@@ -1,6 +1,8 @@
 package com.njydsz.cronjob.web.controller.internal;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -65,6 +67,11 @@ public class InternalCronjobApiController {
       key = "'ydsz:cronjob:internal-api:trigger:' + #jobId",
       ttlSeconds = 5)
   @Operation(summary = "立即触发定时任务")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/cronjob/{id}/trigger")
   public YdszResponse<String> trigger(@PathVariable("id") String jobId) {
     return YdszResponse.success(jobService.trigger(jobId));
@@ -84,6 +91,11 @@ public class InternalCronjobApiController {
       key = "'ydsz:cronjob:internal-api:trigger-lock:' + #jobId + ':' + #holdLock",
       ttlSeconds = 5)
   @Operation(summary = "立即触发定时任务带锁")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping(value = "/cronjob/{id}/trigger", params = "holdLock")
   public YdszResponse<String> triggerWithLock(
       @PathVariable("id") String jobId, @RequestParam("holdLock") boolean holdLock) {
@@ -103,6 +115,11 @@ public class InternalCronjobApiController {
       key = "'ydsz:cronjob:internal-api:get-job-info:' + #jobId",
       ttlSeconds = 5)
   @Operation(summary = "查询任务详情")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/cronjob/{id}")
   public YdszResponse<JobVO> getJobInfo(@PathVariable("id") String jobId) {
     return YdszResponse.success(jobService.getById(jobId));
@@ -121,6 +138,11 @@ public class InternalCronjobApiController {
       key = "'ydsz:cronjob:internal-api:pause-job:' + #jobId",
       ttlSeconds = 5)
   @Operation(summary = "暂停任务")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/cronjob/{id}/pause")
   public YdszResponse<Void> pauseJob(@PathVariable("id") String jobId) {
     jobService.pause(jobId);
@@ -140,6 +162,11 @@ public class InternalCronjobApiController {
       key = "'ydsz:cronjob:internal-api:resume-job:' + #jobId",
       ttlSeconds = 5)
   @Operation(summary = "恢复任务")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/cronjob/{id}/resume")
   public YdszResponse<Void> resumeJob(@PathVariable("id") String jobId) {
     jobService.resume(jobId);

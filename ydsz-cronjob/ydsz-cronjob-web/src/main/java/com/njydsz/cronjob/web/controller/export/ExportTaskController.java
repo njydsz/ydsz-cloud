@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -55,6 +57,11 @@ public class ExportTaskController {
    * @return 任务 ID
    */
   @Operation(summary = "提交异步导出任务")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_EXPORT_CREATE)
   @PostMapping
   public YdszResponse<String> submit(@RequestBody Map<String, Object> request) {
@@ -79,6 +86,11 @@ public class ExportTaskController {
    * @return 任务详情（含进度、下载链接）
    */
   @Operation(summary = "查询导出任务状态")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_EXPORT_VIEW)
   @GetMapping("/{id}")
   public YdszResponse<ExportTaskVO> getTask(@PathVariable String id) {
@@ -93,6 +105,11 @@ public class ExportTaskController {
    * @return 任务列表
    */
   @Operation(summary = "查询用户导出任务列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_EXPORT_VIEW)
   @GetMapping("/my")
   public YdszResponse<List<ExportTaskVO>> listMyTasks(
@@ -109,6 +126,11 @@ public class ExportTaskController {
    * @return 操作结果
    */
   @Operation(summary = "取消导出任务")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_EXPORT_DELETE)
   @DeleteMapping("/{id}")
   public YdszResponse<Boolean> cancel(@PathVariable String id) {
@@ -126,6 +148,11 @@ public class ExportTaskController {
    * @return 下载 URL
    */
   @Operation(summary = "获取导出文件下载链接")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_EXPORT_DOWNLOAD)
   @GetMapping("/{id}/download")
   public YdszResponse<String> getDownloadUrl(@PathVariable String id) {

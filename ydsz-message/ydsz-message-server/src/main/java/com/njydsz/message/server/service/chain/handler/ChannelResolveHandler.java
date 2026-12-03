@@ -47,7 +47,13 @@ public class ChannelResolveHandler implements SendHandler {
   public boolean handle(MessageItemRequestDTO request, SendContext ctx) {
     String channel = request.getChannel();
     if (!StringUtils.hasText(channel)) {
-      ctx.setErrorResult(MessageSendResultVO.fail(null, null, I18n.message("message.error.channel.required"), I18n.message("message.error.channel.required"), null));
+      ctx.setErrorResult(
+          MessageSendResultVO.fail(
+              null,
+              null,
+              I18n.message("message.error.channel.required"),
+              I18n.message("message.error.channel.required"),
+              null));
       return false;
     }
     if (!isChannelEnabled(channel)) {

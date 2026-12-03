@@ -4,6 +4,7 @@ import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
@@ -56,6 +57,11 @@ public class RuleConflictController {
    * @return 冲突规则对列表
    */
   @Operation(summary = "检测规则冲突", description = "对当前生效规则集做静态分析，返回条件重叠、严重度矛盾、优先级倒挂等冲突对列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @ApiResponse(responseCode = "200", description = "成功")
   @AuthApiPermission(apiCodes = PermissionCodes.LITERULE_CONFLICT_VIEW)
   @GetMapping("/conflicts")

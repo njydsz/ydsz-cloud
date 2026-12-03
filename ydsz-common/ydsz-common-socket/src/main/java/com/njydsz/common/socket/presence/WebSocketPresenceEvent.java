@@ -32,7 +32,9 @@ public class WebSocketPresenceEvent {
 
   /** 事件类型：ONLINE / OFFLINE */
   public enum Type {
+    /** 上线 */
     ONLINE,
+    /** 下线 */
     OFFLINE
   }
 

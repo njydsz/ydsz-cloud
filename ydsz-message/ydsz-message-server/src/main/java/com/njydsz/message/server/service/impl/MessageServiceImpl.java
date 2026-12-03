@@ -529,7 +529,12 @@ public class MessageServiceImpl implements MessageService {
     query.setPageSize(1);
     MsgLogVO logVO = msgLogRepository.findOne(query).orElse(null);
     if (logVO == null) {
-      return MessageSendResultVO.fail(null, null, I18n.message("message.error.message.not.found", new Object[]{msgId}), I18n.message("message.error.message.not.found", new Object[]{msgId}), null);
+      return MessageSendResultVO.fail(
+          null,
+          null,
+          I18n.message("message.error.message.not.found", new Object[]{msgId}),
+          I18n.message("message.error.message.not.found", new Object[]{msgId}),
+          null);
     }
     if (!MessageStatusEnum.SCHEDULED.name().equals(logVO.getStatus())) {
       String cancelErrMsg = "仅允许取消定时消息（当前状态: " + logVO.getStatus() + "）";

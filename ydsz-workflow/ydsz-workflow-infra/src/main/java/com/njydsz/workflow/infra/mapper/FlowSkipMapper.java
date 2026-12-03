@@ -71,6 +71,7 @@ public interface FlowSkipMapper extends BaseMapper<FlowSkip> {
    * 删除某定义的全部跳转
    *
    * @param definitionId 流程定义 ID
+   * @param updatedBy 更新人用户 ID
    * @return 受影响行数
    */
   int deleteByDefinitionId(

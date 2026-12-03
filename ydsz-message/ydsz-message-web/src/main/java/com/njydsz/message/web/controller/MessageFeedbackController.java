@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -94,6 +96,11 @@ public class MessageFeedbackController {
    * @return 反馈记录唯一 ID
    */
   @Operation(summary = "提交消息反馈")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Idempotent(key = "ydsz:message:feedback:submit", ttlSeconds = 5)
   @Audit(
       module = "消息反馈",
@@ -116,6 +123,11 @@ public class MessageFeedbackController {
    * @return Map，key = "userRating" / "channelRating"，value 为对应平均分（0.0 ~ 5.0）
    */
   @Operation(summary = "查询用户平均评分")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_LOG_VIEW)
   @GetMapping("/rating")
   public YdszResponse<Map<String, Double>> getAverageRating(
@@ -141,6 +153,11 @@ public class MessageFeedbackController {
    * @return 反馈分页结果（data 为 MsgFeedbackVO 列表；无匹配时 data 为空列表）
    */
   @Operation(summary = "分页查询反馈记录")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_LOG_VIEW)
   @GetMapping("/page")
   public YdszResponse<PageResponse<List<MsgFeedbackVO>>> pageFeedback(
@@ -160,6 +177,11 @@ public class MessageFeedbackController {
    * @return Map，key = "shouldReduce"，value = true 表示应降频 / false 表示正常发送
    */
   @Operation(summary = "检查用户是否需要降频")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_LOG_VIEW)
   @GetMapping("/shouldReduceFreq")
   public YdszResponse<Map<String, Boolean>> shouldReduceFrequency(@RequestParam String userId) {

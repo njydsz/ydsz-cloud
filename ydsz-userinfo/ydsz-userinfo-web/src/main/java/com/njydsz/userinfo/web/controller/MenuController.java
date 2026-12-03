@@ -3,6 +3,8 @@ package com.njydsz.userinfo.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -96,6 +98,11 @@ public class MenuController {
    */
   @GetMapping("/list")
   @Operation(summary = "查询全部菜单列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<MenuVO>> list() {
     return YdszResponse.success(service.list());
   }
@@ -111,6 +118,11 @@ public class MenuController {
    */
   @GetMapping("/tree")
   @Operation(summary = "查询菜单树形结构")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<MenuTreeVO>> tree() {
     return YdszResponse.success(service.tree());
   }
@@ -131,6 +143,11 @@ public class MenuController {
   @RateLimit(resource = "userinfo.Menu.routes", threshold = 100)
   @GetMapping("/routes")
   @Operation(summary = "查询当前用户可访问的前端动态路由", description = "按当前用户角色构建路由树，供前端注册动态路由与菜单")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<MenuRouteVO>> routes() {
     LoginUser currentUser = SecurityUtils.getCurrentUser();
     if (currentUser == null || currentUser.getRoles() == null) {
@@ -147,6 +164,11 @@ public class MenuController {
    */
   @GetMapping("/{id}")
   @Operation(summary = "根据 ID 查询菜单")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<MenuVO> getById(@PathVariable String id) {
     return YdszResponse.success(service.getById(id));
   }
@@ -172,6 +194,11 @@ public class MenuController {
   @RateLimit(resource = "userinfo.Menu.create", threshold = 50)
   @PostMapping
   @Operation(summary = "创建菜单")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<String> create(@Valid @RequestBody MenuDTO dto) {
     return YdszResponse.success(service.create(dto));
   }
@@ -197,6 +224,11 @@ public class MenuController {
   @RateLimit(resource = "userinfo.Menu.update", threshold = 50)
   @PutMapping
   @Operation(summary = "更新菜单")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> update(@Valid @RequestBody MenuDTO dto) {
     return YdszResponse.success(service.update(dto));
   }
@@ -227,6 +259,11 @@ public class MenuController {
   @Idempotent(key = "ydsz:userinfo:MenuController:remove:lock", ttlSeconds = 5)
   @DeleteMapping("/{id}")
   @Operation(summary = "删除菜单")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> remove(@PathVariable String id) {
     return YdszResponse.success(service.removeById(id));
   }

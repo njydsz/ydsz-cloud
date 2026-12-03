@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Objects;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -73,6 +75,11 @@ public class MemoryController {
   @GetMapping("/{conversationId}")
   @AuthApiPermission(apiCodes = PermissionCodes.AGENT_CHAT)
   @Operation(summary = "加载对话记忆", description = "按对话 ID 加载历史消息，支持滑动窗口限制返回数量")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<MemoryVO>> loadMemory(
       @PathVariable("conversationId") String conversationId,
           @RequestParam(value = "maxMessages", defaultValue = "50") @Min(1) @Max(200) int maxMessages) {
@@ -92,6 +99,11 @@ public class MemoryController {
   @PostMapping("/{conversationId}")
   @AuthApiPermission(apiCodes = PermissionCodes.AGENT_CHAT)
   @Operation(summary = "写入对话记忆", description = "向指定对话写入单条消息记忆")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Void> saveMemory(
       @PathVariable("conversationId") String conversationId, @Valid @RequestBody SaveMemoryRequest request) {
     MessageRole role = MessageRole.fromApiValue(request.getRole());
@@ -119,6 +131,11 @@ public class MemoryController {
   @DeleteMapping("/{conversationId}")
   @AuthApiPermission(apiCodes = PermissionCodes.AGENT_CHAT)
   @Operation(summary = "清除对话记忆", description = "清除指定对话的全部历史记忆")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Void> clearMemory(@PathVariable("conversationId") String conversationId) {
     conversationMemory.clear(conversationId);
     log.info("清除对话记忆: conversationId={}", conversationId);
@@ -134,6 +151,11 @@ public class MemoryController {
   @GetMapping("/{conversationId}/count")
   @AuthApiPermission(apiCodes = PermissionCodes.AGENT_CHAT)
   @Operation(summary = "获取消息数量", description = "获取指定对话的消息总条数")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Long> countMessages(@PathVariable("conversationId") String conversationId) {
     long count = conversationMemory.count(conversationId);
     log.debug("查询对话消息数量: conversationId={}, count={}", conversationId, count);
@@ -165,6 +187,11 @@ public class MemoryController {
   @PostMapping("/{conversationId}/consolidate")
   @AuthApiPermission(apiCodes = PermissionCodes.AGENT_EXECUTE)
   @Operation(summary = "触发记忆整合", description = "提取对话中有价值的事实并刷新用户画像")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Void> consolidate(
       @PathVariable("conversationId") String conversationId,
       @Valid @RequestBody ConsolidateMemoryRequest request) {

@@ -50,6 +50,8 @@ public class DefaultToolRegistry implements ToolRegistry {
 
   /**
    * 构造工具注册中心（使用默认 30 秒超时）。
+   *
+   * @param i18nMessages 国际化消息工具（用于解析工具相关提示文案）
    */
   public DefaultToolRegistry(I18nMessages i18nMessages) {
     this(DEFAULT_TOOL_TIMEOUT_SECONDS, i18nMessages);

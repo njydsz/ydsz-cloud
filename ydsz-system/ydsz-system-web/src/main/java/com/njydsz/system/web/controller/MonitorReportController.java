@@ -1,6 +1,8 @@
 package com.njydsz.system.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -67,6 +69,11 @@ public class MonitorReportController {
    * @return 统一响应体，成功时 data 为空
    */
   @Operation(summary = "接收前端错误批量上报")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/monitor/error")
   public YdszResponse<Void> reportErrors(@Valid @RequestBody MonitorErrorBatchDTO batch) {
     monitorReportService.recordErrors(batch);
@@ -84,6 +91,11 @@ public class MonitorReportController {
    * @return 统一响应体，成功时 data 为空
    */
   @Operation(summary = "接收前端Web Vitals批量上报")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/monitor/web-vitals")
   public YdszResponse<Void> reportWebVitals(
       @Valid @RequestBody MonitorWebVitalBatchDTO batch,
@@ -111,6 +123,11 @@ public class MonitorReportController {
    * @return 统一响应体，成功时 data 为对象存储返回的可访问 URL
    */
   @Operation(summary = "接收sourcemap文件上传")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping({"/v1/monitor/sourcemaps", "/monitor/sourcemaps"})
   public YdszResponse<String> uploadSourcemap(
       @RequestParam("release") String release,

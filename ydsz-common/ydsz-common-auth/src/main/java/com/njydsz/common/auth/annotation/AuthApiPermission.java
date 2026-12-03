@@ -44,9 +44,10 @@ import java.lang.annotation.Target;
  *   <li>示例：{@code sys:user:*} 可匹配 {@code sys:user:add}、{@code sys:user:delete} 等
  * </ul>
  *
+ * <p><b>说明：</b>行/列数据权限统一由 ydsz-common-jdbc 处理；本注解（AuthApiPermission）不会被移除。
+ *
  * @author ydsz-team
  * @since 26.10.01
- * @apiNote 行/列数据权限统一由 ydsz-common-jdbc 处理；本注解（AuthApiPermission）不会被移除。
  */
 @Inherited
 @Target({ElementType.TYPE, ElementType.METHOD})

@@ -3,6 +3,8 @@ package com.njydsz.generator.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -51,6 +53,11 @@ public class HistoryController {
    * @return 历史任务列表，按生成时间倒序排列
    */
   @Operation(summary = "查询最近生成历史列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping
   public YdszResponse<List<GenHistory>> listRecent(
       @RequestParam(defaultValue = "20") int limit) {
@@ -67,6 +74,11 @@ public class HistoryController {
    *         fileCount、successCount、datasource 等详细信息
    */
   @Operation(summary = "查询生成历史详情")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/{id}")
   public YdszResponse<GenHistory> getById(@PathVariable String id) {
     return YdszResponse.success(historyService.getById(id));
@@ -83,6 +95,11 @@ public class HistoryController {
    *         generateStatus（生成状态：SUCCESS/SKIPPED/FAILED）
    */
   @Operation(summary = "查询生成任务的文件明细")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/{id}/files")
   public YdszResponse<List<GenHistoryFile>> listFiles(@PathVariable String id) {
     return YdszResponse.success(historyService.listFiles(id));
@@ -99,6 +116,11 @@ public class HistoryController {
    * @return 操作结果，成功时 data 为 null
    */
   @Operation(summary = "回滚指定的生成任务")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/{id}/rollback")
   @Audit(module = "生成历史", action = AuditAction.OTHER, content = "'回滚生成历史:' + #id")
   public YdszResponse<Void> rollback(@PathVariable String id) {
@@ -116,6 +138,11 @@ public class HistoryController {
    * @return 操作结果，成功时 data 为 null
    */
   @Operation(summary = "删除生成历史")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @DeleteMapping("/{id}")
   @Audit(module = "生成历史", action = AuditAction.DELETE, content = "'删除生成历史:' + #id")
   public YdszResponse<Void> delete(@PathVariable String id) {

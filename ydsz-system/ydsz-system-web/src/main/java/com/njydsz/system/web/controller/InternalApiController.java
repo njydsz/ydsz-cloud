@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -83,6 +85,11 @@ public class InternalApiController {
   @RateLimit(resource = "system.internalapi.getConfig", threshold = 50)
   @Idempotent(key = "'ydsz:system:internal-api:get-config:' + #request.key", ttlSeconds = 5)
   @Operation(summary = "按配置键查询配置值")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/config/get")
   public YdszResponse<String> getConfig(@Valid @RequestBody ConfigGetRequest request) {
     return YdszResponse.success(configService.getConfigValue(request.getKey()));
@@ -103,6 +110,11 @@ public class InternalApiController {
       key = "'ydsz:system:internal-api:get-dict-item:' + #request.typeCode + ':' + #request.itemCode",
       ttlSeconds = 5)
   @Operation(summary = "按类型和编码查询字典项展示值")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/dict/item")
   public YdszResponse<String> getDictItem(@Valid @RequestBody DictItemGetRequest request) {
     DictItemVO vo =
@@ -123,6 +135,11 @@ public class InternalApiController {
   @RateLimit(resource = "system.internalapi.listDictItems", threshold = 50)
   @Idempotent(key = "'ydsz:system:internal-api:list-dict-items:' + #request.typeCode", ttlSeconds = 5)
   @Operation(summary = "按类型编码查询启用的字典项列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/dict/list")
   public YdszResponse<List<String>> listDictItems(@Valid @RequestBody DictListRequest request) {
     List<DictItemVO> items = dictItemService.listEnabledByTypeCode(request.getTypeCode());
@@ -151,6 +168,11 @@ public class InternalApiController {
           "'ydsz:system:internal-api:validate-client:' + #request.appKey + ':' + #request.appSecret.hashCode()",
       ttlSeconds = 5)
   @Operation(summary = "校验应用密钥")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/app/validate")
   public YdszResponse<Boolean> validateClient(@Valid @RequestBody AppValidateRequest request) {
     return YdszResponse.success(

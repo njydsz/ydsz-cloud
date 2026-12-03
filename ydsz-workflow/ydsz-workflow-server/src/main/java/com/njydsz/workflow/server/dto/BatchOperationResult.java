@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
  * <p>统一封装所有批量操作的执行结果（批量通过、批量驳回、批量转办、批量催办等）。
  * 结构固定为 totalCount / successCount / failCount + 失败详情列表 + 耗时。
  *
- * <p><b>响应标准化约定（P0-7）：所有批量操作 API 返回此结构或其子类的 data 字段，
+ * <p><b>响应标准化约定（P0-7）：</b>所有批量操作 API 返回此结构或其子类的 data 字段。
  *
  * <pre>{@code
  * {
@@ -60,7 +60,11 @@ public class BatchOperationResult implements Serializable {
   /** 操作耗时（毫秒） */
   private long durationMs;
 
-  /** 是否全部成功（计算属性：failCount == 0） */
+  /**
+   * 判断是否全部成功（计算属性：failCount == 0）。
+   *
+   * @return true=无失败项；false=存在失败项
+   */
   public boolean isAllSuccess() {
     return failCount == 0;
   }

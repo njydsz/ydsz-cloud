@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -53,6 +55,11 @@ public class FlowEfficiencyController {
    */
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_INSTANCE_VIEW)
   @Operation(summary = "审批效率统计")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/efficiency/stats")
   public YdszResponse<FlowEfficiencyStatsVO> efficiencyStats(
       @RequestParam(required = false) String startTime,
@@ -70,6 +77,11 @@ public class FlowEfficiencyController {
    */
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_INSTANCE_VIEW)
   @Operation(summary = "节点瓶颈排名")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/efficiency/bottleneck")
   public YdszResponse<List<FlowBottleneckVO>> bottleneckRanking(
       @RequestParam(required = false) String flowCode,
@@ -88,6 +100,11 @@ public class FlowEfficiencyController {
    */
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_INSTANCE_VIEW)
   @Operation(summary = "审批人效率排名")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/efficiency/approverRanking")
   public YdszResponse<List<FlowApproverEfficiencyVO>> approverRanking(
       @RequestParam(required = false) String startTime,
@@ -108,6 +125,11 @@ public class FlowEfficiencyController {
    */
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_INSTANCE_VIEW)
   @Operation(summary = "审批趋势")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/efficiency/trend")
   public YdszResponse<List<FlowTrendVO>> approvalTrend(
       @RequestParam(defaultValue = "DAY") String interval,
@@ -127,6 +149,11 @@ public class FlowEfficiencyController {
    */
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_INSTANCE_VIEW)
   @Operation(summary = "流程健康度综合评分")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/efficiency/healthScore")
   public YdszResponse<Map<String, Object>> healthScore(
       @RequestParam(required = false) String startTime,

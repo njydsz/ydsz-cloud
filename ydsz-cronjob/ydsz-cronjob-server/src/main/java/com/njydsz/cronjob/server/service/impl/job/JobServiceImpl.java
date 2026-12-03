@@ -1084,13 +1084,11 @@ public class JobServiceImpl implements JobService, ApplicationRunner {
   }
 
   /**
-   * 分页查询任务
+   * 分页查询任务。
    *
-   * @param page 页码
-   * @param size 每页条数
-   * @param keyword 关键字（任务名/KEY/处理器，可选）
-   * @param status 状态过滤（可选）
-   * @param group 分组过滤（可选）
+   * <p>筛选条件（关键字/状态/分组）与分页参数均由 {@link JobQuery} 承载。
+   *
+   * @param query 分页查询参数对象
    * @return 任务分页数据
    */
   @Override
@@ -1102,12 +1100,11 @@ public class JobServiceImpl implements JobService, ApplicationRunner {
   }
 
   /**
-   * 分页查询执行日志
+   * 分页查询执行日志。
    *
-   * @param page 页码
-   * @param size 每页条数
-   * @param jobKey 任务 KEY 过滤（可选）
-   * @param status 状态过滤（可选）
+   * <p>筛选条件（任务 KEY/状态）与分页参数均由 {@link JobLogQuery} 承载。
+   *
+   * @param query 分页查询参数对象
    * @return 执行日志分页数据
    */
   @Override

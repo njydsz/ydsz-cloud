@@ -3,6 +3,8 @@ package com.njydsz.nextwiki.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -56,6 +58,11 @@ public class UserFavoriteController {
    * @return 统一响应结果，data 为 {@link UserFavoriteVO} 列表
    */
   @Operation(summary = "查询收藏列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping
   public YdszResponse<List<UserFavoriteVO>> listFavorites(
       @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId,
@@ -76,6 +83,11 @@ public class UserFavoriteController {
    * @return 统一响应结果，data 为收藏记录 ID（新增或已存在）
    */
   @Operation(summary = "添加收藏")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/{nodeId}")
   public YdszResponse<String> addFavorite(
       @PathVariable String nodeId,
@@ -95,6 +107,11 @@ public class UserFavoriteController {
    * @return 统一响应结果，data 为 true 表示成功移除，false 表示节点未被收藏
    */
   @Operation(summary = "取消收藏")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @DeleteMapping("/{nodeId}")
   public YdszResponse<Boolean> removeFavorite(
       @PathVariable String nodeId,
@@ -114,6 +131,11 @@ public class UserFavoriteController {
    * @return 统一响应结果，data 为 true 表示已收藏，false 表示未收藏
    */
   @Operation(summary = "检查是否已收藏")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/{nodeId}/is-favorited")
   public YdszResponse<Boolean> isFavorited(
       @PathVariable String nodeId,
@@ -135,6 +157,11 @@ public class UserFavoriteController {
    * @return 统一响应结果，data 为 true 表示更新成功
    */
   @Operation(summary = "更新收藏排序")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/{nodeId}/sort")
   public YdszResponse<Boolean> updatesort(
       @PathVariable String nodeId,
@@ -154,6 +181,11 @@ public class UserFavoriteController {
    * @return 统一响应结果，data 为收藏数量
    */
   @Operation(summary = "查询收藏数量")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/count")
   public YdszResponse<Integer> getFavoriteCount(
       @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId) {

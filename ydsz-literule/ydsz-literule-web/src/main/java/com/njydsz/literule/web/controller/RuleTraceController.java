@@ -10,6 +10,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -93,6 +95,11 @@ public class RuleTraceController {
    * @return 执行链路列表
    */
   @Operation(summary = "按traceId查询执行链路")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/traces/{traceId}")
   public YdszResponse<List<RuleExecutionTraceVO>> getTrace(@PathVariable String traceId) {
     return YdszResponse.success(ruleTraceQueryService.findByTraceId(traceId));
@@ -108,6 +115,11 @@ public class RuleTraceController {
    * @return 执行链路列表
    */
   @Operation(summary = "按规则编码查询最近链路")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/traces/rule/{ruleCode}")
   public YdszResponse<List<RuleExecutionTraceVO>> getTracesByRule(
       @PathVariable String ruleCode,
@@ -131,6 +143,11 @@ public class RuleTraceController {
       content = "'postmapping'")
   @RateLimit(resource = "literule.rule_trace.replayTrace", threshold = 50)
   @Operation(summary = "执行回放")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/traces/{traceId}/replay")
   @AuthApiPermission(apiCodes = "rule:trace:add")
   public YdszResponse<Map<String, Object>> replayTrace(@PathVariable String traceId) {
@@ -225,6 +242,11 @@ public class RuleTraceController {
       content = "'postmapping'")
   @RateLimit(resource = "literule.rule_trace.batchReplayTraces", threshold = 50)
   @Operation(summary = "批量历史数据回放")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/traces/batch-replay")
   @AuthApiPermission(apiCodes = "rule:trace:add")
   public YdszResponse<Map<String, Object>> batchReplayTraces(
@@ -345,6 +367,11 @@ boolean historicalTriggered = Boolean.TRUE.equals(trace.isTriggered());
       content = "'postmapping'")
   @RateLimit(resource = "literule.rule_trace.impactPreview", threshold = 50)
   @Operation(summary = "规则变更影响分析")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/{ruleCode}/impact-preview")
   @AuthApiPermission(apiCodes = "rule:trace:add")
   public YdszResponse<Map<String, Object>> impactPreview(
@@ -508,6 +535,11 @@ boolean historicalTriggered = Boolean.TRUE.equals(trace.isTriggered());
    * @return 最近的执行链路列表
    */
   @Operation(summary = "查询最近执行链路")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/traces")
   public YdszResponse<List<RuleExecutionTraceVO>> listRecentTraces(
       @RequestParam(defaultValue = "50") @Min(1) @Max(100) int limit) {

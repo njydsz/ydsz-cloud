@@ -4,6 +4,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -99,6 +101,11 @@ public class TemplatePreviewController {
    * @return 渲染后的 content / subject 映射；失败返回错误响应
    */
   @Operation(summary = "按模板编码预览渲染结果")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/by-code")
   public YdszResponse<Map<String, String>> previewByCode(@Valid @RequestBody PreviewRequest req) {
     if (req == null || !StringUtils.hasText(req.getTemplateCode())) {
@@ -145,6 +152,11 @@ public class TemplatePreviewController {
    * @return 渲染后的字符串；失败返回错误响应
    */
   @Operation(summary = "预览自定义模板内容")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "message.templatepreview.previewRaw", threshold = 50)
   @Idempotent(key = "ydsz:message:TemplatePreviewController:previewRaw:lock", ttlSeconds = 5)
   @PostMapping("/raw")

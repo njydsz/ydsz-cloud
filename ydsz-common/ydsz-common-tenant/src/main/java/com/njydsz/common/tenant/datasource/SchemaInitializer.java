@@ -62,7 +62,7 @@ public class SchemaInitializer {
    * <p>幂等操作：重复调用不会对已存在的 schema 重复复制表结构。
    *
    * @param schemaName 目标 schema 名称（已由 {@link TenantProperties#resolveSchemaName} 解析）
-   * @templateSchema 模板 schema（如 "public"），为 null 则只创建 schema 不复制表结构
+   * @param templateSchema 模板 schema（如 "public"），为 null 则只创建 schema 不复制表结构
    */
   public void provisionNewTenant(@Nonnull String schemaName, @Nullable String templateSchema) {
     validateSchemaMode();

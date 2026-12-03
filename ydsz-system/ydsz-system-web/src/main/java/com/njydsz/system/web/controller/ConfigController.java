@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -93,6 +95,11 @@ public class ConfigController {
    * @return 分页结果（总记录数、当前页、每页大小、数据列表）
    */
   @Operation(summary = "分页查询")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/page")
   public YdszResponse<PageResponse<List<ConfigVO>>> page(@Valid ConfigPageQuery query) {
     return YdszResponse.success(configService.page(query));
@@ -110,6 +117,11 @@ public class ConfigController {
    * @return 游标分页响应
    */
   @Operation(summary = "游标分页查询")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/cursor")
   public YdszResponse<PageResponse<List<ConfigVO>>> pageByCursor(
       @RequestParam(required = false) String configGroup,
@@ -126,6 +138,11 @@ public class ConfigController {
    * @return 配置详情；不存在时返回 null
    */
   @Operation(summary = "按 ID 查询")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/{id}")
   public YdszResponse<ConfigVO> getById(@PathVariable String id) {
     return YdszResponse.success(configService.getById(id));
@@ -148,6 +165,11 @@ public class ConfigController {
       action = AuditAction.CREATE,
       content = "'创建配置: ' + #dto.configKey")
   @Operation(summary = "创建配置")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "system.config.save", threshold = 50)
   @Idempotent(
       key = "'ydsz:system:config:save:' + T(com.njydsz.common.auth.context.AuthContextUtils).getUserId()",
@@ -177,6 +199,11 @@ public class ConfigController {
       action = AuditAction.UPDATE,
       content = "'更新配置: ' + #dto.configKey")
   @Operation(summary = "更新配置")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "system.config.update", threshold = 50)
   @Idempotent(
       key = "'ydsz:system:config:update:' + T(com.njydsz.common.auth.context.AuthContextUtils).getUserId()",
@@ -207,6 +234,11 @@ public class ConfigController {
       action = AuditAction.DELETE,
       content = "'删除配置: ' + #id")
   @Operation(summary = "删除配置")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "system.config.remove", threshold = 50)
   @Idempotent(
       key = "'ydsz:system:config:remove:' + T(com.njydsz.common.auth.context.AuthContextUtils).getUserId() + ':' + #id",
@@ -246,6 +278,11 @@ public class ConfigController {
       action = AuditAction.CREATE,
       content = "'批量创建配置: ' + #batchDTO.items.size() + ' 条'")
   @Operation(summary = "批量创建配置", description = "运营初始化场景，单次最多 500 条")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "system.config.batch", threshold = 10)
   @Idempotent(
       key = "'ydsz:system:config:batch:' + #batchDTO.items.hashCode() + ':' + T(com.njydsz.common.auth.context."
@@ -272,6 +309,11 @@ public class ConfigController {
    * @return 配置值字符串；不存在时返回 null
    */
   @Operation(summary = "按配置键查询配置值")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/key/{configKey}")
   public YdszResponse<String> getByKey(@PathVariable String configKey) {
     return YdszResponse.success(configService.getConfigValue(configKey));
@@ -288,6 +330,11 @@ public class ConfigController {
    * @return 该分组下全部配置项列表
    */
   @Operation(summary = "按配置分组批量查询")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/group/{configGroup}")
   public YdszResponse<List<ConfigVO>> getConfigsByGroup(@PathVariable String configGroup) {
     return YdszResponse.success(configService.getConfigsByGroup(configGroup));
@@ -303,6 +350,11 @@ public class ConfigController {
    * @return 全部公开配置列表
    */
   @Operation(summary = "查询所有公开配置")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/public")
   public YdszResponse<List<ConfigVO>> listPublicConfigs() {
     return YdszResponse.success(configService.listPublicConfigs());
@@ -325,6 +377,11 @@ public class ConfigController {
       action = AuditAction.EXPORT,
       content = "'导出配置: ' + #configGroup")
   @Operation(summary = "导出配置", description = "按分组导出配置为 Excel 文件")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/export")
   public void exportConfigs(
       @RequestParam(required = false) String configGroup,
@@ -362,6 +419,11 @@ public class ConfigController {
       action = AuditAction.IMPORT,
       content = "'导入配置: ' + #file.originalFilename")
   @Operation(summary = "导入配置", description = "从 Excel 文件导入配置")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "system.config.import", threshold = 5)
   @AuthApiPermission(apiCodes = "sys:config:add")
   @PostMapping("/import")

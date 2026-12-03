@@ -158,7 +158,11 @@ public class ClamAvVirusScanner implements VirusScanner {
     return enabled;
   }
 
-  /** 获取最大文件大小限制（字节） */
+  /**
+   * 获取最大文件大小限制（字节）。
+   *
+   * @return 允许扫描的最大文件字节数
+   */
   public long getMaxFileSize() {
     return maxFileSize;
   }

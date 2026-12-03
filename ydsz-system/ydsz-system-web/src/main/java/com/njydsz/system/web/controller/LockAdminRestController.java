@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
@@ -91,16 +93,68 @@ public class LockAdminRestController {
     @AuthApiPermission(apiCodes = PermissionCodes.SYSTEM_LOCK_VIEW)
   @GetMapping("/page")
   @Operation(summary = "获取活跃锁分页列表", description = "基于 Redis SCAN 渐进式遍历，支持 lockKey 模糊匹配和 owner 筛选")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<LockVO[]> page(@Valid LockPageQuery query) {
-    int pageNum = query.getPageNum() != null ? query.getPageNum() : 1;
-    int pageSize = query.getPageSize() != null ? query.getPageSize() : DEFAULT_PAGE_SIZE;
-    pageSize = Math.min(Math.max(pageSize, 1), MAX_PAGE_SIZE);
+    int pageNum = resolvePageNum(query);
+    int pageSize = resolvePageSize(query);
     int skip = (Math.max(pageNum, 1) - 1) * pageSize;
+    List<LockVO> lockList = scanLocks(resolvePattern(query), skip, pageSize);
 
-    String pattern = (query.getLockKey() != null && !query.getLockKey().isEmpty())
+    log.info(I18n.message("system.web.lock.page",
+        new Object[]{pageNum, pageSize, lockList.size()}));
+    return PageResponse.success(
+        (long) lockMetrics.getActiveLocks(),
+        (long) pageNum,
+        (long) pageSize,
+        lockList.toArray(new LockVO[0]));
+  }
+
+  /**
+   * 解析页码，缺省为 1。
+   *
+   * @param query 分页查询参数
+   * @return 页码
+   */
+  private int resolvePageNum(LockPageQuery query) {
+    return query.getPageNum() != null ? query.getPageNum() : 1;
+  }
+
+  /**
+   * 解析每页条数，并收敛到 [1, MAX_PAGE_SIZE] 区间。
+   *
+   * @param query 分页查询参数
+   * @return 每页条数
+   */
+  private int resolvePageSize(LockPageQuery query) {
+    int pageSize = query.getPageSize() != null ? query.getPageSize() : DEFAULT_PAGE_SIZE;
+    return Math.min(Math.max(pageSize, 1), MAX_PAGE_SIZE);
+  }
+
+  /**
+   * 解析 lockKey 模糊匹配模式。
+   *
+   * @param query 分页查询参数
+   * @return Redis SCAN 匹配模式
+   */
+  private String resolvePattern(LockPageQuery query) {
+    return (query.getLockKey() != null && !query.getLockKey().isEmpty())
         ? "lock:*" + query.getLockKey() + "*"
         : "lock:*";
+  }
 
+  /**
+   * 按模式扫描 Redis key 并构建当前页的锁视图列表。
+   *
+   * @param pattern Redis SCAN 匹配模式
+   * @param skip 需要跳过的记录数（由页码换算）
+   * @param pageSize 每页条数
+   * @return 当前页锁视图列表
+   */
+  private List<LockVO> scanLocks(String pattern, int skip, int pageSize) {
     List<LockVO> lockList = new ArrayList<>();
     for (int batch = 0;
         batch < MAX_PAGE_SIZE * 2 && lockList.size() < pageSize;
@@ -120,14 +174,7 @@ public class LockAdminRestController {
         lockList.add(buildLockVO(redisKey));
       }
     }
-
-    log.info(I18n.message("system.web.lock.page",
-        new Object[]{pageNum, pageSize, lockList.size()}));
-    return PageResponse.success(
-        (long) lockMetrics.getActiveLocks(),
-        (long) pageNum,
-        (long) pageSize,
-        lockList.toArray(new LockVO[0]));
+    return lockList;
   }
 
   /**
@@ -138,6 +185,11 @@ public class LockAdminRestController {
     @AuthApiPermission(apiCodes = PermissionCodes.SYSTEM_LOCK_VIEW)
   @GetMapping("/stats")
   @Operation(summary = "锁统计快照", description = "活跃数/超时数/持有者分布")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<LockStatsVO> stats() {
     LockStatsVO vo = new LockStatsVO();
     vo.setActiveLockCount(lockMetrics.getActiveLocks());
@@ -166,6 +218,11 @@ public class LockAdminRestController {
     @AuthApiPermission(apiCodes = PermissionCodes.SYSTEM_LOCK_RELEASE)
   @DeleteMapping("/{lockKey}")
   @Operation(summary = "强制释放指定锁", description = "死锁恢复运维操作")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> release(@PathVariable String lockKey) {
     String fullKey = LOCK_KEY_PREFIX + lockKey;
     boolean released = lockAdmin.forceUnlock(fullKey);

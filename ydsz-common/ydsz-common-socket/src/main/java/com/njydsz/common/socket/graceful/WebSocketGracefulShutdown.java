@@ -56,7 +56,7 @@ public class WebSocketGracefulShutdown implements SmartLifecycle {
    * 构造优雅停机处理器。
    *
    * @param pushTemplate 推送模板（用于强制排空重试队列）
-   * @param session注册表 本地会话注册表（用于关闭现存连接）
+   * @param sessionRegistry 本地会话注册表（用于关闭现存连接）
    */
   public WebSocketGracefulShutdown(
       RealtimePushTemplate pushTemplate, LocalSessionRegistry sessionRegistry) {
@@ -67,7 +67,7 @@ public class WebSocketGracefulShutdown implements SmartLifecycle {
    * 构造优雅停机处理器（自定义排空等待时间）。
    *
    * @param pushTemplate 推送模板
-   * @param session注册表 本地会话注册表
+   * @param sessionRegistry 本地会话注册表
    * @param drainTimeout 排空最大等待时长
    */
   public WebSocketGracefulShutdown(

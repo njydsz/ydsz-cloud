@@ -5,6 +5,8 @@ import java.util.Collections;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -109,6 +111,11 @@ public class InternalJobController {
    * @return 统一响应结果，data 为执行日志 ID（锁被持有或执行失败时为 null）
    */
   @Operation(summary = "接收远程派发请求并本地执行")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @IdempotentExempt("定时触发接口，无需幂等")
   @RateLimit(resource = "cronjob.internaljob.execute", threshold = 50)
   @Idempotent(key = "ydsz:cronjob:InternalJobController:execute:lock", ttlSeconds = 5)
@@ -179,6 +186,11 @@ public class InternalJobController {
    * @return 统一响应结果，data 为子任务执行结果对象（{@link ProcessResultVO}）
    */
   @Operation(summary = "接收 MapReduce 子任务远程派发并本地执行")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @IdempotentExempt("定时触发接口，无需幂等")
   @RateLimit(resource = "cronjob.internaljob.executeSubTask", threshold = 50)
   @Idempotent(key = "ydsz:cronjob:InternalJobController:executeSubTask:lock", ttlSeconds = 5)
@@ -260,6 +272,11 @@ public class InternalJobController {
    * @return 统一响应结果，data 为各分片执行日志 ID 列表（失败元素为 null）
    */
   @Operation(summary = "接收远程批量派发请求并本地逐个执行")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @IdempotentExempt("定时触发接口，无需幂等")
   @RateLimit(resource = "cronjob.internaljob.executeBatch", threshold = 50)
   @PostMapping("/executeBatch")

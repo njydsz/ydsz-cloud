@@ -54,6 +54,7 @@ public final class OrderItemsInjector {
    *
    * @param query 分页查询对象（可为 {@code null}，此时不注入）
    * @param wrapper MyBatis-Plus 查询包装器（可为 {@code null}，此时不注入）
+   * @param <T> 查询实体类型
    * @since 26.09.30
    */
   public static <T> void apply(PageQuery query, QueryWrapper<T> wrapper) {

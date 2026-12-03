@@ -3,6 +3,8 @@ package com.njydsz.message.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -62,6 +64,11 @@ public class SystemHealthController {
    * @return 统一响应结果，包含整体状态和通道摘要
    */
   @Operation(summary = "系统整体健康状态")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = "MESSAGE_LOG_VIEW")
   @GetMapping
   public YdszResponse<SystemHealthVO> getSystemHealth() {
@@ -76,6 +83,11 @@ public class SystemHealthController {
    * @return 统一响应结果，包含通道健康状态列表
    */
   @Operation(summary = "各通道详细健康状态")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = "MESSAGE_LOG_VIEW")
   @GetMapping("/channels")
   public YdszResponse<List<ChannelHealthVO>> getChannelHealths() {

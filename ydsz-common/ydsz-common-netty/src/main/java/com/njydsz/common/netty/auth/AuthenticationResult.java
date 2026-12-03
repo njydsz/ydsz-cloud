@@ -5,13 +5,8 @@ package com.njydsz.common.netty.auth;
  *
  * <p>封装认证器的返回值，包含认证是否通过（{@link #isSuccess()}）和业务标识。
  *
- * <p>使用静态工厂方法创建：
- *
- * <ul>
- *   <li>{@link #success(String)} — 认证通过
- *   <li>{@link #failed(String)} — 认证失败
- *   <li{@link #failed(String, String)} — 认证失败（含错误码）
- * </ul>
+ * <p>使用静态工厂方法创建：{@link #success(String)}（认证通过）、{@link #failed(String)}（认证失败）、
+ * {@link #failed(String, String)}（认证失败（含错误码））。
  *
  * @author ydsz-team
  * @since 26.10.01

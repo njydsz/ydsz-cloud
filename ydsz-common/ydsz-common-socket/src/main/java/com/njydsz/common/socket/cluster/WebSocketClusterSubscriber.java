@@ -46,7 +46,12 @@ public class WebSocketClusterSubscriber implements MessageListener {
   @Value("${ydsz.websocket.cluster.nodeTags:}")
   private String nodeTagsConfig;
 
-  /** 构造集群订阅者。 */
+  /**
+   * 构造集群订阅者。
+   *
+   * @param messagingTemplate STOMP 消息发送模板
+   * @param sessionRegistry 本节点会话注册表
+   */
   public WebSocketClusterSubscriber(
       SimpMessagingTemplate messagingTemplate, LocalSessionRegistry sessionRegistry) {
     this.messagingTemplate = messagingTemplate;

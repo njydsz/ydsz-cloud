@@ -1,6 +1,8 @@
 package com.njydsz.message.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -61,6 +63,11 @@ public class CanaryController {
    * @return 实验唯一标识 {@code canaryKey}，用于后续分桶查询
    */
   @Operation(summary = "创建实验")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = "MESSAGE_TEMPLATE_EDIT")
   @PostMapping("/experiment")
   public YdszResponse<String> createExperiment(
@@ -86,6 +93,11 @@ public class CanaryController {
    * @return 实验组标识：{@code CONTROL}（对照组）或 {@code VARIANT}（实验组）
    */
   @Operation(summary = "分配实验桶")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = "MESSAGE_TEMPLATE_EDIT")
   @GetMapping("/assign")
   public YdszResponse<String> assignBucket(

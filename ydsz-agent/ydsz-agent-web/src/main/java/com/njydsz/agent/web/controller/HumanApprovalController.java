@@ -3,6 +3,8 @@ package com.njydsz.agent.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -91,6 +93,11 @@ public class HumanApprovalController {
       action = AuditAction.QUERY,
       content = "'listPending'")
   @Operation(summary = "列出待审批请求")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/pending")
   public YdszResponse<List<ApprovalRequest>> listPending() {
     return YdszResponse.success(approvalService.listPending());
@@ -109,6 +116,11 @@ public class HumanApprovalController {
       action = AuditAction.QUERY,
       content = "'getApproval: ' + #id")
   @Operation(summary = "获取审批请求详情")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/{id}")
   public YdszResponse<ApprovalRequest> getApproval(@PathVariable String id) {
     ApprovalRequest request = approvalService.getApproval(id);
@@ -137,6 +149,11 @@ public class HumanApprovalController {
       content = "'approve'")
   @Idempotent(key = "ydsz:agent:HumanApprovalController:approve:lock", ttlSeconds = 5)
   @Operation(summary = "审批通过")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/{id}/approve")
   public YdszResponse<Boolean> approve(
       @PathVariable String id,
@@ -172,6 +189,11 @@ public class HumanApprovalController {
       content = "'reject'")
   @Idempotent(key = "ydsz:agent:HumanApprovalController:reject:lock", ttlSeconds = 5)
   @Operation(summary = "审批拒绝")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/{id}/reject")
   public YdszResponse<Boolean> reject(
       @PathVariable String id,

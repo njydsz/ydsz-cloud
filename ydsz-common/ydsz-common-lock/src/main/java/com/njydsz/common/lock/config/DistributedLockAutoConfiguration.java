@@ -79,8 +79,7 @@ public class DistributedLockAutoConfiguration {
    *
    * <p>业务方可实现 {@link LockEventListener} 接口并注册为 Bean， 感知锁生命周期事件（获取、释放、超时、续期失败）。
    *
-   * @param listener 业务方提供的监听器（可选）
-   * @return LockEventListener 实例
+   * @return LockEventListener 实例（默认 {@link LockEventListener#NO_OP}）
    */
   @Bean
   @ConditionalOnMissingBean

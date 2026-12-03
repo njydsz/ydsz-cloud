@@ -205,7 +205,9 @@ public class MybatisPlusConfiguration {
     MeterRegistry registry = meterRegistryProvider.getIfAvailable();
     if (registry != null) {
       SqlAstCache cache = getSqlAstCache();
-      if (cache != null) { cache.setMeterRegistry(registry); }
+      if (cache != null) {
+        cache.setMeterRegistry(registry);
+      }
       List<MeterBinder> binders = meterBindersProvider.getIfAvailable();
       if (binders != null) {
         for (MeterBinder binder : binders) {

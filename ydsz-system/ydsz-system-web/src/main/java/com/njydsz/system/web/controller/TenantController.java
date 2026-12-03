@@ -3,6 +3,8 @@ package com.njydsz.system.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -74,6 +76,11 @@ public class TenantController {
    * @return 可访问租户列表
    */
   @Operation(summary = "查询当前用户可访问的租户列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission
   @GetMapping("/accessible")
   public YdszResponse<List<TenantVO>> listAccessible() {
@@ -89,6 +96,11 @@ public class TenantController {
    * @return 分页结果
    */
   @Operation(summary = "分页查询租户列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/page")
   public YdszResponse<PageResponse<List<TenantVO>>> page(@Valid TenantPageQuery query) {
     // pageSize 服务端硬上限截断，防止深度分页 OOM
@@ -103,6 +115,11 @@ public class TenantController {
    * @return 租户详情
    */
   @Operation(summary = "按 ID 查询租户")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/{id}")
   public YdszResponse<TenantVO> getById(@PathVariable String id) {
     return YdszResponse.success(service.getById(id));
@@ -123,6 +140,11 @@ public class TenantController {
       action = AuditAction.CREATE,
       content = "'创建租户: ' + #dto.tenantCode")
   @Operation(summary = "创建租户")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "system.tenant.save", threshold = 50)
   @Idempotent(
       key = "'ydsz:system:tenant:save:' + T(com.njydsz.common.auth.context.AuthContextUtils).getUserId()",
@@ -149,6 +171,11 @@ public class TenantController {
       action = AuditAction.UPDATE,
       content = "'更新租户: ' + #dto.tenantCode")
   @Operation(summary = "更新租户")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "system.tenant.update", threshold = 50)
   @Idempotent(
       key = "'ydsz:system:tenant:update:' + T(com.njydsz.common.auth.context.AuthContextUtils).getUserId()",
@@ -174,6 +201,11 @@ public class TenantController {
       action = AuditAction.DELETE,
       content = "'删除租户: ' + #id")
   @Operation(summary = "删除租户")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "system.tenant.remove", threshold = 50)
   @Idempotent(
       key = "'ydsz:system:tenant:remove:' + T(com.njydsz.common.auth.context.AuthContextUtils).getUserId() + ':' + #id",

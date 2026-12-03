@@ -140,6 +140,7 @@ public class RuleLifecycleService {
    * @param configProvider 规则配置提供者
    * @param ruleAdminService 规则管理服务
    * @param versionRepository 版本仓库（可为 null，为 null 时不支持回滚预览）
+   * @param i18n 国际化消息
    */
   public RuleLifecycleService(
       RuleEngine ruleEngine,

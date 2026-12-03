@@ -8,6 +8,8 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -66,6 +68,11 @@ public class CodeGenController {
    *         content（渲染后的代码文本）、isConflict（目标文件是否已存在）
    */
   @Operation(summary = "预览代码生成结果")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Audit(module = "代码生成", action = AuditAction.QUERY, recordRequest = false)
   @GetMapping("/preview")
   public YdszResponse<List<CodePreviewVO>> preview(
@@ -89,6 +96,11 @@ public class CodeGenController {
    * @return zip 二进制流
    */
   @Operation(summary = "预览并下载为ZIP")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Audit(module = "代码生成", action = AuditAction.DOWNLOAD, content = "'下载代码ZIP:' + #tableName", recordRequest = false)
   @GetMapping("/preview/zip")
   public ResponseEntity<byte[]> downloadPreviewZip(
@@ -144,6 +156,11 @@ public class CodeGenController {
    *         successCount（成功数）、skipCount（跳过数）、failCount（失败数）
    */
   @Operation(summary = "正式生成代码到输出目录")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Audit(module = "代码生成", action = AuditAction.CREATE, content = "'生成代码:' + #query.tableName", recordRequest = false)
   @PostMapping("/generate")
   public YdszResponse<GenResultVO> generate(@Valid @RequestBody GenCodeGenerateQuery query) {
@@ -172,6 +189,11 @@ public class CodeGenController {
    *         successCount（成功数）、skipCount（跳过数）、failCount（失败数）
    */
   @Operation(summary = "全量生成数据源下全部表的代码")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Audit(module = "代码生成", action = AuditAction.CREATE, content = "'全量生成代码:' + #datasourceId", recordRequest = false)
   @PostMapping("/generate/all")
   public YdszResponse<GenResultVO> generateAll(

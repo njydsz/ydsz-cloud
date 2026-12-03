@@ -2,6 +2,8 @@ package com.njydsz.message.web.controller.batch;
 
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -115,6 +117,11 @@ public class BatchController {
    * @return 批次实体（含 batchId 与初始状态）
    */
   @Operation(summary = "异步批量发送消息")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NOTIF_MESSAGE_SEND)
   @Idempotent(key = "ydsz:message:batch:submit", ttlSeconds = 5)
   @Audit(
@@ -139,6 +146,11 @@ public class BatchController {
    * @return 进度 VO（含 total/success/failed/skipped/progressPercent）
    */
   @Operation(summary = "查询批次发送进度")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_LOG_VIEW)
   @GetMapping("/progress/{batchId}")
   public YdszResponse<BatchProgressDTO> getProgress(@PathVariable String batchId) {
@@ -167,6 +179,11 @@ public class BatchController {
    * @return SseEmitter 流
    */
   @Operation(summary = "SSE 订阅批次进度（支持断线重连）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_LOG_VIEW)
   @GetMapping(value = "/progress/{batchId}/sse", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
   public SseEmitter subscribeProgress(

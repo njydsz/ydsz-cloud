@@ -30,7 +30,9 @@ import com.njydsz.common.locales.config.I18nProperties;
  * @since 26.09.19
  */
 @AutoConfiguration
+// CHECKSTYLE.OFF: RegexpSinglelineJava — 字符串常量（注解类名），非代码引用
 @ConditionalOnClass(name = "org.springframework.boot.actuate.endpoint.annotation.Endpoint")
+// CHECKSTYLE.ON: RegexpSinglelineJava
 @ConditionalOnWebApplication
 @ConditionalOnBean(I18nProperties.class)
 @ConditionalOnProperty(

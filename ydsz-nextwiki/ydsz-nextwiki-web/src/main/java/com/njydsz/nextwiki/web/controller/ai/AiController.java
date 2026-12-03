@@ -3,6 +3,8 @@ package com.njydsz.nextwiki.web.controller.ai;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -69,6 +71,11 @@ public class AiController {
   @Idempotent(key = "ydsz:nextwiki:AiController:generateSummary:lock", ttlSeconds = 10)
   @PostMapping("/summary")
   @Operation(summary = "生成文件智能摘要")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_AI_SUMMARY)
   public YdszResponse<SummaryResult> generateSummary(
       @Valid @RequestBody NextwikiDto.GenerateSummaryRequest request,
@@ -87,6 +94,11 @@ public class AiController {
    */
   @GetMapping("/status")
   @Operation(summary = "查询 AI 服务状态")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_AI_STATUS)
   public YdszResponse<AiStatusResponse> getStatus() {
     AiStatusResponse response = new AiStatusResponse();

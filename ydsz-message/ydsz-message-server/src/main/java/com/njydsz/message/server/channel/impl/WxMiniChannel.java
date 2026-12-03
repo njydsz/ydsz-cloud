@@ -80,7 +80,12 @@ public class WxMiniChannel implements MessageChannel {
   @Override
   public MessageSendResultVO send(MessageItemRequestDTO request) {
     if (request.getReceiver() == null || request.getReceiver().isBlank()) {
-      return MessageSendResultVO.fail(CHANNEL_TYPE, null, I18n.message("message.error.receiver.wxmini.required"), I18n.message("message.error.receiver.wxmini.required"), null);
+      return MessageSendResultVO.fail(
+          CHANNEL_TYPE,
+          null,
+          I18n.message("message.error.receiver.wxmini.required"),
+          I18n.message("message.error.receiver.wxmini.required"),
+          null);
     }
 
     MessageProperties.WxMiniConfig config = messageProperties.getWxMini();
@@ -94,7 +99,12 @@ public class WxMiniChannel implements MessageChannel {
     try {
       String accessToken = getAccessToken(config);
       if (accessToken == null) {
-        return MessageSendResultVO.fail(CHANNEL_TYPE, null, I18n.message("message.error.wxmini.token.fetch.failed"), I18n.message("message.error.wxmini.token.fetch.failed"), null);
+        return MessageSendResultVO.fail(
+            CHANNEL_TYPE,
+            null,
+            I18n.message("message.error.wxmini.token.fetch.failed"),
+            I18n.message("message.error.wxmini.token.fetch.failed"),
+            null);
       }
 
       String url =
@@ -139,7 +149,12 @@ public class WxMiniChannel implements MessageChannel {
             request.getReceiver(),
             resultBody != null ? resultBody.get("errcode") : "N/A",
             errMsg);
-        return MessageSendResultVO.fail(CHANNEL_TYPE, null, I18n.message("message.error.wxmini.send.failed", new Object[]{errMsg}), I18n.message("message.error.wxmini.send.failed", new Object[]{errMsg}), null);
+        return MessageSendResultVO.fail(
+            CHANNEL_TYPE,
+            null,
+            I18n.message("message.error.wxmini.send.failed", new Object[]{errMsg}),
+            I18n.message("message.error.wxmini.send.failed", new Object[]{errMsg}),
+            null);
       }
     } catch (Exception e) {
       log.error(

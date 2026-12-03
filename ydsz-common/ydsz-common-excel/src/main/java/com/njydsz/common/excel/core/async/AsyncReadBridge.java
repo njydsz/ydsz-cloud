@@ -161,6 +161,7 @@ public final class AsyncReadBridge {
    * @param files 每个文件 { inputStream, class }
    * @param result 成功回调（主线程调用）
    * @param error 失败回调（主线程调用）
+   * @param <T> 每行数据的映射类型
    */
   public static <T> void readFilesConcurrently(
       List<FileInput<T>> files,
@@ -213,9 +214,15 @@ public final class AsyncReadBridge {
     });
   }
 
-  /** 文件输入封装 */
+  /**
+   * 文件输入封装。
+   *
+   * @param <T> 每行数据的映射类型
+   */
   public static final class FileInput<T> {
+    /** Excel 输入流 */
     public final InputStream is;
+    /** 每行数据的映射类型 */
     public final Class<T> clazz;
 
     public FileInput(InputStream is, Class<T> clazz) {
@@ -230,6 +237,9 @@ public final class AsyncReadBridge {
 
   /**
    * 接收两个参数的消费者（避免引入第三方库）。
+   *
+   * @param <T> 第一个参数类型
+   * @param <U> 第二个参数类型
    */
   @FunctionalInterface
   public interface BiConsumer<T, U> {

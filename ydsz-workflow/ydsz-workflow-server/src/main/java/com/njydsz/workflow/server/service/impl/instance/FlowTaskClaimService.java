@@ -37,7 +37,14 @@ public class FlowTaskClaimService {
   /** P2-3: Prometheus 指标（可能为 null：测试环境） */
   private final FlowMetrics flowMetrics;
 
-  /** 构造器注入依赖，@Lazy 打破与 FlowTaskSupport 的循环引用。 */
+  /**
+   * 构造器注入依赖，@Lazy 打破与 FlowTaskSupport 的循环引用。
+   *
+   * @param taskRepository 运行时任务仓储接口
+   * @param support 任务支撑服务（@Lazy 延迟注入）
+   * @param auditService 任务审计服务
+   * @param flowMetrics Prometheus 指标收集器（测试环境可能为 null）
+   */
   public FlowTaskClaimService(
       FlowRunTaskRepository taskRepository,
       @Lazy FlowTaskSupport support,

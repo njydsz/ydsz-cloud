@@ -3,6 +3,8 @@ package com.njydsz.userinfo.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -96,6 +98,11 @@ public class RoleController {
    */
   @GetMapping("/page")
   @Operation(summary = "分页查询角色列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<PageResponse<List<RoleVO>>> page(@Valid RolePageQuery query) {
     return YdszResponse.success(service.page(query));
   }
@@ -109,6 +116,11 @@ public class RoleController {
    */
   @GetMapping("/list")
   @Operation(summary = "查询全部角色列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<RoleVO>> list() {
     return YdszResponse.success(service.list());
   }
@@ -121,6 +133,11 @@ public class RoleController {
    */
   @GetMapping("/{id}")
   @Operation(summary = "根据 ID 查询角色")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<RoleVO> getById(@PathVariable String id) {
     return YdszResponse.success(service.getById(id));
   }
@@ -149,6 +166,11 @@ public class RoleController {
   @PostMapping
   @AuthApiPermission(apiCodes = "sys:role:add")
   @Operation(summary = "创建角色")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<String> create(@Valid @RequestBody RoleDTO dto) {
     return YdszResponse.success(service.create(dto));
   }
@@ -176,6 +198,11 @@ public class RoleController {
   @PutMapping
   @AuthApiPermission(apiCodes = "sys:role:edit")
   @Operation(summary = "更新角色")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> update(@Valid @RequestBody RoleDTO dto) {
     return YdszResponse.success(service.update(dto));
   }
@@ -209,6 +236,11 @@ public class RoleController {
   @DeleteMapping("/{id}")
   @AuthApiPermission(apiCodes = "sys:role:delete")
   @Operation(summary = "删除角色")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> remove(@PathVariable String id) {
     return YdszResponse.success(service.removeById(id));
   }
@@ -236,6 +268,11 @@ public class RoleController {
   @PostMapping("/{roleId}/permissions")
   @AuthApiPermission(apiCodes = "sys:role:add")
   @Operation(summary = "分配角色权限")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> assignPermissions(
       @PathVariable String roleId, @Valid @RequestBody AssignPermissionsDTO dto) {
     return YdszResponse.success(service.assignPermissions(roleId, dto.getPermissionIds()));
@@ -251,6 +288,11 @@ public class RoleController {
    */
   @GetMapping("/{roleId}/permissions")
   @Operation(summary = "查询角色权限 ID 列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<String>> getRolePermissions(@PathVariable String roleId) {
     return YdszResponse.success(service.getRolePermissionIds(roleId));
   }

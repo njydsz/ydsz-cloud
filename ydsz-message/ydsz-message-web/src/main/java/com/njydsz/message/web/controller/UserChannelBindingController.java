@@ -3,6 +3,8 @@ package com.njydsz.message.web.controller.config;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -100,6 +102,11 @@ public class UserChannelBindingController {
    * @return 绑定后的脱敏 VO
    */
   @Operation(summary = "新增或更新通道绑定")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NOTIF_MESSAGE_SEND)
   @Audit(
       module = "通道绑定",
@@ -121,6 +128,11 @@ public class UserChannelBindingController {
    * @return 当前用户的绑定 VO 列表（无绑定时为空列表，非 null）
    */
   @Operation(summary = "查询当前用户所有通道绑定")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NOTIF_MESSAGE_LIST)
   @GetMapping("/mine")
   public YdszResponse<List<MsgUserChannelVO>> listMine() {
@@ -137,6 +149,11 @@ public class UserChannelBindingController {
    * @return 该用户的绑定 VO 列表（无绑定时为空列表，非 null）
    */
   @Operation(summary = "按用户ID查询通道绑定")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NOTIF_MESSAGE_LIST)
   @GetMapping("/user/{userId}")
   public YdszResponse<List<MsgUserChannelVO>> listByUser(@PathVariable String userId) {
@@ -154,6 +171,11 @@ public class UserChannelBindingController {
    * @return 成功响应（无业务数据）
    */
   @Operation(summary = "删除通道绑定")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NOTIF_MESSAGE_SEND)
   @Audit(
       module = "通道绑定",

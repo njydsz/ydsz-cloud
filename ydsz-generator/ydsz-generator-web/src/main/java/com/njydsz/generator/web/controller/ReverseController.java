@@ -3,6 +3,8 @@ package com.njydsz.generator.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -52,6 +54,11 @@ public class ReverseController {
    * @return 分析报告（JSON 格式），包含生成的文件列表及状态
    */
   @Operation(summary = "反向分析单个Java源文件并生成代码")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/analyze")
   @Audit(module = "反向生成", action = AuditAction.OTHER, content = "'反向分析Java源文件'", recordRequest = false)
   public YdszResponse<String> analyze(
@@ -74,6 +81,11 @@ public class ReverseController {
    * @return 分析报告列表（JSON 格式），每项对应一个 Java 源文件的分析结果
    */
   @Operation(summary = "批量反向分析目录下所有Java源文件")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/analyze-batch")
   @Audit(module = "反向生成", action = AuditAction.OTHER, content = "'批量反向分析目录'", recordRequest = false)
   public YdszResponse<List<String>> analyzeBatch(

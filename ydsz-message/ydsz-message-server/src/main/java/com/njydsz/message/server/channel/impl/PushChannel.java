@@ -45,7 +45,12 @@ public class PushChannel implements MessageChannel {
   @Override
   public MessageSendResultVO send(MessageItemRequestDTO request) {
     if (request.getReceiver() == null || request.getReceiver().isBlank()) {
-      return MessageSendResultVO.fail(CHANNEL_TYPE, null, I18n.message("message.error.receiver.push.required"), I18n.message("message.error.receiver.push.required"), null);
+      return MessageSendResultVO.fail(
+          CHANNEL_TYPE,
+          null,
+          I18n.message("message.error.receiver.push.required"),
+          I18n.message("message.error.receiver.push.required"),
+          null);
     }
     PushProvider provider = selectProvider();
     MessageSendResultVO result = provider.send(request, null);

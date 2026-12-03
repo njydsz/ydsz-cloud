@@ -125,6 +125,7 @@ public class RuleAdminService {
    * @param eventPublisher 事件发布器
    * @param ruleDefinitionRepository 规则定义仓库（用于分页查询和搜索）
    * @param ruleVersionDiffService 版本 Diff 服务（P0-X3）
+   * @param i18n 国际化消息
    */
   public RuleAdminService(
       RuleEngine ruleEngine,

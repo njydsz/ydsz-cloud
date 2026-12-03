@@ -4,6 +4,8 @@ import java.security.SecureRandom;
 import java.util.Base64;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.Builder;
 import lombok.Data;
@@ -127,6 +129,11 @@ public class DeviceAuthorizationController {
   @PostMapping("/device_authorization")
   @RateLimit(resource = "userinfo.oauth2.device_auth", threshold = 10)
   @Operation(summary = "设备授权请求", description = "获取 device_code 和 user_code，供受限设备完成 OAuth2 授权")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<DeviceAuthorizationResponse> deviceAuthorization(
       @RequestParam("client_id") String clientId,
       @RequestParam(value = "scope", required = false) String scope) {

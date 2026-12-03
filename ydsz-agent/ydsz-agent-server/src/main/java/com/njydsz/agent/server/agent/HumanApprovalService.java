@@ -281,7 +281,11 @@ public class HumanApprovalService {
   public boolean approve(
       String approvalId, String approver, String comment, Consumer<SseEvent> eventConsumer) {
     try {
-      return SentryObservation.<Boolean>time("agent.approval.approve", null, null, () -> resolve(approvalId, ApprovalStatus.APPROVED, approver, comment, eventConsumer));
+      return SentryObservation.<Boolean>time(
+          "agent.approval.approve",
+          null,
+          null,
+          () -> resolve(approvalId, ApprovalStatus.APPROVED, approver, comment, eventConsumer));
     } catch (Throwable t) {
       throw new SysException(CoreExceptionCode.SYSTEM_ERROR, t);
     }
@@ -313,7 +317,11 @@ public class HumanApprovalService {
   public boolean reject(
       String approvalId, String approver, String comment, Consumer<SseEvent> eventConsumer) {
     try {
-      return SentryObservation.<Boolean>time("agent.approval.reject", null, null, () -> resolve(approvalId, ApprovalStatus.REJECTED, approver, comment, eventConsumer));
+      return SentryObservation.<Boolean>time(
+          "agent.approval.reject",
+          null,
+          null,
+          () -> resolve(approvalId, ApprovalStatus.REJECTED, approver, comment, eventConsumer));
     } catch (Throwable t) {
       throw new SysException(CoreExceptionCode.SYSTEM_ERROR, t);
     }

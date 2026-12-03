@@ -53,6 +53,14 @@ public class FlowTaskCompleteServiceImpl {
    * FlowTaskCreateService → FlowTaskSupport → ProjectInitiationFlowListener →
    * FlowSubProcessServiceImpl → YdszWorkflowFacade → FlowTaskServiceImpl →
    * FlowTaskBatchServiceImpl → FlowTaskCompleteServiceImpl → FlowTaskCreateService
+   *
+   * @param createService 任务创建子服务
+   * @param claimService 任务签收子服务
+   * @param passService 任务通过子服务
+   * @param rejectService 任务驳回子服务
+   * @param operateService 任务操作子服务（转办/委派/跳转/撤回）
+   * @param urgeService 任务催办子服务
+   * @param timeoutService 超时/挂起/激活/取消子服务
    */
   public FlowTaskCompleteServiceImpl(
       @Lazy FlowTaskCreateService createService,

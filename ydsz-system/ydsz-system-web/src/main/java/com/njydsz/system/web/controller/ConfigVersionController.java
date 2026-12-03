@@ -4,6 +4,8 @@ import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
@@ -73,6 +75,11 @@ public class ConfigVersionController {
    * @return 版本历史列表（可能为空）
    */
   @Operation(summary = "按配置键查询版本历史")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/{resourceKey}")
   public YdszResponse<List<EntityVersionVO>> listByResourceKey(@PathVariable String resourceKey) {
     return YdszResponse.success(
@@ -92,6 +99,11 @@ public class ConfigVersionController {
    * @return 配置版本对比结果
    */
   @Operation(summary = "对比两个配置版本的差异", description = "返回两个版本间按字段粒度的变更列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/{resourceKey}/diff")
   public YdszResponse<ConfigDiffVO> diffVersions(
       @Parameter(description = "配置键") @PathVariable @NotBlank String resourceKey,
@@ -129,6 +141,11 @@ public class ConfigVersionController {
       action = AuditAction.UPDATE,
       content = "'回滚配置: ' + #resourceKey + ' → ' + #targetVersion")
   @Operation(summary = "回滚配置到指定版本", description = "将配置回滚到历史版本，操作不可撤销")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "system.config.rollback", threshold = 10)
   @Idempotent(
       key = "'ydsz:system:ConfigVersionController:rollback:' + #resourceKey + ':' + #targetVersion",

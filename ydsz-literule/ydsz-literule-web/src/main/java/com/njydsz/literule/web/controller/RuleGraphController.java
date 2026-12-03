@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
@@ -99,6 +101,11 @@ public class RuleGraphController {
    * @return 画布对象
    */
   @Operation(summary = "查询规则的画布")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/{ruleCode}/graph")
   public YdszResponse<RuleChainGraphVO> getChainGraph(@PathVariable String ruleCode) {
     return YdszResponse.success(
@@ -123,6 +130,11 @@ public class RuleGraphController {
       content = "'postmapping'")
   @RateLimit(resource = "literule.rule_graph.saveChainGraph", threshold = 50)
   @Operation(summary = "保存或更新画布")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/{ruleCode}/graph")
   @AuthApiPermission(apiCodes = "rule:graph:add")
   public YdszResponse<Map<String, Object>> saveChainGraph(
@@ -158,6 +170,11 @@ public class RuleGraphController {
       content = "'deleteChainGraph'")
   @RateLimit(resource = "literule.rule_graph.deleteChainGraph", threshold = 50)
   @Operation(summary = "删除画布")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @DeleteMapping("/{ruleCode}/graph")
   @AuthApiPermission(apiCodes = "rule:graph:delete")
   public YdszResponse<Void> deleteChainGraph(@PathVariable String ruleCode) {
@@ -180,6 +197,11 @@ public class RuleGraphController {
       content = "'validateChainGraph'")
   @RateLimit(resource = "literule.rule_graph.validateChainGraph", threshold = 50)
   @Operation(summary = "校验画布结构")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/{ruleCode}/graph/validate")
   @AuthApiPermission(apiCodes = "rule:graph:add")
   public YdszResponse<List<RuleGraphValidator.GraphValidationIssue>> validateChainGraph(
@@ -203,6 +225,11 @@ public class RuleGraphController {
       content = "'previewExpression'")
   @RateLimit(resource = "literule.rule_graph.previewExpression", threshold = 50)
   @Operation(summary = "表达式求值预览")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/expression-preview")
   @AuthApiPermission(apiCodes = "rule:graph:add")
   public YdszResponse<ExpressionPreviewResultVO> previewExpression(
@@ -229,6 +256,11 @@ public class RuleGraphController {
       content = "'dryRunGraph'")
   @RateLimit(resource = "literule.rule_graph.dryRunGraph", threshold = 50)
   @Operation(summary = "画布Dry-run仿真")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/{ruleCode}/graph/dry-run")
   @AuthApiPermission(apiCodes = "rule:graph:add")
   public YdszResponse<List<RuleResultVO>> dryRunGraph(
@@ -247,6 +279,11 @@ public class RuleGraphController {
    * @return 失效规则编码列表
    */
   @Operation(summary = "检查画布失效规则引用")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/{ruleCode}/graph/invalid-refs")
   public YdszResponse<List<StringVO>> invalidGraphRefs(@PathVariable String ruleCode) {
     return YdszResponse.success(
@@ -265,6 +302,11 @@ public class RuleGraphController {
    * @return 函数定义列表
    */
   @Operation(summary = "获取已注册表达式函数列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/expression-functions")
   public YdszResponse<List<ExpressionFunctionDefVO>> expressionFunctions(
       @RequestParam(value = "engine", defaultValue = "all") String engine) {

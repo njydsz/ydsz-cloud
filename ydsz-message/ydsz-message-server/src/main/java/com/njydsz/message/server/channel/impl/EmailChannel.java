@@ -90,10 +90,20 @@ public class EmailChannel implements MessageChannel {
   @Override
   public MessageSendResultVO send(MessageItemRequestDTO request) {
     if (emailNotifySender == null || !emailNotifySender.isEnabled()) {
-      return MessageSendResultVO.fail(CHANNEL_TYPE, null, I18n.message("message.error.email.not.enabled"), I18n.message("message.error.email.not.enabled"), null);
+      return MessageSendResultVO.fail(
+          CHANNEL_TYPE,
+          null,
+          I18n.message("message.error.email.not.enabled"),
+          I18n.message("message.error.email.not.enabled"),
+          null);
     }
     if (request.getReceiver() == null || request.getReceiver().isBlank()) {
-      return MessageSendResultVO.fail(CHANNEL_TYPE, null, I18n.message("message.error.receiver.email.required"), I18n.message("message.error.receiver.email.required"), null);
+      return MessageSendResultVO.fail(
+          CHANNEL_TYPE,
+          null,
+          I18n.message("message.error.receiver.email.required"),
+          I18n.message("message.error.receiver.email.required"),
+          null);
     }
     try {
       return SentryObservation.<MessageSendResultVO>time("message.channel.email_send", "邮件通道发送", null, () -> {

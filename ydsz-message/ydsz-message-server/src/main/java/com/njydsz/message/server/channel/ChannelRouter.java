@@ -147,7 +147,12 @@ public class ChannelRouter {
     if (breaker != null && breaker.getState() == CircuitBreaker.State.OPEN) {
       log.warn(I18n.message("message.log.other.ChannelRouter_channel_{}_state_{}.174249"), channel, breaker.getState());
       messageMetrics.recordChannelError(channel, "CIRCUIT_BREAKER");
-      return MessageSendResultVO.fail(channel, null, I18n.message("message.error.channel.circuit.broken"), I18n.message("message.error.channel.circuit.broken"), null);
+      return MessageSendResultVO.fail(
+          channel,
+          null,
+          I18n.message("message.error.channel.circuit.broken"),
+          I18n.message("message.error.channel.circuit.broken"),
+          null);
     }
     long start = System.currentTimeMillis();
     try {

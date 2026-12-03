@@ -3,6 +3,8 @@ package com.njydsz.nextwiki.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -120,6 +122,11 @@ public class FileCommentController {
    */
   @GetMapping("/file/{fileNodeId}")
   @Operation(summary = "查询文件的评论列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_VIEW)
   public YdszResponse<List<FileCommentVO>> listComments(@PathVariable String fileNodeId) {
     return YdszResponse.success(fileCommentService.listComments(fileNodeId));
@@ -152,6 +159,11 @@ public class FileCommentController {
   @Idempotent(key = "ydsz:nextwiki:FileCommentController:addComment:lock", ttlSeconds = 5)
   @PostMapping
   @Operation(summary = "添加评论/回复")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_UPLOAD)
   public YdszResponse<FileCommentVO> addComment(
       @Valid @RequestBody AddCommentRequest request,
@@ -211,6 +223,11 @@ public class FileCommentController {
   @Idempotent(key = "ydsz:nextwiki:FileCommentController:deleteComment:lock", ttlSeconds = 5)
   @DeleteMapping("/{commentId}")
   @Operation(summary = "删除评论")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_DELETE)
   public YdszResponse<Void> deleteComment(
       @PathVariable String commentId, @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId) {
@@ -235,6 +252,11 @@ public class FileCommentController {
   @Idempotent(key = "ydsz:nextwiki:FileCommentController:resolveComment:lock", ttlSeconds = 5)
   @PostMapping("/{commentId}/resolve")
   @Operation(summary = "标记评论已解决")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_UPLOAD)
   public YdszResponse<Void> resolveComment(
       @PathVariable String commentId, @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId) {

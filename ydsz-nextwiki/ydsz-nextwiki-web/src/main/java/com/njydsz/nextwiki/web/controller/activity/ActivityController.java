@@ -3,6 +3,8 @@ package com.njydsz.nextwiki.web.controller.activity;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -58,6 +60,11 @@ public class ActivityController {
    */
   @GetMapping
   @Operation(summary = "获取活动流", description = "聚合最近访问、分享通知等事件，按时间倒序")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_VIEW)
   public YdszResponse<List<ActivityItem>> listActivities(
       @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId,

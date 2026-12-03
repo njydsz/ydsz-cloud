@@ -120,8 +120,6 @@ public class HealthScheduleConfiguration {
    * <p>仅当 {@code ydsz.auth.cross-instance-enabled=true} 时启用。
    *
    * @param rolePermissionLoader 角色权限加载器
-   * @param dataPermissionResolver 数据权限解析器
-   * @param columnPermissionResolver 列权限解析器
    * @param redisMessageListenerContainer Redis 消息监听容器
    * @return PermissionChangeCacheInvalidator 实例
    */

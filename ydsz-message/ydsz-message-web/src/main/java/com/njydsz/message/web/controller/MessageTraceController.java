@@ -3,6 +3,8 @@ package com.njydsz.message.web.controller.core;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -97,6 +99,11 @@ public class MessageTraceController {
    * @return 轨迹列表（按时间正序；消息不存在时返回空列表）
    */
   @Operation(summary = "按消息 ID 查询轨迹")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_LOG_VIEW)
   @GetMapping("/msg/{msgId}")
   public YdszResponse<List<MsgTraceVO>> getByMsgId(@PathVariable String msgId) {
@@ -112,6 +119,11 @@ public class MessageTraceController {
    * @return 轨迹列表（按时间正序；无匹配时返回空列表）
    */
   @Operation(summary = "按链路追踪 ID 查询轨迹")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_LOG_VIEW)
   @GetMapping("/trace/{traceId}")
   public YdszResponse<List<MsgTraceVO>> getByTraceId(@PathVariable String traceId) {
@@ -128,6 +140,11 @@ public class MessageTraceController {
    * @return 轨迹列表（按时间正序；无匹配时返回空列表）
    */
   @Operation(summary = "按业务类型+单据 ID 查询轨迹")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_LOG_VIEW)
   @GetMapping("/biz")
   public YdszResponse<List<MsgTraceVO>> getByBiz(

@@ -4,6 +4,8 @@ package com.njydsz.generator.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -59,6 +61,11 @@ public class TemplateController {
    * @return 全部分组列表，每个元素包含 id、name、description、isActive 等
    */
   @Operation(summary = "查询全部分组")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/groups")
   public YdszResponse<List<GenTemplateGroup>> listGroups() {
     return YdszResponse.success(groupService.listAll());
@@ -72,6 +79,11 @@ public class TemplateController {
    * @return 当前激活的分组实体；未配置时返回 null
    */
   @Operation(summary = "获取当前激活分组")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/groups/active")
   public YdszResponse<GenTemplateGroup> getActiveGroup() {
     return YdszResponse.success(groupService.getActive());
@@ -86,6 +98,11 @@ public class TemplateController {
    * @return 操作结果，成功时 data 为 null
    */
   @Operation(summary = "激活指定分组")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/groups/{id}/activate")
   @Audit(module = "模板管理", action = AuditAction.ENABLE, content = "'激活模板分组:' + #id")
   public YdszResponse<Void> activateGroup(@PathVariable String id) {
@@ -103,6 +120,11 @@ public class TemplateController {
    * @return 持久化后的分组实体
    */
   @Operation(summary = "创建模板分组")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/groups")
   @Audit(module = "模板管理", action = AuditAction.CREATE, content = "'创建模板分组:' + #group.name")
   public YdszResponse<GenTemplateGroup> createGroup(@Valid @RequestBody GenTemplateGroup group) {
@@ -119,6 +141,11 @@ public class TemplateController {
    * @return 操作结果，成功时 data 为 null
    */
   @Operation(summary = "删除模板分组")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @DeleteMapping("/groups/{id}")
   @Audit(module = "模板管理", action = AuditAction.DELETE, content = "'删除模板分组:' + #id")
   public YdszResponse<Void> deleteGroup(@PathVariable String id) {
@@ -138,6 +165,11 @@ public class TemplateController {
    * @return 模板列表，每个元素包含 id、fileName、content（Velocity 模板文本）、description 等
    */
   @Operation(summary = "查询分组下的全部模板")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/templates")
   public YdszResponse<List<GenTemplate>> listTemplates(@RequestParam String groupId) {
     return YdszResponse.success(templateService.listByGroup(groupId));
@@ -150,6 +182,11 @@ public class TemplateController {
    * @return 模板实体，包含 fileName、content（Velocity 模板语法文本）、description 等
    */
   @Operation(summary = "查询单个模板详情")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/templates/{id}")
   public YdszResponse<GenTemplate> getTemplate(@PathVariable String id) {
     return YdszResponse.success(templateService.getById(id));
@@ -166,6 +203,11 @@ public class TemplateController {
    * @return 更新后的模板实体
    */
   @Operation(summary = "更新模板内容")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/templates/update")
   @Audit(module = "模板管理", action = AuditAction.UPDATE, content = "'更新模板:' + #template.id")
   public YdszResponse<GenTemplate> updateTemplate(@Valid @RequestBody GenTemplate template) {
@@ -180,6 +222,11 @@ public class TemplateController {
    * @return 匹配的模板列表，无匹配时返回空列表
    */
   @Operation(summary = "搜索模板")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/templates/search")
   public YdszResponse<List<GenTemplate>> search(
       @RequestParam String groupId, @RequestParam String keyword) {
@@ -199,6 +246,11 @@ public class TemplateController {
    *         errorMessage（错误描述，通过时为 null）
    */
   @Operation(summary = "校验Velocity模板语法")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/templates/validate")
   public YdszResponse<TemplateValidateVO> validateTemplate(@RequestBody String content) {
     return YdszResponse.success(templateService.validateTemplate(content));
@@ -215,6 +267,11 @@ public class TemplateController {
    *         changeType（变更类型：UNCHANGED 未变更 / ADDED 新增 / REMOVED 删除）
    */
   @Operation(summary = "对比两个版本模板的diff")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/templates/diff")
   public YdszResponse<List<DiffLineVO>> diffTemplates(
       @RequestParam String oldContent, @RequestParam String newContent) {

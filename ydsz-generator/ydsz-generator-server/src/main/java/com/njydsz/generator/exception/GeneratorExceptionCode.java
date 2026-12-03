@@ -19,6 +19,7 @@ import com.njydsz.common.exception.registry.YdszExceptionCode;
 @YdszExceptionCode(module = "generator", description = "代码生成器模块异常码", since = "26.10.01")
 public enum GeneratorExceptionCode implements ExceptionCode {
 
+  /** 数据源元数据不存在 */
   DATASOURCE_NOT_FOUND("B96001", "generator.table_meta.datasource_not_found", 500, false, 0),
   // TODO: 后续异常场景按需补充
   ;

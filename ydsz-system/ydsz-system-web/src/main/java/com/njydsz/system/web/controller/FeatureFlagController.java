@@ -3,6 +3,8 @@ package com.njydsz.system.web.controller;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -54,6 +56,11 @@ public class FeatureFlagController {
   @RateLimit(resource = "system.FeatureFlag.me", threshold = 20)
   @GetMapping("/me")
   @Operation(summary = "查询当前用户可见的远程特性开关", description = "按约定过滤公开配置，返回开关名到解析值（布尔/数值/字符串）的映射")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> me() {
     return YdszResponse.success(featureFlagService.getFeatureFlags());
   }

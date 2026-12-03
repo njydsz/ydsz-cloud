@@ -3,6 +3,8 @@ package com.njydsz.system.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -103,6 +105,11 @@ public class GlobalSearchController {
       action = AuditAction.QUERY,
       content = "'跨类型搜索: ' + #request.keyword")
   @Operation(summary = "跨类型统一搜索", description = "types 可选，不传搜全部已注册实体类型；支持 keyword/page/pageSize/aggregations 等参数")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping
   public YdszResponse<SearchResponse> search(SearchRequest request) {
     fillUserContext(request);
@@ -132,6 +139,11 @@ public class GlobalSearchController {
       action = AuditAction.QUERY,
       content = "'聚合查询: type=' + #type + ', field=' + #field")
   @Operation(summary = "单字段聚合查询", description = "扁平化参数格式的聚合查询；field 为必填字段名，size 控制返回 Top N")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/aggregations")
   public YdszResponse<List<SearchAggregation>> aggregations(
       @RequestParam(required = false) String type,
@@ -171,6 +183,11 @@ public class GlobalSearchController {
       action = AuditAction.QUERY,
       content = "'搜索建议: ' + #prefix")
   @Operation(summary = "自动补全/搜索建议", description = "按前缀返回联想词列表；引擎不支持时返回空列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/suggest")
   public YdszResponse<SearchSuggestion> suggest(@RequestParam String prefix) {
     SearchSuggestion suggestion = unifiedSearchService.suggest(prefix);
@@ -198,6 +215,11 @@ public class GlobalSearchController {
       action = AuditAction.OTHER,
       content = "'点击反馈: keyword=' + #clickRequest.keyword + ', docId=' + #clickRequest.docId")
   @Operation(summary = "点击反馈回传", description = "接收搜索结果点击事件，回写到 CTR ZSet 供排序消费")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/click")
   public YdszResponse<Boolean> recordClick(@Valid @RequestBody ClickFeedbackRequest clickRequest) {
     clickFeedbackService.recordClick(
@@ -230,6 +252,11 @@ public class GlobalSearchController {
       action = AuditAction.QUERY,
       content = "'查询热门关键词: limit=' + #limit")
   @Operation(summary = "热门关键词", description = "热门搜索词排行（按搜索次数降序）；需 dashboard 权限")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/analytics/hot")
   public YdszResponse<List<HotKeyword>> hotKeywords(
       @RequestParam(defaultValue = "20") int limit) {
@@ -253,6 +280,11 @@ public class GlobalSearchController {
       action = AuditAction.QUERY,
       content = "'查询零结果关键词: limit=' + #limit")
   @Operation(summary = "零结果关键词", description = "零结果搜索词排行（按零结果次数降序）；需 dashboard 权限")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/analytics/zero")
   public YdszResponse<List<HotKeyword>> zeroResultKeywords(
       @RequestParam(defaultValue = "20") int limit) {
@@ -277,6 +309,11 @@ public class GlobalSearchController {
       action = AuditAction.QUERY,
       content = "'查询搜索概览统计'")
   @Operation(summary = "搜索概览统计", description = "总搜索量/零结果量/零结果率/去重关键词数/零结果关键词数")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/analytics/summary")
   public YdszResponse<SearchAnalyticsSummary> summary() {
     SearchAnalyticsSummary summary = searchAnalyticsService.getSummary();

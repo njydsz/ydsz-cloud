@@ -3,6 +3,8 @@ package com.njydsz.workflow.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -58,6 +60,11 @@ public class FlowDelegateAuthController {
       content = "'createDelegateAuth'")
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_DELEGATE_MANAGE)
   @Operation(summary = "创建长期授权委派")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<String> createDelegateAuth(@Valid @RequestBody FlowDelegateAuthPostDTO dto) {
     var auth = delegateAuthService.postDtoToVO(dto);
     if (auth.getOwnerUserId() == null) {
@@ -83,6 +90,11 @@ public class FlowDelegateAuthController {
       content = "'revokeDelegateAuth'")
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_DELEGATE_MANAGE)
   @Operation(summary = "撤回授权")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Void> revokeDelegateAuth(@PathVariable String id) {
     String ownerId = AuthContextUtils.getUserId();
     delegateAuthService.revoke(id, ownerId);
@@ -108,6 +120,11 @@ public class FlowDelegateAuthController {
       content = "'updateDelegateAuthStatus'")
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_DELEGATE_MANAGE)
   @Operation(summary = "启用停用授权")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Void> updateDelegateAuthStatus(
       @PathVariable String id, @RequestParam String status) {
     String operatorId = AuthContextUtils.getUserId();
@@ -123,6 +140,11 @@ public class FlowDelegateAuthController {
    */
   @GetMapping("/delegateAuth/mine")
   @Operation(summary = "查询我设置的授权列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<FlowDelegateAuthVO>> listMyDelegateAuths(
       @RequestParam(required = false) String status) {
     String ownerId = AuthContextUtils.getUserId();
@@ -139,6 +161,11 @@ public class FlowDelegateAuthController {
    */
   @GetMapping("/delegateAuth/asDelegate")
   @Operation(summary = "查询代理给我的授权列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<FlowDelegateAuthVO>> listAsDelegate(
       @RequestParam(required = false) String status) {
     String delegateUserId = AuthContextUtils.getUserId();

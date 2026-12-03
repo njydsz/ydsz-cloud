@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -33,7 +35,7 @@ import com.njydsz.common.locales.util.I18n;
 import com.njydsz.common.safe.annotation.SensitiveOperation;
 import com.njydsz.common.safe.idempotent.annotation.Idempotent;
 import com.njydsz.common.safe.ratelimit.annotation.RateLimit;
-import com.njydsz.common.web.util.ExportHelper;
+import com.njydsz.common.web.support.ExportResponseSupport;
 import com.njydsz.userinfo.domain.dto.AssignRolesDTO;
 import com.njydsz.userinfo.domain.dto.BatchUserStatusDTO;
 import com.njydsz.userinfo.domain.dto.ChangePasswordDTO;
@@ -106,6 +108,8 @@ public class UserAccountController {
   private final LoginHistoryService loginHistoryService;
   private final SensitiveVerifyService sensitiveVerifyService;
   private final UserLifecycleService lifecycleService;
+  /** 导出文件响应写入支持（统一处理 IO/未知异常） */
+  private final ExportResponseSupport exportResponseSupport;
 
   /**
    * 分页查询用户列表
@@ -120,6 +124,11 @@ public class UserAccountController {
    */
   @GetMapping("/page")
   @Operation(summary = "分页查询用户列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<PageResponse<List<UserAccountVO>>> page(@Valid UserAccountPageQuery query) {
     return YdszResponse.success(service.page(query));
   }
@@ -135,6 +144,11 @@ public class UserAccountController {
    */
   @GetMapping("/list")
   @Operation(summary = "查询全部用户列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<UserAccountVO>> list() {
     return YdszResponse.success(service.list());
   }
@@ -147,6 +161,11 @@ public class UserAccountController {
    */
   @GetMapping("/{id}")
   @Operation(summary = "根据 ID 查询用户")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<UserAccountVO> getById(@PathVariable String id) {
     return YdszResponse.success(service.getById(id));
   }
@@ -171,6 +190,11 @@ public class UserAccountController {
   @RateLimit(resource = "userinfo.UserAccount.create", threshold = 50)
   @PostMapping
   @Operation(summary = "创建用户")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = "sys:user:add")
   public YdszResponse<String> create(@Valid @RequestBody UserAccountDTO dto) {
     return YdszResponse.success(service.save(dto));
@@ -197,6 +221,11 @@ public class UserAccountController {
   @RateLimit(resource = "userinfo.UserAccount.update", threshold = 50)
   @PutMapping
   @Operation(summary = "更新用户信息")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = "sys:user:edit")
   public YdszResponse<String> update(@Valid @RequestBody UserAccountDTO dto) {
     return YdszResponse.success(service.save(dto));
@@ -223,6 +252,11 @@ public class UserAccountController {
   @Idempotent(key = "ydsz:userinfo:user:remove", ttlSeconds = 5)
   @DeleteMapping("/{id}")
   @Operation(summary = "删除用户")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = "sys:user:delete")
   public YdszResponse<Boolean> remove(@PathVariable String id) {
     return YdszResponse.success(service.removeById(id));
@@ -248,6 +282,11 @@ public class UserAccountController {
   @RateLimit(resource = "userinfo.UserAccount.changePassword", threshold = 50)
   @PostMapping("/change-password")
   @Operation(summary = "修改密码")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = "sys:user:edit")
   public YdszResponse<Boolean> changePassword(@Valid @RequestBody ChangePasswordDTO dto) {
     return YdszResponse.success(service.changePassword(dto));
@@ -270,6 +309,11 @@ public class UserAccountController {
   @Idempotent(key = "ydsz:userinfo:user:resetPassword", ttlSeconds = 5)
   @PostMapping("/reset-password")
   @Operation(summary = "重置密码（管理员）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = "sys:user:edit")
   public YdszResponse<Boolean> resetPassword(@Valid @RequestBody ResetPasswordDTO dto) {
     sensitiveVerifyService.clearVerification();
@@ -291,6 +335,11 @@ public class UserAccountController {
   @Idempotent(key = "ydsz:userinfo:user:assignRoles", ttlSeconds = 5)
   @PostMapping("/{userId}/roles")
   @Operation(summary = "分配用户角色")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = "sys:user:assign-role")
   public YdszResponse<Boolean> assignRoles(
       @PathVariable String userId, @Valid @RequestBody AssignRolesDTO dto) {
@@ -307,6 +356,11 @@ public class UserAccountController {
    */
   @GetMapping("/{userId}/roles")
   @Operation(summary = "查询用户角色 ID 列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<String>> getUserRoles(@PathVariable String userId) {
     return YdszResponse.success(service.getUserRoleIds(userId));
   }
@@ -332,6 +386,11 @@ public class UserAccountController {
   @RateLimit(resource = "userinfo.UserAccount.import", threshold = 10)
   @PostMapping("/import")
   @Operation(summary = "批量导入用户（Excel）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = "sys:user:add")
   public YdszResponse<UserImportResultDTO> importUsers(
       @RequestParam("file") MultipartFile file) {
@@ -357,20 +416,19 @@ public class UserAccountController {
    */
   @GetMapping("/import-template")
   @Operation(summary = "下载用户导入模板")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public void downloadImportTemplate(HttpServletResponse response) {
-    try {
-      byte[] templateBytes = userExcelService.getImportTemplate();
-      ExportHelper.prepareExcelDownload(response, "用户导入模板.xlsx");
-      response.getOutputStream().write(templateBytes);
-      response.getOutputStream().flush();
-    } catch (IOException e) {
-      log.warn(I18n.message("userinfo.下载导入模板IO异常.可能由客户端断开连接导致", new Object[]{e.getMessage()}));
-    } catch (Exception e) {
-      log.error(I18n.message("userinfo.下载导入模板失败"), e);
-      if (!response.isCommitted()) {
-        response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-      }
-    }
+    byte[] templateBytes = userExcelService.getImportTemplate();
+    exportResponseSupport.writeExcel(
+        response,
+        "用户导入模板.xlsx",
+        templateBytes,
+        "userinfo.下载导入模板IO异常.可能由客户端断开连接导致",
+        "userinfo.下载导入模板失败");
   }
 
   /**
@@ -389,20 +447,19 @@ public class UserAccountController {
       content = "'导出用户列表'")
   @GetMapping("/export")
   @Operation(summary = "导出用户列表（Excel）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public void exportUsers(HttpServletResponse response) {
-    try {
-      byte[] excelBytes = userExcelService.exportUsers();
-      ExportHelper.prepareExcelDownload(response, "用户列表.xlsx");
-      response.getOutputStream().write(excelBytes);
-      response.getOutputStream().flush();
-    } catch (IOException e) {
-      log.warn(I18n.message("userinfo.导出用户列表IO异常.可能由客户端断开连接导致", new Object[]{e.getMessage()}));
-    } catch (Exception e) {
-      log.error(I18n.message("userinfo.导出用户列表失败"), e);
-      if (!response.isCommitted()) {
-        response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-      }
-    }
+    byte[] excelBytes = userExcelService.exportUsers();
+    exportResponseSupport.writeExcel(
+        response,
+        "用户列表.xlsx",
+        excelBytes,
+        "userinfo.导出用户列表IO异常.可能由客户端断开连接导致",
+        "userinfo.导出用户列表失败");
   }
 
   /**
@@ -418,6 +475,11 @@ public class UserAccountController {
    */
   @GetMapping("/{userId}/login-history")
   @Operation(summary = "查询用户最近登录历史（安全审计）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<UserLoginHistoryVO>> getLoginHistory(
       @PathVariable String userId,
       @RequestParam(defaultValue = "20") int limit) {
@@ -443,6 +505,11 @@ public class UserAccountController {
   @RateLimit(resource = "userinfo.UserAccount.batchRemove", threshold = 30)
   @PostMapping("/batch-remove")
   @Operation(summary = "批量删除用户")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = "sys:user:delete")
   public YdszResponse<Integer> batchRemove(@Valid @RequestBody BatchUserStatusDTO dto) {
     return YdszResponse.success(service.batchRemoveByIds(dto.getIds()));
@@ -465,6 +532,11 @@ public class UserAccountController {
   @RateLimit(resource = "userinfo.UserAccount.batchEnable", threshold = 30)
   @PostMapping("/batch-enable")
   @Operation(summary = "批量启用用户")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = "sys:user:edit")
   public YdszResponse<Integer> batchEnable(@Valid @RequestBody BatchUserStatusDTO dto) {
     return YdszResponse.success(service.batchEnable(dto.getIds()));
@@ -488,6 +560,11 @@ public class UserAccountController {
   @RateLimit(resource = "userinfo.UserAccount.batchDisable", threshold = 30)
   @PostMapping("/batch-disable")
   @Operation(summary = "批量禁用用户")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = "sys:user:edit")
   public YdszResponse<Integer> batchDisable(@Valid @RequestBody BatchUserStatusDTO dto) {
     sensitiveVerifyService.clearVerification();
@@ -515,6 +592,11 @@ public class UserAccountController {
   @RateLimit(resource = "userinfo.UserAccount.suspend", threshold = 10)
   @PutMapping("/{userId}/lifecycle/suspend")
   @Operation(summary = "暂停用户账号", description = "将用户从 ENABLED 状态临时停用，可后续恢复")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = "sys:user:edit")
   public YdszResponse<String> suspend(@PathVariable String userId) {
     return YdszResponse.success(lifecycleService.suspend(userId).name());
@@ -537,6 +619,11 @@ public class UserAccountController {
   @RateLimit(resource = "userinfo.UserAccount.resume", threshold = 10)
   @PutMapping("/{userId}/lifecycle/resume")
   @Operation(summary = "恢复暂停用户", description = "将暂停状态的用户恢复到 ENABLED")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = "sys:user:edit")
   public YdszResponse<String> resume(@PathVariable String userId) {
     return YdszResponse.success(lifecycleService.resume(userId).name());
@@ -560,6 +647,11 @@ public class UserAccountController {
   @RateLimit(resource = "userinfo.UserAccount.disable", threshold = 10)
   @PutMapping("/{userId}/lifecycle/disable")
   @Operation(summary = "禁用用户账号", description = "长期禁用，后续可重新启用")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = "sys:user:edit")
   public YdszResponse<String> disable(@PathVariable String userId) {
     sensitiveVerifyService.clearVerification();
@@ -583,6 +675,11 @@ public class UserAccountController {
   @RateLimit(resource = "userinfo.UserAccount.enable", threshold = 10)
   @PutMapping("/{userId}/lifecycle/enable")
   @Operation(summary = "启用用户账号", description = "从 DISABLED 恢复到 ENABLED")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = "sys:user:edit")
   public YdszResponse<String> enable(@PathVariable String userId) {
     return YdszResponse.success(lifecycleService.enable(userId).name());
@@ -606,6 +703,11 @@ public class UserAccountController {
   @RateLimit(resource = "userinfo.UserAccount.resign", threshold = 5)
   @PutMapping("/{userId}/lifecycle/resign")
   @Operation(summary = "账号离职处理", description = "终态操作，永久不可再激活")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = "sys:user:delete")
   public YdszResponse<String> resign(@PathVariable String userId) {
     sensitiveVerifyService.clearVerification();
@@ -631,6 +733,11 @@ public class UserAccountController {
    */
   @PostMapping("/sensitive-verify")
   @Operation(summary = "敏感操作二次认证")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> sensitiveVerify(@Valid @RequestBody SensitiveVerifyDTO dto) {
     sensitiveVerifyService.verify(dto.getPassword());
     return YdszResponse.success(true);

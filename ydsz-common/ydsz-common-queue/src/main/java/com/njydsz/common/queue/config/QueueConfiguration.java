@@ -141,7 +141,7 @@ public class QueueConfiguration {
    * <p><b>线程池管理规范：</b> 本方法仅在 ydsz-common-thread 未提供 {@code queueConsumerExecutor} Bean 时生效。
    * 生产环境推荐通过 ydsz-common-thread 配置消费者线程池，获得监控、热更新、上下文传播能力。
    *
-   * @param queueProperties 队列配置属性
+   * @param queuePropertiesProvider 队列配置属性提供者（可为 null，此时使用默认参数）
    * @return 消费者线程池
    */
   @Bean("queueConsumerExecutor")

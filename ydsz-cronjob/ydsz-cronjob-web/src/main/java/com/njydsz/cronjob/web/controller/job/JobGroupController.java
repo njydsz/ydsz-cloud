@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -105,6 +107,11 @@ public class JobGroupController {
    * @return 统一响应结果，包含任务分页数据（JobVO 含基础任务字段）
    */
   @Operation(summary = "按分组分页查询任务")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_VIEW)
   @GetMapping("/{jobGroup}/page")
   public YdszResponse<PageResponse<List<JobVO>>> pageByGroup(
@@ -128,6 +135,11 @@ public class JobGroupController {
    * @return 统一响应结果，包含成功暂停的任务数量（int）
    */
   @Operation(summary = "按分组批量暂停任务")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_UPDATE)
   @Audit(
       module = "任务分组",
@@ -163,6 +175,11 @@ public class JobGroupController {
    * @return 统一响应结果，包含成功恢复的任务数量
    */
   @Operation(summary = "按分组批量恢复任务")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_UPDATE)
   @Audit(
       module = "任务分组",
@@ -199,6 +216,11 @@ public class JobGroupController {
    * @return 统一响应结果，包含成功触发的任务数量
    */
   @Operation(summary = "按分组批量触发任务")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_TRIGGER)
   @Audit(
       module = "任务分组",
@@ -232,6 +254,11 @@ public class JobGroupController {
    * @return 统一响应结果，包含分组统计列表（每项含 {@code jobGroup} / {@code jobCount} 字段）
    */
   @Operation(summary = "查询所有任务分组统计")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_VIEW)
   @GetMapping("/stats")
   public YdszResponse<List<Map<String, Object>>> groupStats() {

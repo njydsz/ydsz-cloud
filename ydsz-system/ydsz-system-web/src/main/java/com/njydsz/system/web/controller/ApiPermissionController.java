@@ -3,6 +3,8 @@ package com.njydsz.system.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -60,6 +62,11 @@ public class ApiPermissionController {
    * @return 分页结果
    */
   @Operation(summary = "分页查询")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/page")
   public YdszResponse<PageResponse<List<ApiPermissionVO>>> page(@Valid ApiPermissionQuery query) {
     return YdszResponse.success(apiPermissionService.page(query));
@@ -72,6 +79,11 @@ public class ApiPermissionController {
    * @return 接口权限详情；不存在时返回 null
    */
   @Operation(summary = "按 ID 查询")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/{id}")
   public YdszResponse<ApiPermissionVO> getById(@PathVariable String id) {
     return YdszResponse.success(apiPermissionService.getById(id));
@@ -88,6 +100,11 @@ public class ApiPermissionController {
    * @return 新注册的接口数量
    */
   @Operation(summary = "触发重新扫描", description = "重新扫描 @AuthApiPermission 注解注册接口权限")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/scan")
   @AuthApiPermission(apiCodes = "sys:permission:api-scan")
   public YdszResponse<Integer> triggerScan() {
@@ -101,6 +118,11 @@ public class ApiPermissionController {
    * @return 是否成功
    */
   @Operation(summary = "启用接口权限")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/{id}/enable")
   @AuthApiPermission(apiCodes = "sys:permission:api-edit")
   public YdszResponse<Boolean> enable(@PathVariable String id) {
@@ -114,6 +136,11 @@ public class ApiPermissionController {
    * @return 是否成功
    */
   @Operation(summary = "禁用接口权限")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/{id}/disable")
   @AuthApiPermission(apiCodes = "sys:permission:api-edit")
   public YdszResponse<Boolean> disable(@PathVariable String id) {
@@ -127,6 +154,11 @@ public class ApiPermissionController {
    * @return 是否成功
    */
   @Operation(summary = "删除接口权限", description = "逻辑删除（设置 is_deleted=1）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @DeleteMapping("/{id}")
   @AuthApiPermission(apiCodes = "sys:permission:api-delete")
   public YdszResponse<Boolean> remove(@PathVariable String id) {

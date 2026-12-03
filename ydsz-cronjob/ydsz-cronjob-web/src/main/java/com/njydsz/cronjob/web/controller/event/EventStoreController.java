@@ -3,6 +3,8 @@ package com.njydsz.cronjob.web.controller.event;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -50,6 +52,11 @@ public class EventStoreController {
    * @return 事件列表
    */
   @Operation(summary = "查询任务事件流")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_VIEW)
   @GetMapping("/job/{jobId}")
   public YdszResponse<List<JobEvent>> getJobEventStream(@PathVariable String jobId) {
@@ -63,6 +70,11 @@ public class EventStoreController {
    * @return 分页事件列表
    */
   @Operation(summary = "按类型分页查询事件")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_VIEW)
   @GetMapping("/page")
   public YdszResponse<PageResponse<List<JobEvent>>> pageByType(@Valid EventStoreQuery query) {

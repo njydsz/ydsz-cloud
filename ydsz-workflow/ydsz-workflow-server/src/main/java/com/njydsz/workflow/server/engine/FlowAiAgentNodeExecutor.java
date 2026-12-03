@@ -92,7 +92,7 @@ public class FlowAiAgentNodeExecutor {
    * 构造器注入依赖并初始化线程池。
    *
    * @param variableReplacer 变量替换器
-   * @param agentServiceClient AI Agent 服务客户端
+   * @param agentServiceClientProvider AI Agent 服务客户端提供器（agent-api 不在 classpath 时可为空）
    */
   public FlowAiAgentNodeExecutor(FlowVariableReplacer variableReplacer,
       ObjectProvider<AgentServiceClient> agentServiceClientProvider) {

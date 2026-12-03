@@ -3,6 +3,8 @@ package com.njydsz.literule.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
@@ -103,6 +105,11 @@ public class RuleDependencyController {
       content = "'addDependency'")
   @RateLimit(resource = "literule.rule_dependency.addDependency", threshold = 50)
   @Operation(summary = "添加规则依赖")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/{ruleCode}/dependencies")
   @AuthApiPermission(apiCodes = "rule:dependency:add")
   public YdszResponse<RuleDependencyVO> addDependency(
@@ -135,6 +142,11 @@ public class RuleDependencyController {
       content = "'removeDependency'")
   @RateLimit(resource = "literule.rule_dependency.removeDependency", threshold = 50)
   @Operation(summary = "删除规则依赖")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @DeleteMapping("/{ruleCode}/dependencies/{dependsOnRuleCode}")
   @AuthApiPermission(apiCodes = "rule:dependency:delete")
   public YdszResponse<Void> removeDependency(
@@ -150,6 +162,11 @@ public class RuleDependencyController {
    * @return 正向依赖列表
    */
   @Operation(summary = "查询规则正向依赖")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/{ruleCode}/dependencies")
   public YdszResponse<List<RuleDependencyVO>> listDependencies(@PathVariable String ruleCode) {
     return YdszResponse.success(requireProvider().listDependencies(ruleCode));
@@ -162,6 +179,11 @@ public class RuleDependencyController {
    * @return 反向依赖列表
    */
   @Operation(summary = "查询规则反向依赖")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/{ruleCode}/dependents")
   public YdszResponse<List<RuleDependencyVO>> listDependents(@PathVariable String ruleCode) {
     return YdszResponse.success(requireProvider().listDependents(ruleCode));
@@ -176,6 +198,11 @@ public class RuleDependencyController {
    * @return 需要级联禁用的规则编码列表
    */
   @Operation(summary = "查询级联禁用影响")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/{ruleCode}/cascading-disable")
   public YdszResponse<List<StringVO>> cascadingDisable(@PathVariable String ruleCode) {
     return YdszResponse.success(

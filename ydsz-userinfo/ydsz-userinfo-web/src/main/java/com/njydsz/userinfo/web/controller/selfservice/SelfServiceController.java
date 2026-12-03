@@ -1,6 +1,8 @@
 package com.njydsz.userinfo.web.controller.selfservice;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -61,6 +63,11 @@ public class SelfServiceController {
    */
   @PostMapping("/send-verify-code")
   @Operation(summary = "发送验证码")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(
       resource = "userinfo.selfservice.sendCode",
       threshold = 3,
@@ -87,6 +94,11 @@ public class SelfServiceController {
   @Idempotent(key = "ydsz:userinfo:selfservice:register:#{#dto.username}", ttlSeconds = 10)
   @PostMapping("/register")
   @Operation(summary = "自助注册")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(
       resource = "userinfo.selfservice.register",
       threshold = 3,
@@ -115,6 +127,11 @@ public class SelfServiceController {
       ttlSeconds = 10)
   @PostMapping("/forgot-password")
   @Operation(summary = "找回密码")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(
       resource = "userinfo.selfservice.forgotPassword",
       threshold = 3,
@@ -143,6 +160,11 @@ public class SelfServiceController {
       ttlSeconds = 10)
   @PostMapping("/unlock")
   @Operation(summary = "账号自助解锁")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(
       resource = "userinfo.selfservice.unlock",
       threshold = 3,

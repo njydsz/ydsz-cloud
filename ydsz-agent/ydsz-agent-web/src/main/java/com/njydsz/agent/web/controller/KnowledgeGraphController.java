@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.extern.slf4j.Slf4j;
@@ -117,6 +119,11 @@ public class KnowledgeGraphController {
       content = "'ingest'")
   @Idempotent(key = "ydsz:agent:KnowledgeGraphController:ingest:lock", ttlSeconds = 10)
   @Operation(summary = "摄入文档到知识图谱")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/ingest")
   public YdszResponse<Map<String, Object>> ingest(@RequestBody Map<String, String> request) {
     String docId = request.get("docId");
@@ -161,6 +168,11 @@ public class KnowledgeGraphController {
       action = AuditAction.QUERY,
       content = "'searchEntities'")
   @Operation(summary = "按名称搜索实体")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/entity/search")
   public YdszResponse<List<EntityVO>> searchEntities(
       @RequestParam("query") String query,
@@ -193,6 +205,11 @@ public class KnowledgeGraphController {
       action = AuditAction.QUERY,
       content = "'querySubgraph'")
   @Operation(summary = "查询实体N跳子图")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/entity/{entityId}/subgraph")
   public YdszResponse<SubGraphVO> querySubgraph(
       @PathVariable String entityId,
@@ -227,6 +244,11 @@ public class KnowledgeGraphController {
       action = AuditAction.QUERY,
       content = "'queryRelations'")
   @Operation(summary = "查询实体的关系边")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/entity/{entityId}/relations")
   public YdszResponse<List<RelationVO>> queryRelations(@PathVariable String entityId) {
     log.info("[KG-API] 查询关系: entityId={}", entityId);
@@ -253,6 +275,11 @@ public class KnowledgeGraphController {
       action = AuditAction.QUERY,
       content = "'stats'")
   @Operation(summary = "获取图谱统计信息")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/stats")
   public YdszResponse<Map<String, Long>> stats() {
     return YdszResponse.success(knowledgeGraphService.getStats());

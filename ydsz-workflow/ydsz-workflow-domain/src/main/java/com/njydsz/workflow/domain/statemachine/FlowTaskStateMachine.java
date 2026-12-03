@@ -106,7 +106,11 @@ public class FlowTaskStateMachine {
    */
   public boolean validateTransition(FlowTaskStatus current, FlowTaskStatus target) {
     if (current == null || target == null) {
-      throw new WorkflowException("workflow.validation.transition_params_required", I18n.message("workflow.validation.transition_params_required", new Object[]{current, target}));
+      throw new WorkflowException(
+          "workflow.validation.transition_params_required",
+          I18n.message(
+              "workflow.validation.transition_params_required",
+              new Object[] {current, target}));
     }
     if (current == target) {
       log.debug(I18n.message("workflow.statemachine.task.state.unchanged", new Object[]{current}));
@@ -132,7 +136,11 @@ public class FlowTaskStateMachine {
    */
   public void requireTransition(FlowTaskStatus current, FlowTaskStatus target) {
     if (current == null || target == null) {
-      throw new WorkflowException("workflow.validation.transition_params_required", I18n.message("workflow.validation.transition_params_required", new Object[]{current, target}));
+      throw new WorkflowException(
+          "workflow.validation.transition_params_required",
+          I18n.message(
+              "workflow.validation.transition_params_required",
+              new Object[] {current, target}));
     }
     if (!validateTransition(current, target)) {
       throw new WorkflowException(WorkflowExceptionCode.ILLEGAL_STATE_TRANSITION, current.name() + " -> " + target.name());

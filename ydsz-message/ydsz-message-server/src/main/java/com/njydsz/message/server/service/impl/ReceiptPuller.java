@@ -29,10 +29,12 @@ import com.njydsz.message.server.service.core.MessageLogService;
 /**
  * 回执闭环调度器，通过主动拉取和超时补偿两阶段补齐消息回执闭环。
  *
- * <p>阶段一（主动拉取）：扫描 status=SUCCESS AND receiptStatus=NONE AND createdAt<pullDelayMinutes 的消息，
- * 调用对应渠道 MessageChannel.queryReceipt 向服务商查询最新回执状态；
- * 阶段二（超时补偿）：对 createdAt<timeoutMinutes 仍无回执的消息标记 receiptStatus=TIMEOUT。
- * 多实例部署通过 DistributedScheduled 分布式锁保证单实例执行扫描（非阻塞，TTL 60s）。
+ * <p>阶段一（主动拉取）：扫描 status=SUCCESS AND receiptStatus=NONE AND createdAt &lt; pullDelayMinutes 的消息，
+ * 调用对应渠道 MessageChannel.queryReceipt 向服务商查询最新回执状态。
+ *
+ * <p>阶段二（超时补偿）：对 createdAt &lt; timeoutMinutes 仍无回执的消息标记 receiptStatus=TIMEOUT。
+ *
+ * <p>多实例部署通过 DistributedScheduled 分布式锁保证单实例执行扫描（非阻塞，TTL 60s）。
  *
  * @author ydsz
  * @since 26.09.24

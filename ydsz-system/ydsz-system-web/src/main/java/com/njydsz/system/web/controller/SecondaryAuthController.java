@@ -1,6 +1,8 @@
 package com.njydsz.system.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -57,6 +59,11 @@ public class SecondaryAuthController {
    */
   @PostMapping
   @Operation(summary = "发起二次身份验证", description = "验证当前用户密码，返回短期认证令牌")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<SecondaryAuthVO> verify(@RequestBody @Valid SecondaryAuthRequest body) {
     String userId = SecurityUtils.getCurrentUserId();
     SecondaryAuthVO vo = secondaryAuthService.verify(userId, body.getPassword(), body.getScene());

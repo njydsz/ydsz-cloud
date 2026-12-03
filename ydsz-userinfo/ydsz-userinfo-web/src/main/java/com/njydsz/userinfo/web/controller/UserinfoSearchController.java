@@ -4,6 +4,8 @@ import java.util.Arrays;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -103,6 +105,11 @@ public class UserinfoSearchController {
    */
   @GetMapping
   @Operation(summary = "搜索用户")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Audit(action = AuditAction.QUERY, module = "USERINFO", content = "搜索用户")
   @AuthApiPermission(apiCodes = PermissionCodes.USERINFO_SEARCH)
   public YdszResponse<SearchResponse> search(
@@ -159,6 +166,11 @@ public class UserinfoSearchController {
    */
   @PostMapping("/rebuild")
   @Operation(summary = "重建用户索引")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Audit(action = AuditAction.UPDATE, module = "USERINFO", content = "重建用户搜索索引")
   public YdszResponse<Void> rebuildIndex(
       @RequestHeader(value = AuthHeaderConstants.X_USER_ID, required = false) String userId) {

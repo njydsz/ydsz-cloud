@@ -29,6 +29,7 @@ import com.njydsz.common.tenant.config.TenantProperties;
  *
  * <p><b>使用示例：</b>
  *
+ * // CHECKSTYLE.OFF: RegexpSinglelineJava — 下方为文档中的装配示例，非真实线程池创建
  * <pre>{@code
  * &#64;Bean
  * public TaskExecutor taskExecutor(TenantContextTaskDecorator decorator) {
@@ -39,6 +40,7 @@ import com.njydsz.common.tenant.config.TenantProperties;
  *     return executor;
  * }
  * }</pre>
+ * // CHECKSTYLE.ON: RegexpSinglelineJava
  *
  * @author ydsz-team
  * @since 26.09.19

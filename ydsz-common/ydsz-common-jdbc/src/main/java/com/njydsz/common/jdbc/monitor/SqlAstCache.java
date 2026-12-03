@@ -89,8 +89,11 @@ public class SqlAstCache {
 
   /** Micrometer tag name for cache result (hit/miss). */
   public static final String METRIC_NAME = "ydsz.jdbc.sql.ast.cache";
+  /** 结果标签名（区分命中 / 未命中） */
   public static final String TAG_RESULT = "result";
+  /** 命中标签值 */
   public static final String TAG_HIT = "hit";
+  /** 未命中标签值 */
   public static final String TAG_MISS = "miss";
 
   /** 默认最大缓存条数 */

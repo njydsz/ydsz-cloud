@@ -4,6 +4,8 @@ import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -56,6 +58,11 @@ public class FrontendInitController {
    * @return 前端初始化聚合数据
    */
   @Operation(summary = "获取前端初始化数据", description = "聚合返回公开配置、默认字典、系统版本等前端启动数据")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   // P2-2: 公开接口添加限流保护（前端高频调用，防止恶意刷接口）
   @RateLimit(resource = "system.frontend.init", threshold = 100)
   @GetMapping

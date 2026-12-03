@@ -156,7 +156,9 @@ public class WebGracefulShutdownAutoConfiguration {
      */
     private boolean isSessionRedisEnabled(ApplicationContext context) {
       try {
+        // CHECKSTYLE.OFF: RegexpSinglelineJava — 字符串常量（反射探测类名），非代码引用
         Class<?> repoClass = Class.forName("org.springframework.session.SessionRepository");
+        // CHECKSTYLE.ON: RegexpSinglelineJava
         String[] names = context.getBeanNamesForType(repoClass, false, false);
         return names.length > 0;
       } catch (ClassNotFoundException e) {

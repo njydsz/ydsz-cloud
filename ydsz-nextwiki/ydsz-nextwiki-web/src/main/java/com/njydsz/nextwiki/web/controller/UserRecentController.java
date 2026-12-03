@@ -3,6 +3,8 @@ package com.njydsz.nextwiki.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -57,6 +59,11 @@ public class UserRecentController {
    * @return 最近访问视图列表
    */
   @Operation(summary = "查询用户最近访问列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping
   public YdszResponse<List<UserRecentVO>> listRecent(
       @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId,
@@ -77,6 +84,11 @@ public class UserRecentController {
    * @return 操作结果
    */
   @Operation(summary = "记录文件访问")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/{nodeId}")
   public YdszResponse<Boolean> recordAccess(
       @PathVariable String nodeId,
@@ -94,6 +106,11 @@ public class UserRecentController {
    * @return 是否成功
    */
   @Operation(summary = "清空所有最近访问记录")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @DeleteMapping
   public YdszResponse<Boolean> clearAll(
       @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId) {
@@ -110,6 +127,11 @@ public class UserRecentController {
    * @return 是否成功
    */
   @Operation(summary = "删除单条最近访问记录")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @DeleteMapping("/{nodeId}")
   public YdszResponse<Boolean> removeRecent(
       @PathVariable String nodeId,
@@ -127,6 +149,11 @@ public class UserRecentController {
    * @return 记录数量
    */
   @Operation(summary = "获取最近访问记录数量")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/count")
   public YdszResponse<Integer> getRecentCount(
       @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId) {

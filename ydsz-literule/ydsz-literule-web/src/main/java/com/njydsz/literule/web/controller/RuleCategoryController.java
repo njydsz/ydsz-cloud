@@ -4,6 +4,7 @@ import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -88,6 +89,11 @@ public class RuleCategoryController {
    * @return 规则目录树根节点
    */
   @Operation(summary = "获取规则目录树", description = "返回规则分类的树状结构，含每节点规则数与责任人列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @ApiResponse(responseCode = "200", description = "成功")
   @GetMapping("/category-tree")
   public YdszResponse<CategoryNodeVO> categoryTree() {
@@ -105,6 +111,11 @@ public class RuleCategoryController {
    * @return 规则定义列表
    */
   @Operation(summary = "按分类路径查询规则", description = "按分类路径前缀查询规则定义列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @ApiResponse(responseCode = "200", description = "成功")
   @GetMapping("/by-category-path")
   public YdszResponse<List<RuleDefinitionVO>> listByCategoryPath(
@@ -127,6 +138,11 @@ public class RuleCategoryController {
    * @return 规则定义列表
    */
   @Operation(summary = "按责任人查询规则", description = "查询指定责任人名下的全部规则定义")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @ApiResponse(responseCode = "200", description = "成功")
   @GetMapping("/by-owner")
   public YdszResponse<List<RuleDefinitionVO>> listByOwner(
@@ -158,6 +174,11 @@ public class RuleCategoryController {
       content = "'setOwner'")
   @RateLimit(resource = "literule.rule_category.setOwner", threshold = 50)
   @Operation(summary = "设置规则责任人", description = "变更指定规则的责任人，原责任人自动失去管理权限")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @ApiResponse(responseCode = "200", description = "成功")
   @PutMapping("/{ruleCode}/owner")
   @AuthApiPermission(apiCodes = "rule:category:edit")
@@ -187,6 +208,11 @@ public class RuleCategoryController {
       content = "'setCategoryPath'")
   @RateLimit(resource = "literule.rule_category.setCategoryPath", threshold = 50)
   @Operation(summary = "设置规则分类路径", description = "变更指定规则所属分类，路径采用斜杠分隔的树状结构")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @ApiResponse(responseCode = "200", description = "成功")
   @PutMapping("/{ruleCode}/category-path")
   @AuthApiPermission(apiCodes = "rule:category:edit")

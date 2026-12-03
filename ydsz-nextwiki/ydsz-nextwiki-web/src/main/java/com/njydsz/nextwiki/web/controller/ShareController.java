@@ -3,6 +3,8 @@ package com.njydsz.nextwiki.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -92,6 +94,11 @@ public class ShareController {
   @RateLimit(resource = "nextwiki.share.create", threshold = 20)
   @PostMapping
   @Operation(summary = "创建分享链接")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_SHARE_CREATE)
   public YdszResponse<ShareLinkVO> createShare(
       @Valid @RequestBody NextwikiDto.CreateShareRequest request,
@@ -141,6 +148,11 @@ public class ShareController {
   @RateLimit(resource = "nextwiki.share.verifyAccess", threshold = 50)
   @PostMapping("/verify")
   @Operation(summary = "验证分享链接访问权限")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_SHARE_VERIFY)
   public YdszResponse<ShareLinkVO> verifyAccess(
       @Valid @RequestBody NextwikiDto.VerifyShareRequest request, HttpServletRequest httpRequest) {
@@ -182,6 +194,11 @@ public class ShareController {
   @Idempotent(key = "ydsz:nextwiki:ShareController:revoke:lock", ttlSeconds = 5)
   @DeleteMapping("/{shareId}")
   @Operation(summary = "撤销分享")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_SHARE_REVOKE)
   public YdszResponse<Void> revoke(
       @PathVariable String shareId, @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId) {
@@ -198,6 +215,11 @@ public class ShareController {
    */
   @GetMapping("/my")
   @Operation(summary = "查询我的分享列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_SHARE_LIST)
   public YdszResponse<List<ShareLinkVO>> myShares(
       @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId) {
@@ -214,6 +236,11 @@ public class ShareController {
    */
   @GetMapping("/{shareId}/logs")
   @Operation(summary = "查询分享访问日志")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_SHARE_LOG_VIEW)
   public YdszResponse<List<ShareAccessLogVO>> getAccessLogs(
       @PathVariable String shareId,
@@ -231,6 +258,11 @@ public class ShareController {
    */
   @GetMapping("/{shareId}/recipients")
   @Operation(summary = "查询分享目标用户")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_SHARE_VIEW)
   public YdszResponse<List<ShareRecipientVO>> getRecipients(
       @PathVariable String shareId, @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId) {
@@ -245,6 +277,11 @@ public class ShareController {
    */
   @GetMapping("/received")
   @Operation(summary = "查询我收到的分享")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_SHARE_LIST)
   public YdszResponse<List<ShareRecipientVO>> getReceivedShares(
       @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId) {

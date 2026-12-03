@@ -3,6 +3,8 @@ package com.njydsz.message.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -34,12 +36,12 @@ import com.njydsz.message.server.template.cache.CachedMessageTemplateRenderer;
  * <p><b>核心能力：</b>
  *
  * <ul>
- * <li><b>模板缓存统计</b>：{@code GET /ops/template-cache/stats} — 返回 YdszCache 缓存条目数、命中率、淘汰次数等指标
- *   <li><b>模板缓存清除</b>：{@code DELETE /ops/template-cache?template=xxx} — 失效指定模板的编译缓存
- *   <li><b>模板缓存全清</b>：{@code DELETE /ops/template-cache/all} — 清空所有模板编译缓存
- * <li><b>BloomFilter 统计</b>：{@code GET /ops/bloomfilter/stats} — 返回 BloomFilter 容量、误判率、窗口年龄等指标
- *   <li><b>管线拓扑</b>：{@code GET /ops/pipeline/topology} — 返回各模板下 Handler 链执行顺序与中文描述
- *   <li><b>定时消息积压</b：{@code GET /ops/scheduled/backlog} — 返回到期未发送的定时消息积压数量
+ *   <li><b>模板缓存统计</b>：{@code GET /ops/template-cache/stats} — 返回 YdszCache 缓存条目数、命中率、淘汰次数等指标</li>
+ *   <li><b>模板缓存清除</b>：{@code DELETE /ops/template-cache?template=xxx} — 失效指定模板的编译缓存</li>
+ *   <li><b>模板缓存全清</b>：{@code DELETE /ops/template-cache/all} — 清空所有模板编译缓存</li>
+ *   <li><b>BloomFilter 统计</b>：{@code GET /ops/bloomfilter/stats} — 返回 BloomFilter 容量、误判率、窗口年龄等指标</li>
+ *   <li><b>管线拓扑</b>：{@code GET /ops/pipeline/topology} — 返回各模板下 Handler 链执行顺序与中文描述</li>
+ *   <li><b>定时消息积压</b>：{@code GET /ops/scheduled/backlog} — 返回到期未发送的定时消息积压数量</li>
  * </ul>
  *
  * <p><b>安全要求：</b>所有接口均需高权限认证（{@code MESSAGE_LOG_VIEW} 或 {@code MESSAGE_TEMPLATE_EDIT}），防止越权操作。
@@ -77,6 +79,11 @@ public class OpsController {
    * @return 统一响应结果，包含缓存统计信息
    */
   @Operation(summary = "模板缓存统计")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = "MESSAGE_LOG_VIEW")
   @GetMapping("/template-cache/stats")
   public YdszResponse<CacheStatsVO> getTemplateCacheStats() {
@@ -100,6 +107,11 @@ public class OpsController {
    * @return 统一响应结果
    */
   @Operation(summary = "清除模板缓存")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = "MESSAGE_TEMPLATE_EDIT")
   @DeleteMapping("/template-cache")
   public YdszResponse<Void> evictTemplateCache(@RequestParam String template) {
@@ -115,6 +127,11 @@ public class OpsController {
    * @return 统一响应结果
    */
   @Operation(summary = "清空所有模板缓存")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = "MESSAGE_TEMPLATE_EDIT")
   @DeleteMapping("/template-cache/all")
   public YdszResponse<Void> clearTemplateCache() {
@@ -130,6 +147,11 @@ public class OpsController {
    * @return 统一响应结果，包含 BloomFilter 统计信息
    */
   @Operation(summary = "BloomFilter 统计")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = "MESSAGE_LOG_VIEW")
   @GetMapping("/bloomfilter/stats")
   public YdszResponse<BloomFilterStatsVO> getBloomFilterStats() {
@@ -150,6 +172,11 @@ public class OpsController {
    * @return 管线拓扑信息列表（含模板编码、Handler 链顺序与描述）；无 Handler 链时返回空列表
    */
   @Operation(summary = "管线拓扑查询")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = "MESSAGE_LOG_VIEW")
   @GetMapping("/pipeline/topology")
   public YdszResponse<List<PipelineTopologyVO>> getPipelineTopology() {
@@ -164,6 +191,11 @@ public class OpsController {
    * @return 积压数量
    */
   @Operation(summary = "定时消息积压统计")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = "MESSAGE_LOG_VIEW")
   @GetMapping("/scheduled/backlog")
   public YdszResponse<Long> getScheduledBacklog() {

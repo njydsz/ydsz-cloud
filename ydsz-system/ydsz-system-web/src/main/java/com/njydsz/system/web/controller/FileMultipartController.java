@@ -4,6 +4,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
@@ -81,6 +83,11 @@ public class FileMultipartController {
   @Idempotent(key = "ydsz:system:FileMultipartController:init", ttlSeconds = 5)
   @PostMapping("/init")
   @Operation(summary = "初始化分片上传", description = "返回 uploadId 和推荐分片大小（5MB）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> init(
       @RequestParam("key") String key,
       @RequestParam(value = "contentType", required = false, defaultValue = "application/octet-stream")
@@ -110,6 +117,11 @@ public class FileMultipartController {
   @Idempotent(key = "ydsz:system:FileMultipartController:part", ttlSeconds = 2)
   @PostMapping("/{uploadId}/part/{partNumber}")
   @Operation(summary = "上传单个分片", description = "binary body，分片编号从 1 开始")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Void> uploadPart(
       @PathVariable String uploadId,
       @PathVariable @Min(1) int partNumber,
@@ -133,6 +145,11 @@ public class FileMultipartController {
   @Idempotent(key = "ydsz:system:FileMultipartController:complete", ttlSeconds = 5)
   @PostMapping("/{uploadId}/complete")
   @Operation(summary = "完成分片上传", description = "自动合并所有已上传分片")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> complete(
       @PathVariable String uploadId,
       @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId) {
@@ -156,6 +173,11 @@ public class FileMultipartController {
    */
   @DeleteMapping("/{uploadId}")
   @Operation(summary = "取消分片上传", description = "接口预留，清理已上传的分片")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Void> abort(@PathVariable String uploadId) {
     log.info("[FileMultipartController] abort multipart upload (reserved): uploadId={}", uploadId);
     uploadKeyMap.remove(uploadId);

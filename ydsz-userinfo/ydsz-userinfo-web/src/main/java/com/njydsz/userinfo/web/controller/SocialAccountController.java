@@ -6,6 +6,8 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -56,6 +58,11 @@ public class SocialAccountController {
    */
   @GetMapping("/bindings")
   @Operation(summary = "获取已绑定的社交账号列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<SocialAccountVO>> getBindings() {
     String userId = RequestContext.getUserId();
     return YdszResponse.success(socialAuthService.listBindings(userId));
@@ -71,6 +78,11 @@ public class SocialAccountController {
    */
   @GetMapping("/platforms")
   @Operation(summary = "获取可用的第三方平台及绑定状态")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<PlatformBindingStatusVO>> getAvailablePlatforms() {
     String userId = RequestContext.getUserId();
     List<SocialAccountVO> bindings = socialAuthService.listBindings(userId);
@@ -110,6 +122,11 @@ public class SocialAccountController {
    */
   @DeleteMapping("/bindings/{platform}")
   @Operation(summary = "解绑指定的社交账号")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> unbind(@PathVariable String platform) {
     String userId = RequestContext.getUserId();
     socialAuthService.unbind(userId, platform);

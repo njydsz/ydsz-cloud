@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
@@ -86,6 +88,9 @@ public class RulePackController {
   /**
    * 手写构造器：将 RulePackProvider 第一个参数改为 ObjectProvider + null 保护，
    * 避免启动时因找不到该 Bean 而崩溃。
+   *
+   * @param rulePackProviderProvider 规则包服务提供者（可选）
+   * @param ruleStressTestServiceProvider 规则压测服务提供者（可选）
    */
   public RulePackController(
       ObjectProvider<RulePackProvider> rulePackProviderProvider,
@@ -364,6 +369,11 @@ public class RulePackController {
   @RateLimit(resource = "literule.rule_pack.stressTest", threshold = 50)
   @PostMapping("/stress-test")
   @Operation(summary = "规则压测", description = "使用线程池并发执行 Dry-run，统计 QPS、P50/P95/P99 耗时、错误率")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<RuleStressTestService.StressTestResult> stressTest(
       @RequestBody Map<String, Object> request) {
     RuleStressTestService svc = ruleStressTestServiceProvider.getIfAvailable();
@@ -428,6 +438,11 @@ public class RulePackController {
    */
   @GetMapping("/packs/update-check")
   @Operation(summary = "知识包更新检查", description = "对比已安装知识包与市场最新版本，返回有更新的包列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<PackUpdateInfoVO>> checkPackUpdates() {
     return YdszResponse.success(
         rulePackProvider.checkPackUpdates().stream()
@@ -451,6 +466,11 @@ public class RulePackController {
   @RateLimit(resource = "literule.rule_pack.batchUpdatePacks", threshold = 50)
   @PostMapping("/packs/batch-update")
   @Operation(summary = "批量更新知识包", description = "将指定知识包列表更新到最新版本")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<InstallResultVO>> batchUpdatePacks(
       @RequestBody List<String> packCodes,
       @RequestHeader(value = "X-Operator", defaultValue = "SYSTEM") String operator) {

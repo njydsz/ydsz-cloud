@@ -1012,6 +1012,21 @@ public class RedisStringOps {
   // ============================ Lua 脚本操作 =============================
 
   /**
+   * 执行 Lua 脚本（等价于 {@link #executeScriptWithShaCache}，提供原始参数顺序的能力）。
+   *
+   * @param script Lua 脚本内容，不允许为 null
+   * @param returnType 返回值类型
+   * @param keys 键列表（自动添加统一前缀）
+   * @param args 脚本参数
+   * @param <T> 返回值类型
+   * @return 脚本执行结果；脚本为空或执行异常时返回 null
+   */
+  public <T> T executeScript(
+      String script, Class<T> returnType, List<String> keys, Object... args) {
+    return executeScriptWithShaCache(script, returnType, keys, args);
+  }
+
+  /**
    * 执行 Lua 脚本（带 SHA 缓存优化）。
    *
    * <p>通过 {@link DefaultRedisScript} 执行脚本，Spring Data Redis 脚本执行器 会先执行 {@code SCRIPT LOAD} 缓存脚本
@@ -1024,14 +1039,6 @@ public class RedisStringOps {
    * @param <T> 返回值类型
    * @return 脚本执行结果；脚本为空或执行异常时返回 null
    */
-  /**
-   * 执行 Lua 脚本（等价于 {@link #executeScriptWithShaCache}，提供原始参数顺序的能力）。
-   */
-  public <T> T executeScript(
-      String script, Class<T> returnType, List<String> keys, Object... args) {
-    return executeScriptWithShaCache(script, returnType, keys, args);
-  }
-
   public <T> T executeScriptWithShaCache(
       String script, Class<T> returnType, List<String> keys, Object... args) {
     if (script == null || script.isEmpty()) {

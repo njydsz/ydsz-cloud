@@ -6,6 +6,8 @@ import java.nio.file.Path;
 import java.time.LocalDateTime;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -117,6 +119,11 @@ public class WopiController {
    */
   @GetMapping("/files/{fileId}")
   @Operation(summary = "WOPI CheckFileInfo", description = "返回文件元信息供在线编辑器使用")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public WopiCheckFileInfoResponse checkFileInfo(
       @PathVariable String fileId,
       @RequestHeader(value = AuthHeaderConstants.X_USER_ID, required = false) String userId,
@@ -156,6 +163,11 @@ public class WopiController {
    */
   @GetMapping("/files/{fileId}/contents")
   @Operation(summary = "WOPI GetFile", description = "返回文件原始内容")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public byte[] getFileContents(
       @PathVariable String fileId,
       @RequestHeader(value = "X-WOPI-Authorization", required = false) String authToken) {
@@ -196,6 +208,11 @@ public class WopiController {
   @Idempotent(key = "ydsz:nextwiki:WopiController:putFileContents:lock", ttlSeconds = 5)
   @PostMapping("/files/{fileId}/contents")
   @Operation(summary = "WOPI PutFile", description = "接收编辑器保存的文件内容")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public WopiPutFileResponse putFileContents(
       @PathVariable String fileId,
       @RequestHeader(value = AuthHeaderConstants.X_USER_ID, required = false) String userId,
@@ -255,6 +272,11 @@ public class WopiController {
   @Idempotent(key = "ydsz:nextwiki:WopiController:lockFile:lock", ttlSeconds = 5)
   @PostMapping("/files/{fileId}/lock")
   @Operation(summary = "WOPI Lock", description = "锁定文件防止并发编辑")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public WopiPutFileResponse lockFile(
       @PathVariable String fileId,
       @RequestHeader(value = "X-WOPI-Lock", required = false) String lockId,
@@ -280,6 +302,11 @@ public class WopiController {
   @Idempotent(key = "ydsz:nextwiki:WopiController:unlockFile:lock", ttlSeconds = 5)
   @PostMapping("/files/{fileId}/unlock")
   @Operation(summary = "WOPI Unlock", description = "解锁文件")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public WopiPutFileResponse unlockFile(
       @PathVariable String fileId,
       @RequestHeader(value = "X-WOPI-Lock", required = false) String lockId,

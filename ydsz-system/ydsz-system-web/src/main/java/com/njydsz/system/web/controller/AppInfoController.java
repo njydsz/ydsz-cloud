@@ -3,6 +3,8 @@ package com.njydsz.system.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -84,6 +86,11 @@ public class AppInfoController {
    * @return 分页结果
    */
   @Operation(summary = "分页查询应用列表（支持搜索过滤）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/page")
   public YdszResponse<PageResponse<List<AppInfoVO>>> page(@Valid AppInfoPageQuery query) {
     // pageSize 服务端硬上限截断，防止深度分页 OOM
@@ -100,6 +107,11 @@ public class AppInfoController {
    * @return 应用详情
    */
   @Operation(summary = "按 ID 查询应用")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/{id}")
   public YdszResponse<AppInfoVO> getById(@PathVariable String id) {
     return YdszResponse.success(service.getById(id));
@@ -120,6 +132,11 @@ public class AppInfoController {
       content = "'创建应用: ' + #dto.appCode",
       excludeParams = {"appSecret"})
   @Operation(summary = "创建应用")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "system.appinfo.save", threshold = 50)
   @Idempotent(
       key = "'ydsz:system:app-info:save:' + T(com.njydsz.common.auth.context.AuthContextUtils).getUserId()",
@@ -146,6 +163,11 @@ public class AppInfoController {
       content = "'更新应用: ' + #dto.appCode",
       excludeParams = {"appSecret"})
   @Operation(summary = "更新应用")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "system.appinfo.update", threshold = 50)
   @Idempotent(
       key = "'ydsz:system:app-info:update:' + T(com.njydsz.common.auth.context.AuthContextUtils).getUserId()",
@@ -171,6 +193,11 @@ public class AppInfoController {
       action = AuditAction.DELETE,
       content = "'删除应用: ' + #id")
   @Operation(summary = "删除应用")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "system.appinfo.remove", threshold = 50)
   @Idempotent(
       key = "'ydsz:system:app-info:remove:' + T(com.njydsz.common.auth.context.AuthContextUtils)"

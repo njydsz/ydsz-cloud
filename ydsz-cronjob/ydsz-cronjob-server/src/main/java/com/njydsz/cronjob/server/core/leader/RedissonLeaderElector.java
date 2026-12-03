@@ -51,6 +51,8 @@ import com.njydsz.cronjob.server.metrics.CronjobMetrics;
 @Slf4j
 @Configuration
 @RequiredArgsConstructor
+// CHECKSTYLE.OFF: RegexpSinglelineJava - @ConditionalOnClass(name=...) 仅接受字符串常量，
+// 此处必须写字面量类名（不能 import 后引用），属规范误报
 @ConditionalOnClass(name = "org.springframework.data.redis.core.StringRedisTemplate")
 @ConditionalOnProperty(prefix = "ydsz.cronjob.leader", name = "enabled", havingValue = "true")
 public class RedissonLeaderElector implements LeaderElector {

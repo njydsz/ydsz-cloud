@@ -3,6 +3,8 @@ package com.njydsz.nextwiki.web.controller.storage;
 import java.time.Duration;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
@@ -58,6 +60,8 @@ public class PresignedUrlController {
   /**
    * 手写构造器：将 IFileStorage 改为 ObjectProvider + null 保护，
    * 避免启动时因找不到文件存储 Bean 而崩溃。
+   *
+   * @param fileStorageProvider 文件存储提供者（可选）
    */
   public PresignedUrlController(ObjectProvider<IFileStorage> fileStorageProvider) {
     this.fileStorage = fileStorageProvider.getIfAvailable();
@@ -74,6 +78,11 @@ public class PresignedUrlController {
    */
   @PostMapping("/presigned-upload")
   @Operation(summary = "生成上传预签名 URL")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_UPLOAD)
   public YdszResponse<PresignedUrlResponse> generateUploadUrl(
       @Valid @RequestBody NextwikiDto.PresignedUrlRequest request,
@@ -107,6 +116,11 @@ public class PresignedUrlController {
    */
   @PostMapping("/presigned-download")
   @Operation(summary = "生成下载预签名 URL")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_DOWNLOAD)
   public YdszResponse<PresignedUrlResponse> generateDownloadUrl(
       @Valid @RequestBody NextwikiDto.PresignedUrlRequest request,

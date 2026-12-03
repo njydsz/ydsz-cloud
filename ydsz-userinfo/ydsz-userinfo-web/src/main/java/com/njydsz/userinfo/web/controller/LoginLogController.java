@@ -3,6 +3,8 @@ package com.njydsz.userinfo.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -54,6 +56,11 @@ public class LoginLogController {
   @GetMapping("/page")
   @AuthApiPermission(apiCodes = "admin:security:alert")
   @Operation(summary = "分页查询登录日志", description = "按条件分页查询用户登录历史（含浏览器/操作系统解析）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<PageResponse<List<UserLoginHistoryVO>>> page(
       @Valid LoginLogPageQuery query) {
     log.debug("分页查询登录日志: username={}, ip={}, status={}",

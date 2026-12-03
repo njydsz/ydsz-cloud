@@ -41,6 +41,8 @@ public @interface ExcelMerge {
    * 是否仅合并空白后的连续值。
    *
    * <p>若为空（默认 false），相邻相同值即合并；若为 true，仅合并非空连续值（空白行打断）。
+   *
+   * @return 是否仅合并非空连续值
    */
   boolean ignoreEmpty() default false;
 
@@ -48,6 +50,8 @@ public @interface ExcelMerge {
    * Primary level for multi-column merge (simple single-column merge by default).
    *
    * <p>保留给将来多列联动合并使用。
+   *
+   * @return 多列合并的主层级，默认 0 表示单列合并
    */
   int primaryLevel() default 0;
 }

@@ -11,6 +11,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
@@ -205,6 +207,11 @@ public class OAuth2Controller {
   @RateLimit(resource = "userinfo.oauth2.authorize", threshold = 20)
   @GetMapping("/authorize")
   @Operation(summary = "获取授权码", description = "需携带已登录的 access_token，生成 OAuth2 授权码，5 分钟有效")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<String> authorize(OAuth2AuthorizeRequest request) {
     // 1. 认证检查：必须携带有效的 access_token
     if (!request.hasBearerToken()) {
@@ -335,6 +342,11 @@ public class OAuth2Controller {
    */
   @GetMapping("/consent")
   @Operation(summary = "获取授权同意信息", description = "返回客户端和 scope 信息，供用户授权页面展示")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> getConsentInfo(
       @RequestHeader(HeaderConstants.AUTHORIZATION) String authorization,
       @RequestParam String clientId,
@@ -417,6 +429,11 @@ public class OAuth2Controller {
       content = "'OAuth2 用户授权同意: clientId=' + #request.clientId()")
   @PostMapping("/consent")
   @Operation(summary = "提交授权同意", description = "用户确认授权后生成授权码")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "userinfo.oauth2.consent", threshold = 10)
   public YdszResponse<String> submitConsent(OAuth2AuthorizeRequest request) {
 
@@ -752,6 +769,11 @@ public class OAuth2Controller {
   @RateLimit(resource = "userinfo.oauth2.revoke", threshold = 20)
   @PostMapping("/revoke")
   @Operation(summary = "撤销 Token", description = "RFC 7009：将 access_token / refresh_token 加入黑名单立即失效")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Void> revoke(
       @RequestParam String token,
       @RequestParam(required = false) String tokenTypeHint) {
@@ -781,6 +803,11 @@ public class OAuth2Controller {
   @RateLimit(resource = "userinfo.oauth2.introspect", threshold = 100)
   @PostMapping("/introspect")
   @Operation(summary = "校验 Token 元数据", description = "RFC 7662：资源服务器校验 access_token 有效性")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> introspect(
       @RequestParam String token,
       @RequestParam String clientId,
@@ -813,6 +840,11 @@ public class OAuth2Controller {
   @RateLimit(resource = "userinfo.oauth2.userinfo", threshold = 100)
   @GetMapping("/userinfo")
   @Operation(summary = "当前用户信息", description = "OIDC userinfo：携带 access_token 获取用户身份")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> userinfo(
       @RequestHeader(HeaderConstants.AUTHORIZATION) String authorization) {
 

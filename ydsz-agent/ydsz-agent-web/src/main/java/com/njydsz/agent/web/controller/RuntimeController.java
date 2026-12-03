@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -59,6 +61,11 @@ public class RuntimeController {
      * @return 活跃会话列表
      */
     @Operation(summary = "获取活跃会话列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
     @GetMapping("/sessions/active")
     public YdszResponse<List<RuntimeSession>> getActiveSessions(
             @RequestParam(required = false) String tenantId) {
@@ -78,6 +85,11 @@ public class RuntimeController {
      * @return 最近会话列表
      */
     @Operation(summary = "获取最近会话列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
     @GetMapping("/sessions/recent")
     public YdszResponse<List<RuntimeSession>> getRecentSessions(
             @RequestParam(defaultValue = "50") int limit) {
@@ -92,6 +104,11 @@ public class RuntimeController {
      * @return 会话详情
      */
     @Operation(summary = "获取单个会话详情")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
     @GetMapping("/sessions/{executionId}")
     public YdszResponse<RuntimeSession> getSession(@PathVariable String executionId) {
         return runtimeManagementService.getSession(executionId)
@@ -107,6 +124,11 @@ public class RuntimeController {
      * @return 统计信息
      */
     @Operation(summary = "获取运行时概览统计")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
     @GetMapping("/overview")
     public YdszResponse<Map<String, Object>> getOverview() {
         return YdszResponse.success(runtimeManagementService.getOverviewStats());
@@ -122,6 +144,11 @@ public class RuntimeController {
      * @return 操作结果
      */
     @Operation(summary = "强制回收执行会话")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
     @DeleteMapping("/sessions/{executionId}")
     @AuthApiPermission(apiCodes = "agt:runtime:delete")
     public YdszResponse<Boolean> forceRecycle(@PathVariable String executionId) {

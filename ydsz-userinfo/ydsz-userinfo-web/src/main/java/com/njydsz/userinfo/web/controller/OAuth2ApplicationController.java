@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Set;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -67,6 +69,11 @@ public class OAuth2ApplicationController {
   @PostMapping
   @AuthApiPermission(apiCodes = "admin:oauth2:application")
   @Operation(summary = "注册 OAuth2 应用")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<OAuth2Application> register(
       @Valid @RequestBody RegisterApplicationDTO dto) {
     return YdszResponse.success(applicationService.registerApplication(
@@ -94,6 +101,11 @@ public class OAuth2ApplicationController {
   @GetMapping
   @AuthApiPermission(apiCodes = "admin:oauth2:application")
   @Operation(summary = "分页查询应用列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<PageResponse<List<OAuth2Application>>> page(
       @RequestParam(required = false) String status,
       @RequestParam(required = false) String keyword,
@@ -120,6 +132,11 @@ public class OAuth2ApplicationController {
   @GetMapping("/{id}")
   @AuthApiPermission(apiCodes = "admin:oauth2:application")
   @Operation(summary = "获取应用详情")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<OAuth2Application> getById(@PathVariable String id) {
     return YdszResponse.success(applicationService.getById(id));
   }
@@ -134,6 +151,11 @@ public class OAuth2ApplicationController {
   @PutMapping("/{id}")
   @AuthApiPermission(apiCodes = "admin:oauth2:application")
   @Operation(summary = "更新应用信息")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<OAuth2Application> update(
       @PathVariable String id,
       @Valid @RequestBody UpdateApplicationDTO dto) {
@@ -168,6 +190,11 @@ public class OAuth2ApplicationController {
   @PostMapping("/{id}/reset-secret")
   @AuthApiPermission(apiCodes = "admin:oauth2:application")
   @Operation(summary = "重置应用密钥")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<OAuth2Application> resetSecret(@PathVariable String id) {
     return YdszResponse.success(applicationService.resetSecret(id));
   }
@@ -181,6 +208,11 @@ public class OAuth2ApplicationController {
   @DeleteMapping("/{id}")
   @AuthApiPermission(apiCodes = "admin:oauth2:application")
   @Operation(summary = "删除应用")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> delete(@PathVariable String id) {
     applicationService.deleteApplication(id);
     return YdszResponse.success(true);

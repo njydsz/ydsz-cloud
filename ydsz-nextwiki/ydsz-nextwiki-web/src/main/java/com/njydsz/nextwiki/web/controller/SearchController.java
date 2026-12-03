@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -112,6 +114,11 @@ public class SearchController {
   @Idempotent(key = "ydsz:nextwiki:SearchController:search:lock", ttlSeconds = 5)
   @PostMapping
   @Operation(summary = "综合搜索", description = "支持文件类型/时间范围/大小范围/标签多维度高级筛选")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_SEARCH)
   public YdszResponse<SearchResultVO> search(
       @Valid @RequestBody NextwikiDto.SearchRequest request,
@@ -132,6 +139,11 @@ public class SearchController {
    */
   @GetMapping("/suggest")
   @Operation(summary = "搜索自动补全")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_SEARCH)
   public YdszResponse<List<String>> suggest(@RequestParam @Xss String prefix) {
     List<String> suggestions = searchApplicationService.autocomplete(prefix);
@@ -148,6 +160,11 @@ public class SearchController {
    */
   @GetMapping("/did-you-mean")
   @Operation(summary = "搜索纠错建议")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_SEARCH)
   public YdszResponse<List<String>> didYouMean(@RequestParam @Xss String keyword) {
     List<String> corrections = searchApplicationService.didYouMean(keyword);
@@ -171,6 +188,11 @@ public class SearchController {
   @Idempotent(key = "ydsz:nextwiki:SearchController:rebuildIndices:lock", ttlSeconds = 5)
   @PostMapping("/rebuild")
   @Operation(summary = "重建全量索引")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_SEARCH_REBUILD)
   public YdszResponse<Void> rebuildIndices(
       @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId) {
@@ -188,6 +210,11 @@ public class SearchController {
    */
   @GetMapping("/history")
   @Operation(summary = "获取搜索历史")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_SEARCH)
   public YdszResponse<List<String>> getSearchHistory(
       @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId) {
@@ -202,6 +229,11 @@ public class SearchController {
    */
   @DeleteMapping("/history")
   @Operation(summary = "清除搜索历史")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_SEARCH)
   public YdszResponse<Void> clearSearchHistory(
       @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId) {
@@ -218,6 +250,11 @@ public class SearchController {
    */
   @GetMapping("/hot")
   @Operation(summary = "获取热门搜索")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_SEARCH)
   public YdszResponse<List<Map.Entry<String, Double>>> getHotSearches() {
     return YdszResponse.success(searchApplicationService.getHotSearches());
@@ -246,6 +283,11 @@ public class SearchController {
    */
   @GetMapping("/advanced")
   @Operation(summary = "高级语法搜索", description = "支持字段限定、布尔运算、短语精确匹配")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_SEARCH)
   public YdszResponse<SearchResultVO> advancedSearch(
       @RequestParam @Xss String rawInput,

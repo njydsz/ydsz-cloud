@@ -79,7 +79,7 @@ public class ThreadPoolAlarmAutoConfiguration {
    * <p>周期性采集 ThreadPoolRegistry 中所有已注册线程池指标，按阈值判断是否触发告警。
    *
    * @param alarmNotifier 告警通知器
-   * @param scheduler 调度器
+   * @param alarmEvalScheduler 告警评估调度器
    * @param properties 告警配置属性
    * @return 告警评估器
    */

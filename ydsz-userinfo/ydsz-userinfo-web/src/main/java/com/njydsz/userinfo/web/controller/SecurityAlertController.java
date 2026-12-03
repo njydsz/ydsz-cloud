@@ -3,6 +3,8 @@ package com.njydsz.userinfo.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -65,6 +67,11 @@ public class SecurityAlertController {
   @GetMapping
   @AuthApiPermission(apiCodes = "admin:security:alert")
   @Operation(summary = "分页查询安全告警")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<PageResponse<List<SecurityAlert>>> pageAlerts(
       @Valid SecurityAlertPageQuery query) {
     // 限制每页大小上限
@@ -84,6 +91,11 @@ public class SecurityAlertController {
   @GetMapping("/pending")
   @AuthApiPermission(apiCodes = "admin:security:alert")
   @Operation(summary = "获取待处理告警")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<SecurityAlert>> getPendingAlerts(
       @RequestParam(required = false) String riskLevel,
       @RequestParam(defaultValue = "50") int limit) {
@@ -109,6 +121,11 @@ public class SecurityAlertController {
   @PutMapping("/{id}/acknowledge")
   @AuthApiPermission(apiCodes = "admin:security:alert")
   @Operation(summary = "确认告警")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> acknowledgeAlert(
       @PathVariable String id,
       @RequestParam(required = false) String note) {
@@ -126,6 +143,11 @@ public class SecurityAlertController {
   @PutMapping("/{id}/resolve")
   @AuthApiPermission(apiCodes = "admin:security:alert")
   @Operation(summary = "处理完成告警")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> resolveAlert(
       @PathVariable String id,
       @RequestParam(required = false) String note) {
@@ -143,6 +165,11 @@ public class SecurityAlertController {
   @PutMapping("/{id}/ignore")
   @AuthApiPermission(apiCodes = "admin:security:alert")
   @Operation(summary = "忽略告警")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> ignoreAlert(
       @PathVariable String id,
       @RequestParam(required = false) String note) {

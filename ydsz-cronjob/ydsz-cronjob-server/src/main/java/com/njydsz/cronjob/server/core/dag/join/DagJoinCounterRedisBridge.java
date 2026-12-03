@@ -122,6 +122,7 @@ public class DagJoinCounterRedisBridge {
    * 本方法预留接口供未来引入精细化清理。
    *
    * @param dagInstanceId DAG 实例 ID
+   * @param jobKey        Join 节点 jobKey
    */
   public void clearJoinCounter(String dagInstanceId, String jobKey) {
     String counterKey = buildCounterKey(dagInstanceId, jobKey);

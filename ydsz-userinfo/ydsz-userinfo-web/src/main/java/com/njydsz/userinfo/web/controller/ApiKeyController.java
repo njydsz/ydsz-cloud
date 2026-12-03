@@ -3,6 +3,8 @@ package com.njydsz.userinfo.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -76,6 +78,11 @@ public class ApiKeyController {
   @PostMapping
   @AuthApiPermission(apiCodes = "sys:apikey:add")
   @Operation(summary = "创建 API Key", description = "创建新的 API Key，返回明文（仅此一次）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<ApiKeyVO> createKey(@Valid @RequestBody ApiKeyCreateDTO dto) {
     return YdszResponse.success(apiKeyService.createKey(dto));
   }
@@ -88,6 +95,11 @@ public class ApiKeyController {
    */
   @GetMapping
   @Operation(summary = "分页查询 API Key 列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<PageResponse<List<ApiKeyVO>>> pageKeys(@Valid ApiKeyPageQuery query) {
     return YdszResponse.success(apiKeyService.pageKeys(query));
   }
@@ -99,6 +111,11 @@ public class ApiKeyController {
    */
   @GetMapping("/all")
   @Operation(summary = "查询所有 API Key")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<ApiKeyVO>> listMyKeys() {
     return YdszResponse.success(apiKeyService.listMyKeys());
   }
@@ -117,6 +134,11 @@ public class ApiKeyController {
   @DeleteMapping
   @AuthApiPermission(apiCodes = "sys:apikey:delete")
   @Operation(summary = "批量撤销 API Key")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Integer> revokeKeys(@RequestParam List<String> ids) {
     return YdszResponse.success(apiKeyService.revokeKeys(ids));
   }
@@ -136,6 +158,11 @@ public class ApiKeyController {
   @PutMapping("/{id}/enabled")
   @AuthApiPermission(apiCodes = "sys:apikey:edit")
   @Operation(summary = "启用/禁用 API Key")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Void> updateEnabled(@PathVariable String id, @RequestParam Boolean enabled) {
     apiKeyService.updateEnabled(id, enabled);
     return YdszResponse.success();

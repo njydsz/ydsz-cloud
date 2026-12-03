@@ -1,6 +1,8 @@
 package com.njydsz.cronjob.web.controller.dag;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -99,6 +101,11 @@ public class DagInstanceControlController {
    * @return 统一响应结果，true 表示暂停成功；false 表示实例不存在或非 RUNNING 状态
    */
   @Operation(summary = "暂停 DAG 实例")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_DAG_UPDATE)
   @Idempotent(key = "ydsz:cronjob:DagInstanceControlController:pause:lock", ttlSeconds = 5)
   @RateLimit(resource = "cronjob.daginstancecontrol.pause", threshold = 50)
@@ -127,6 +134,11 @@ public class DagInstanceControlController {
    * @return 统一响应结果，true 表示恢复成功；false 表示实例不存在或非 PAUSED 状态
    */
   @Operation(summary = "恢复 DAG 实例")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_DAG_UPDATE)
   @Idempotent(key = "ydsz:cronjob:DagInstanceControlController:resume:lock", ttlSeconds = 5)
   @RateLimit(resource = "cronjob.daginstancecontrol.resume", threshold = 50)
@@ -155,6 +167,11 @@ public class DagInstanceControlController {
    * @return 统一响应结果，true 表示取消成功；false 表示实例不存在或已处于终态
    */
   @Operation(summary = "取消 DAG 实例")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_DAG_UPDATE)
   @Idempotent(key = "ydsz:cronjob:DagInstanceControlController:cancel:lock", ttlSeconds = 5)
   @RateLimit(resource = "cronjob.daginstancecontrol.cancel", threshold = 50)
@@ -184,6 +201,11 @@ public class DagInstanceControlController {
    * @return 统一响应结果，true 表示重试成功；false 表示节点不存在或非 FAILED 状态
    */
   @Operation(summary = "手动重试指定失败节点")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_DAG_UPDATE)
   @Idempotent(key = "ydsz:cronjob:DagInstanceControlController:retryNode:lock", ttlSeconds = 5)
   @RateLimit(resource = "cronjob.daginstancecontrol.retryNode", threshold = 50)

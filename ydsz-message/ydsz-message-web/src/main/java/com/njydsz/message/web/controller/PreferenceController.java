@@ -3,6 +3,8 @@ package com.njydsz.message.web.controller.config;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -98,6 +100,11 @@ public class PreferenceController {
    * @return 偏好记录 VO（含偏好 ID、用户 ID、通道、业务类型、偏好设置）
    */
   @Operation(summary = "新增/更新偏好")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_PREFERENCE_UPDATE)
   @Idempotent(key = "ydsz:message:PreferenceController:upsert:lock", ttlSeconds = 5)
   @Audit(
@@ -120,6 +127,11 @@ public class PreferenceController {
    * @return 偏好列表（无配置时返回空列表）
    */
   @Operation(summary = "查询用户所有偏好")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_PREFERENCE_VIEW)
   @GetMapping("/{userId}")
   public YdszResponse<List<MsgPreferenceVO>> listByUser(@PathVariable String userId) {
@@ -137,6 +149,11 @@ public class PreferenceController {
    * @return 偏好记录 VO（不存在时返回 null 包装在 success 中）
    */
   @Operation(summary = "按用户+通道+业务类型查询偏好")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_PREFERENCE_VIEW)
   @GetMapping("/{userId}/{channel}/{bizType}")
   public YdszResponse<MsgPreferenceVO> getByUser(
@@ -153,6 +170,11 @@ public class PreferenceController {
    * @return 无业务数据（仅返回操作成功标识）
    */
   @Operation(summary = "删除偏好")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_PREFERENCE_DELETE)
   @Idempotent(key = "ydsz:message:PreferenceController:delete:lock", ttlSeconds = 5)
   @Audit(

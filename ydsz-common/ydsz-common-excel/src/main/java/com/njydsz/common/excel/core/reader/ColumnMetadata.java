@@ -108,6 +108,7 @@ public final class ColumnMetadata {
    *
    * @param columnIndex 列索引
    * @param setter 字段 Setter 访问器
+   * @param varHandle VarHandle Setter（直接字段赋值，可为 null 兼容旧路径）
    * @param targetType 目标类型
    * @param dateFormat 日期格式
    * @param automaticTrim 是否自动修剪字符串

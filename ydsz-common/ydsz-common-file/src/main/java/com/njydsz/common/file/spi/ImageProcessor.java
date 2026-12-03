@@ -126,11 +126,17 @@ public interface ImageProcessor {
    * TILED 模式下 {@code opacity} 参数仍生效，{@code position} 参数被忽略。
    */
   enum WatermarkPosition {
+    /** 居中 */
     CENTER,
+    /** 左上角 */
     TOP_LEFT,
+    /** 右上角 */
     TOP_RIGHT,
+    /** 左下角 */
     BOTTOM_LEFT,
+    /** 右下角 */
     BOTTOM_RIGHT,
+    /** 对角线平铺 */
     TILED
   }
 

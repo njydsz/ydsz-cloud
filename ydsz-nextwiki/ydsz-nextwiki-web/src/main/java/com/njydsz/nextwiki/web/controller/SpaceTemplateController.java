@@ -4,6 +4,8 @@ import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -69,6 +71,11 @@ public class SpaceTemplateController {
    */
   @GetMapping
   @Operation(summary = "查询模板列表", description = "查询可用模板（系统公开模板 + 租户自定义模板）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<SpaceTemplateDTO>> listTemplates(
       @RequestParam(required = false) String category) {
 
@@ -87,6 +94,11 @@ public class SpaceTemplateController {
    */
   @GetMapping("/{templateId}")
   @Operation(summary = "获取模板详情")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<SpaceTemplateDTO> getTemplate(@PathVariable String templateId) {
     SpaceTemplateDTO template = spaceTemplateApplicationService.getTemplate(templateId);
     return YdszResponse.success(template);
@@ -105,6 +117,11 @@ public class SpaceTemplateController {
   @PostMapping
   @AuthApiPermission(apiCodes = "wiki:space-template:add")
   @Operation(summary = "创建模板", description = "创建租户自定义模板")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<SpaceTemplateDTO> createTemplate(
       @Valid @RequestBody CreateTemplateRequest request,
       @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId) {
@@ -129,6 +146,11 @@ public class SpaceTemplateController {
   @PutMapping("/{templateId}")
   @AuthApiPermission(apiCodes = "wiki:space-template:edit")
   @Operation(summary = "更新模板", description = "更新租户自定义模板（系统模板不可修改）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<SpaceTemplateDTO> updateTemplate(
       @PathVariable String templateId,
       @Valid @RequestBody UpdateTemplateRequest request,
@@ -153,6 +175,11 @@ public class SpaceTemplateController {
   @DeleteMapping("/{templateId}")
   @AuthApiPermission(apiCodes = "wiki:space-template:delete")
   @Operation(summary = "删除模板", description = "删除租户自定义模板（系统模板不可删除）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> deleteTemplate(
       @PathVariable String templateId,
       @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId) {
@@ -175,6 +202,11 @@ public class SpaceTemplateController {
   @PostMapping("/{templateId}/use")
   @AuthApiPermission(apiCodes = "wiki:space-template:add")
   @Operation(summary = "使用模板创建空间", description = "基于模板预定义结构创建新空间")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<SpaceVO> useTemplate(
       @PathVariable String templateId,
       @Valid @RequestBody UseTemplateRequest request,

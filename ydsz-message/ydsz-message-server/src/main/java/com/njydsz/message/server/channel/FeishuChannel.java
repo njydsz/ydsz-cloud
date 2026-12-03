@@ -109,7 +109,12 @@ public class FeishuChannel implements MessageChannel {
     String webhookUrl = resolveUrl(request);
     if (!StringUtils.hasText(webhookUrl)) {
       log.warn(I18n.message("message.log.other.FEISHU_hook_receiver_{}.e8658c"), request.getReceiver());
-      return MessageSendResultVO.fail(CHANNEL_TYPE, null, I18n.message("message.error.feishu.hook.not.configured"), I18n.message("message.error.feishu.hook.not.configured"), null);
+      return MessageSendResultVO.fail(
+          CHANNEL_TYPE,
+          null,
+          I18n.message("message.error.feishu.hook.not.configured"),
+          I18n.message("message.error.feishu.hook.not.configured"),
+          null);
     }
 
     try {

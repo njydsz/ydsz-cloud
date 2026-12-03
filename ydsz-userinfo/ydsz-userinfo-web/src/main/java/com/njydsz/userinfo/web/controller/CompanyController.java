@@ -3,6 +3,8 @@ package com.njydsz.userinfo.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -89,6 +91,11 @@ public class CompanyController {
    */
   @GetMapping("/list")
   @Operation(summary = "查询全部公司列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<CompanyVO>> list() {
     return YdszResponse.success(service.list());
   }
@@ -104,6 +111,11 @@ public class CompanyController {
    */
   @GetMapping("/tree")
   @Operation(summary = "查询公司树形结构")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<CompanyTreeVO>> tree() {
     return YdszResponse.success(service.tree());
   }
@@ -116,6 +128,11 @@ public class CompanyController {
    */
   @GetMapping("/{id}")
   @Operation(summary = "根据 ID 查询公司")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<CompanyVO> getById(@PathVariable String id) {
     return YdszResponse.success(service.getById(id));
   }
@@ -137,6 +154,11 @@ public class CompanyController {
   @PostMapping
   @AuthApiPermission(apiCodes = "sys:company:add")
   @Operation(summary = "创建公司")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<String> create(@Valid @RequestBody CompanyDTO dto) {
     return YdszResponse.success(service.create(dto));
   }
@@ -161,6 +183,11 @@ public class CompanyController {
   @PutMapping
   @AuthApiPermission(apiCodes = "sys:company:edit")
   @Operation(summary = "更新公司")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> update(@Valid @RequestBody CompanyDTO dto) {
     return YdszResponse.success(service.update(dto));
   }
@@ -193,6 +220,11 @@ public class CompanyController {
   @DeleteMapping("/{id}")
   @AuthApiPermission(apiCodes = "sys:company:delete")
   @Operation(summary = "删除公司")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> remove(@PathVariable String id) {
     return YdszResponse.success(service.removeById(id));
   }

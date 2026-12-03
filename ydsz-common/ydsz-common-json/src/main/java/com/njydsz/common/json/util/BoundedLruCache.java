@@ -181,9 +181,22 @@ public final class BoundedLruCache<K, V> {
     return new Stats(map.size(), maxSize, hits, misses, evictionCount.sum(), hitRate);
   }
 
-  /** 统计快照（不可变值对象）。 */
+  /**
+   * 统计快照（不可变值对象）。
+   *
+   * @param size 当前缓存条目数
+   * @param maxSize 缓存容量上限
+   * @param hits 命中次数
+   * @param misses 未命中次数
+   * @param evictions 淘汰条目数
+   * @param hitRate 命中率（0.0 ~ 1.0）
+   */
   public record Stats(int size, int maxSize, long hits, long misses, long evictions, double hitRate) {
-    /** 总请求数（命中 + 未命中） */
+    /**
+     * 总请求数（命中 + 未命中）。
+     *
+     * @return 总请求次数
+     */
     public long requests() {
       return hits + misses;
     }

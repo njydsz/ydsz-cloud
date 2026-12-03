@@ -1,6 +1,8 @@
 package com.njydsz.nextwiki.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -95,6 +97,11 @@ public class QuotaController {
    */
   @GetMapping("/info")
   @Operation(summary = "查询配额使用情况")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_QUOTA_VIEW)
   public YdszResponse<StorageQuotaVO> getQuota(
       @RequestParam(defaultValue = "user") String scopeType, @RequestParam String scopeId) {
@@ -113,6 +120,11 @@ public class QuotaController {
   @Idempotent(key = "ydsz:nextwiki:QuotaController:setQuota:lock", ttlSeconds = 5)
   @PostMapping("/set")
   @Operation(summary = "设置配额（管理员）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_QUOTA_SET)
   public YdszResponse<StorageQuotaVO> setQuota(
       @Valid @RequestBody NextwikiDto.SetQuotaRequest request,

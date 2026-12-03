@@ -3,6 +3,8 @@ package com.njydsz.nextwiki.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -126,6 +128,11 @@ public class FileBatchController {
   @Idempotent(key = "ydsz:nextwiki:FileController:batchDelete:lock", ttlSeconds = 5)
   @PostMapping("/batch/delete")
   @Operation(summary = "批量删除")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_DELETE)
   public YdszResponse<FileApplicationService.BatchResultDTO> batchDelete(
       @RequestBody List<String> nodeIds,
@@ -152,6 +159,11 @@ public class FileBatchController {
   @Idempotent(key = "ydsz:nextwiki:FileController:batchMove:lock", ttlSeconds = 5)
   @PostMapping("/batch/move")
   @Operation(summary = "批量移动")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_MOVE)
   public YdszResponse<FileApplicationService.BatchResultDTO> batchMove(
       @Valid @RequestBody NextwikiDto.BatchMoveRequest request,
@@ -172,6 +184,11 @@ public class FileBatchController {
    */
   @GetMapping("/{nodeId}/versions")
   @Operation(summary = "获取版本历史")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_VERSION_VIEW)
   public YdszResponse<List<FileVersionVO>> getVersionHistory(@PathVariable String nodeId) {
     return YdszResponse.success(fileApplicationService.getVersionHistory(nodeId));
@@ -195,6 +212,11 @@ public class FileBatchController {
   @Idempotent(key = "ydsz:nextwiki:FileController:rollbackVersion:lock", ttlSeconds = 5)
   @PostMapping("/{nodeId}/versions/{version}/rollback")
   @Operation(summary = "回滚到指定版本")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_VERSION_ROLLBACK)
   public YdszResponse<FileNodeVO> rollbackVersion(
       @PathVariable String nodeId,
@@ -217,6 +239,11 @@ public class FileBatchController {
    */
   @GetMapping("/{nodeId}/versions/diff")
   @Operation(summary = "对比版本差异")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_VERSION_VIEW)
   public YdszResponse<DiffResultVO> diffVersions(
       @PathVariable String nodeId,
@@ -245,6 +272,11 @@ public class FileBatchController {
   @Idempotent(key = "ydsz:nextwiki:FileController:asyncBatchDelete:lock", ttlSeconds = 5)
   @PostMapping("/batch/async-delete")
   @Operation(summary = "异步批量删除")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_DELETE)
   public YdszResponse<String> asyncBatchDelete(
       @RequestBody List<String> nodeIds,
@@ -269,6 +301,11 @@ public class FileBatchController {
   @Idempotent(key = "ydsz:nextwiki:FileController:asyncBatchMove:lock", ttlSeconds = 5)
   @PostMapping("/batch/async-move")
   @Operation(summary = "异步批量移动")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_MOVE)
   public YdszResponse<String> asyncBatchMove(
       @Valid @RequestBody NextwikiDto.BatchMoveRequest request,
@@ -287,6 +324,11 @@ public class FileBatchController {
    */
   @GetMapping("/batch/task/{taskId}")
   @Operation(summary = "查询批量任务状态")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_VIEW)
   public YdszResponse<BatchTaskStatus> getBatchTaskStatus(@PathVariable String taskId) {
     BatchTaskStatus status = getBatchTaskService().getTaskStatus(taskId);
@@ -310,6 +352,11 @@ public class FileBatchController {
   @Idempotent(key = "ydsz:nextwiki:FileController:toggleStar:lock", ttlSeconds = 5)
   @PutMapping("/{nodeId}/star")
   @Operation(summary = "切换星标状态")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_STAR)
   public YdszResponse<Void> toggleStar(
       @PathVariable String nodeId, @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId) {

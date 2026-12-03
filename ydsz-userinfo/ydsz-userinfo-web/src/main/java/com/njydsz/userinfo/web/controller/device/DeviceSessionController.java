@@ -3,6 +3,8 @@ package com.njydsz.userinfo.web.controller.device;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -58,6 +60,11 @@ public class DeviceSessionController {
   @GetMapping
   @RateLimit(resource = "userinfo.devices.list", threshold = 20)
   @Operation(summary = "获取活跃设备列表", description = "查询当前用户所有活跃的设备会话信息")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<DeviceSessionVO>> listMyDevices() {
     String userId = RequestContext.getUserId();
     return YdszResponse.success(deviceSessionService.listMyDevices(userId));
@@ -80,6 +87,11 @@ public class DeviceSessionController {
   @DeleteMapping("/{sessionId}")
   @RateLimit(resource = "userinfo.devices.revoke", threshold = 10)
   @Operation(summary = "下线设备", description = "强制登出指定设备的会话（需二次确认）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> revokeDevice(@PathVariable String sessionId) {
     String userId = RequestContext.getUserId();
     return YdszResponse.success(deviceSessionService.revokeDevice(userId, sessionId));

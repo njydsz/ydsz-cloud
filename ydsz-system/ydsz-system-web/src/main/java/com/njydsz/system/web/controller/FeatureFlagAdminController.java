@@ -7,6 +7,8 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
@@ -101,6 +103,11 @@ public class FeatureFlagAdminController {
    * @return 分页特性开关列表
    */
   @Operation(summary = "分页查询特性开关")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.SYSTEM_CONFIG_VIEW)
   @GetMapping("/page")
   public YdszResponse<PageResponse<List<FeatureFlagVO>>> page(@Valid FeatureFlagPageQuery query) {
@@ -133,6 +140,11 @@ public class FeatureFlagAdminController {
       action = AuditAction.CREATE,
       content = "'创建开关: ' + #dto.flagKey")
   @Operation(summary = "创建特性开关")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.SYSTEM_CONFIG_EDIT)
   @PostMapping
   public YdszResponse<String> create(@Valid @RequestBody FeatureFlagDTO dto) {
@@ -174,6 +186,11 @@ public class FeatureFlagAdminController {
       action = AuditAction.UPDATE,
       content = "'更新开关: ' + #dto.id")
   @Operation(summary = "更新特性开关")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.SYSTEM_CONFIG_EDIT)
   @PutMapping
   public YdszResponse<Boolean> update(@Valid @RequestBody FeatureFlagDTO dto) {
@@ -214,6 +231,11 @@ public class FeatureFlagAdminController {
       action = AuditAction.DELETE,
       content = "'删除开关: ' + #id")
   @Operation(summary = "删除特性开关")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.SYSTEM_CONFIG_EDIT)
   @DeleteMapping("/{id}")
   public YdszResponse<Boolean> delete(@PathVariable String id) {

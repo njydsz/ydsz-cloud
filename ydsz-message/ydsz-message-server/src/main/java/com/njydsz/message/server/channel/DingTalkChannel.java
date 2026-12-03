@@ -96,14 +96,24 @@ public class DingTalkChannel implements MessageChannel {
     String webhookUrl = resolveUrl(request);
     if (!StringUtils.hasText(webhookUrl)) {
       log.warn(I18n.message("message.log.other.DINGTALK_access_token_receiver_{}.14a67e"), request.getReceiver());
-      return MessageSendResultVO.fail(CHANNEL_TYPE, null, I18n.message("message.error.dingtalk.token.not.configured"), I18n.message("message.error.dingtalk.token.not.configured"), null);
+      return MessageSendResultVO.fail(
+          CHANNEL_TYPE,
+          null,
+          I18n.message("message.error.dingtalk.token.not.configured"),
+          I18n.message("message.error.dingtalk.token.not.configured"),
+          null);
     }
 
     String secret = channelProperties.getChannel().getDingtalk().getSecret();
     if (StringUtils.hasText(secret)) {
       String signedUrl = appendSign(webhookUrl, secret);
       if (signedUrl == null) {
-        return MessageSendResultVO.fail(CHANNEL_TYPE, null, I18n.message("message.error.dingtalk.sign.failed"), I18n.message("message.error.dingtalk.sign.failed"), null);
+        return MessageSendResultVO.fail(
+            CHANNEL_TYPE,
+            null,
+            I18n.message("message.error.dingtalk.sign.failed"),
+            I18n.message("message.error.dingtalk.sign.failed"),
+            null);
       }
       webhookUrl = signedUrl;
     }

@@ -1,6 +1,8 @@
 package com.njydsz.message.web.controller.receipt;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -95,6 +97,11 @@ public class RecallController {
    * @return true 表示撤回成功；false 表示通知不存在、超出撤回窗口或无权限
    */
   @Operation(summary = "撤回站内通知")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_RECALL_ACT)
   @Idempotent(key = "ydsz:message:RecallController:recallNotification:lock", ttlSeconds = 5)
   @Audit(
@@ -118,6 +125,11 @@ public class RecallController {
    * @return true 表示撤回成功；false 表示消息不存在、超出窗口或不具备撤回条件
    */
   @Operation(summary = "撤回已发送消息")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_RECALL_ACT)
   @Idempotent(key = "ydsz:message:RecallController:recallMessage:lock", ttlSeconds = 5)
   @Audit(
@@ -141,6 +153,11 @@ public class RecallController {
    * @return true 表示撤回成功；false 表示消息不存在、超出窗口或无权限
    */
   @Operation(summary = "按消息 ID 撤回消息")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_RECALL_ACT)
   @Idempotent(key = "ydsz:message:RecallController:recallByMsgId:lock", ttlSeconds = 5)
   @Audit(
@@ -163,6 +180,11 @@ public class RecallController {
    * @return 实际撤回成功的条数（0 表示无满足条件的消息）
    */
   @Operation(summary = "按业务类型+单据 ID 批量撤回")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_RECALL_ACT)
   @Idempotent(key = "ydsz:message:RecallController:recallBatch:lock", ttlSeconds = 5)
   @Audit(

@@ -72,6 +72,7 @@
 | 动作 | 文件 | 验证 |
 |---|---|---|
 | OpenAPI 尾项：`ScimController.patchUser` 补 `@Operation`；Cas/Scim/SsoMetrics 补 `@Tag` | `Scim/Cas/SsoMetricsController.java` | userinfo-web compile ✅ |
+| **全仓 `@ApiResponse` 推广**：对无任何响应注解的 Controller，在 `@Operation` 后统一补齐 200/401/403/500（workflow 全覆盖 + 其余模块 188 文件/835 块） | 全部 `*Controller*.java`（约 202 个） | workflow/message/system/userinfo/cronjob/literule/nextwiki/generator/agent-web compile ✅ |
 | literule 冗余 catch 删除：4 处"log.warn + 原样 rethrow"纯日志包装（`DefaultRuleEngine`×2、`FactInjectionService`×2） | 对应 server 文件 | literule-server compile ✅ |
 | **CI 门禁成体系**：新接入 6 项（内部端点权限、事务回滚边界、吞异常、Mapper 布尔字面量、Checkstyle 基线单调、无界查询观测） | `.github/workflows/ci.yml` | YAML 校验通过（25 步） |
 
@@ -96,7 +97,7 @@
 3. `JsonParser` **并非零消费**（被 `JsonMapper`/`JsonParserUtil`/`DeserializationProvider` 引用），不可删。
 4. `AgentTrace` 重复声明 `id` 属**历史表主键列名例外**（`trace_id`，代码有豁免注释），宜登记白名单而非强改。
 5. i18n 缺口统计口径错误（见 §2.6）。
-6. `@ApiResponse` **不适合脚本批量插入**：注解可位于 mapping 任意一侧，自动插入会产生重复注解；已回退并改为"需逐方法手工补充"。
+6. `@ApiResponse` 批量插入**需先判定文件内是否已有注解**（注解可位于 mapping 任意一侧，盲插会重复）。已改用安全方法完成全仓推广（见 §2.7）；失败版本曾完整回退。
 
 ---
 
@@ -107,7 +108,7 @@
 | 权限注解覆盖 | `AuthApiPermissionAspect` 类级+方法级都生效且 AND；apiCode 必须分配角色否则全量 403；实测多数"缺口"已有注解 | 产品/安全定义权限码后，仅补语义明确且有同资源依据者 |
 | HTML→PDF / BatchChat 桩 | "跳过 vs 失败"语义未定 | 确认后改 501/特性开关 |
 | 内部接口签名收口 | 运行期 `internal-call.enabled` 开关；相关配置正被并行 WIP 修改 | WIP 稳定后统一实施 |
-| 逐方法 `@ApiResponse` | 量大、低风险 | 按模块手工补充 |
+| ~~逐方法 `@ApiResponse`~~ **已完成** | — | 全仓推广（§2.7） |
 | Controller try-catch / C 类吞异常 | 需逐处核对语义，部分降级/隔离属合理保留 | literule 先行专项 |
 | 其余 `.last("LIMIT")` / keyset | 模式已验证 | 分批 |
 | 测试策略（failsafe=0、arch 副本合并、`BaseControllerMockTest` 下沉 test-jar） | 结构性中等工作量 | 独立批次 |
@@ -128,4 +129,4 @@
 2. 补 limit/keyset 长尾巴（低风险）；
 3. 产品确认后落地权限补丁与桩语义；
 4. 测试策略结构改造；
-5. 逐方法 `@ApiResponse`（持续）。
+5. 收尾低风险项（其余 LIMIT/keyset 防御、测试策略结构改造）。

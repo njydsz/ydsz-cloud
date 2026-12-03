@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -83,6 +85,11 @@ public class SkillController {
       content = "'listSkills'")
   @GetMapping("/list")
   @Operation(summary = "列出所有可用 Skill", description = "返回所有已注册 Skill 的定义描述列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<SkillDescriptorVO>> listSkills() {
     log.info("[Skill-API] 查询 Skill 列表请求");
     List<SkillDescriptor> skills = skillService.listSkills();

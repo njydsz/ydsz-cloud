@@ -3,6 +3,8 @@ package com.njydsz.literule.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
@@ -71,6 +73,11 @@ public class RuleTemplateController {
    * @return 模板列表
    */
   @Operation(summary = "查询全部规则模板")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/templates")
   public YdszResponse<List<RuleTemplateVO>> listTemplates() {
     return YdszResponse.success(ruleTemplateProvider.listAll());
@@ -83,6 +90,11 @@ public class RuleTemplateController {
    * @return 模板列表
    */
   @Operation(summary = "按类别查询规则模板")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/templates/category/{category}")
   public YdszResponse<List<RuleTemplateVO>> listTemplatesByCategory(@PathVariable String category) {
     return YdszResponse.success(ruleTemplateProvider.listByCategory(category));
@@ -97,6 +109,11 @@ public class RuleTemplateController {
    * @return 模板列表
    */
   @Operation(summary = "按行业查询规则模板")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/templates/industry/{industry}")
   public YdszResponse<List<RuleTemplateVO>> listTemplatesByIndustry(@PathVariable String industry) {
     return YdszResponse.success(ruleTemplateProvider.listByIndustry(industry));
@@ -119,6 +136,11 @@ public class RuleTemplateController {
       content = "'importTemplate'")
   @RateLimit(resource = "literule.rule_template.importTemplate", threshold = 50)
   @Operation(summary = "一键导入模板为规则定义")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/templates/{templateCode}/import")
   @AuthApiPermission(apiCodes = "rule:template:add")
   public YdszResponse<RuleDefinitionVO> importTemplate(

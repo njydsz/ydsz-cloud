@@ -67,7 +67,12 @@ public class SmsChannel implements MessageChannel {
   @Override
   public MessageSendResultVO send(MessageItemRequestDTO request) {
     if (request.getReceiver() == null || request.getReceiver().isBlank()) {
-      return MessageSendResultVO.fail(CHANNEL_TYPE, null, I18n.message("message.error.receiver.phone.required"), I18n.message("message.error.receiver.phone.required"), null);
+      return MessageSendResultVO.fail(
+          CHANNEL_TYPE,
+          null,
+          I18n.message("message.error.receiver.phone.required"),
+          I18n.message("message.error.receiver.phone.required"),
+          null);
     }
     try {
       return SentryObservation.<MessageSendResultVO>time("message.channel.sms_send", "短信通道发送", null, () -> {

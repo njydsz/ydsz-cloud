@@ -3,6 +3,8 @@ package com.njydsz.nextwiki.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -107,6 +109,11 @@ public class TrashController {
    */
   @GetMapping("/list")
   @Operation(summary = "查询回收站列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_TRASH_LIST)
   public YdszResponse<List<TrashItemVO>> list(
       @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId) {
@@ -130,6 +137,11 @@ public class TrashController {
   @Idempotent(key = "ydsz:nextwiki:TrashController:restore:lock", ttlSeconds = 5)
   @PostMapping("/{trashItemId}/restore")
   @Operation(summary = "从回收站恢复")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_TRASH_RESTORE)
   public YdszResponse<Void> restore(
       @PathVariable String trashItemId,
@@ -155,6 +167,11 @@ public class TrashController {
   @Idempotent(key = "ydsz:nextwiki:TrashController:batchRestore:lock", ttlSeconds = 5)
   @PostMapping("/batch-restore")
   @Operation(summary = "批量恢复")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_TRASH_RESTORE)
   public YdszResponse<Void> batchRestore(
       @RequestBody List<String> trashItemIds,
@@ -180,6 +197,11 @@ public class TrashController {
   @Idempotent(key = "ydsz:nextwiki:TrashController:purge:lock", ttlSeconds = 5)
   @DeleteMapping("/{trashItemId}")
   @Operation(summary = "永久删除")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_TRASH_PURGE)
   public YdszResponse<Void> purge(
       @PathVariable String trashItemId,
@@ -204,6 +226,11 @@ public class TrashController {
   @Idempotent(key = "ydsz:nextwiki:TrashController:emptyTrash:lock", ttlSeconds = 5)
   @DeleteMapping("/empty")
   @Operation(summary = "清空回收站")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_TRASH_EMPTY)
   public YdszResponse<Void> emptyTrash(
       @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId) {

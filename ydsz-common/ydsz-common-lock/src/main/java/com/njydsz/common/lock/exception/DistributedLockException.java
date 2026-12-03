@@ -183,25 +183,45 @@ public class DistributedLockException extends BusinessException {
 
     private Builder() {}
 
-    /** 异常消息 */
+    /**
+     * 设置异常消息。
+     *
+     * @param message 异常消息
+     * @return 当前构建器
+     */
     public Builder message(String message) {
       this.message = message;
       return this;
     }
 
-    /** 细分错误码 */
+    /**
+     * 设置细分错误码。
+     *
+     * @param errorCode 错误码枚举，为 null 时回退为 {@link LockExceptionCode#UNKNOWN}
+     * @return 当前构建器
+     */
     public Builder errorCode(LockExceptionCode errorCode) {
       this.errorCode = errorCode;
       return this;
     }
 
-    /** 锁键 */
+    /**
+     * 设置锁键。
+     *
+     * @param lockKey 锁键（可为 null）
+     * @return 当前构建器
+     */
     public Builder lockKey(String lockKey) {
       this.lockKey = lockKey;
       return this;
     }
 
-    /** 锁类型 */
+    /**
+     * 设置锁类型。
+     *
+     * @param lockType 锁类型名称（如 REENTRANT / FAIR，可为 null）
+     * @return 当前构建器
+     */
     public Builder lockType(String lockType) {
       this.lockType = lockType;
       return this;

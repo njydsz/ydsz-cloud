@@ -60,6 +60,7 @@ public class RuleStressTestService {
    * 构造压测服务
    *
    * @param ruleAdminService 规则管理服务
+   * @param i18n 国际化消息
    */
   public RuleStressTestService(RuleAdminService ruleAdminService, I18nMessages i18n) {
     this.ruleAdminService = ruleAdminService;

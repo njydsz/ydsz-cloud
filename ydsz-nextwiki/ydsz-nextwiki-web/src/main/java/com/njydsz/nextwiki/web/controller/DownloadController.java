@@ -9,6 +9,8 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -129,6 +131,11 @@ public class DownloadController {
   @Idempotent(key = "ydsz:nextwiki:DownloadController:downloadFolder:lock", ttlSeconds = 5)
   @PostMapping("/folder/{folderId}")
   @Operation(summary = "打包下载文件夹", description = "将整个文件夹打包为 ZIP 下载")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_DOWNLOAD)
   public void downloadFolder(
       @PathVariable String folderId,
@@ -240,6 +247,11 @@ public class DownloadController {
   @Idempotent(key = "ydsz:nextwiki:DownloadController:download:lock", ttlSeconds = 5)
   @PostMapping("/{nodeId}")
   @Operation(summary = "下载文件", description = "支持断点续传（Range 请求），下载前校验限流和防盗链")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_DOWNLOAD)
   public void download(
       @PathVariable String nodeId,
@@ -393,6 +405,11 @@ public class DownloadController {
   @Idempotent(key = "ydsz:nextwiki:DownloadController:generateSignedUrl:lock", ttlSeconds = 5)
   @PostMapping("/{nodeId}/signed-url")
   @Operation(summary = "生成签名下载URL", description = "生成带时效性和IP绑定的签名下载链接")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_DOWNLOAD)
   public YdszResponse<String> generateSignedUrl(
       @PathVariable String nodeId,
@@ -418,6 +435,11 @@ public class DownloadController {
    */
   @GetMapping("/signed/{sign}")
   @Operation(summary = "通过签名URL下载文件")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_DOWNLOAD)
   public void downloadBySignedUrl(
       @PathVariable String sign,

@@ -3,6 +3,8 @@ package com.njydsz.nextwiki.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -115,6 +117,11 @@ public class TagController {
   @Idempotent(key = "ydsz:nextwiki:TagController:createTag:lock", ttlSeconds = 5)
   @PostMapping
   @Operation(summary = "创建标签")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_TAG_CREATE)
   public YdszResponse<TagDTO> createTag(
       @Valid @RequestBody NextwikiDto.CreateTagRequest request,
@@ -132,6 +139,11 @@ public class TagController {
    */
   @GetMapping
   @Operation(summary = "查询所有标签")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_TAG_LIST)
   public YdszResponse<List<TagVO>> listTags() {
     return YdszResponse.success(tagApplicationService.getAllTags());
@@ -154,6 +166,11 @@ public class TagController {
   @Idempotent(key = "ydsz:nextwiki:TagController:bindTag:lock", ttlSeconds = 5)
   @PostMapping("/bind")
   @Operation(summary = "为文件绑定标签")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_TAG_BIND)
   public YdszResponse<Void> bindTag(
       @Valid @RequestBody NextwikiDto.BindTagRequest request,
@@ -170,6 +187,11 @@ public class TagController {
    */
   @GetMapping("/file/{fileNodeId}")
   @Operation(summary = "查询文件的标签")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_TAG_LIST)
   public YdszResponse<List<TagVO>> getFileTags(@PathVariable String fileNodeId) {
     return YdszResponse.success(tagApplicationService.getFileTags(fileNodeId));
@@ -185,6 +207,11 @@ public class TagController {
    */
   @GetMapping("/recommend/{fileNodeId}")
   @Operation(summary = "推荐标签")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_TAG_LIST)
   public YdszResponse<List<TagVO>> recommendTags(@PathVariable String fileNodeId) {
     return YdszResponse.success(tagApplicationService.recommendTags(fileNodeId));

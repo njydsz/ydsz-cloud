@@ -4,6 +4,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
@@ -76,6 +78,11 @@ public class WebSocketAdminController {
     @AuthApiPermission(apiCodes = PermissionCodes.SOCKET_ADMIN_VIEW)
   @GetMapping("/stats")
   @Operation(summary = "模块实时统计")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> stats() {
     Map<String, Object> result = new HashMap<>(16);
     result.put("sessionCount", sessionRegistry.getTotalSessionCount());
@@ -105,6 +112,11 @@ public class WebSocketAdminController {
     @AuthApiPermission(apiCodes = PermissionCodes.SOCKET_ADMIN_VIEW)
   @GetMapping("/sessions")
   @Operation(summary = "查询指定用户本地 Session")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> sessions(@RequestParam String userId) {
     Map<String, Object> result = new HashMap<>(8);
     result.put("userId", userId);
@@ -121,6 +133,11 @@ public class WebSocketAdminController {
     @AuthApiPermission(apiCodes = PermissionCodes.SOCKET_ADMIN_CONTROL)
   @DeleteMapping("/sessions/{sessionId}")
   @Operation(summary = "强制断开指定 Session")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> killSession(@PathVariable String sessionId) {
     Map<String, Object> result = new HashMap<>(8);
     try {
@@ -153,6 +170,11 @@ public class WebSocketAdminController {
     @AuthApiPermission(apiCodes = PermissionCodes.SOCKET_ADMIN_CONTROL)
   @PostMapping("/push/direct")
   @Operation(summary = "管理端强制推送到指定用户")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> directPush(
       @RequestParam String userId,
       @RequestParam String type,
@@ -182,6 +204,11 @@ public class WebSocketAdminController {
    */
   @GetMapping("/ping")
   @Operation(summary = "健康检查")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public ResponseEntity<String> ping() {
     return ResponseEntity.ok("pong");
   }

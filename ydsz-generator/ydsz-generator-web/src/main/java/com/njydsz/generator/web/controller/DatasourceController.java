@@ -4,6 +4,8 @@ package com.njydsz.generator.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -53,6 +55,11 @@ public class DatasourceController {
    *         isDefault（是否默认数据源）、description 等；无数据源时返回空列表
    */
   @Operation(summary = "查询全部数据源")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping
   public YdszResponse<List<GenDatasourceRespVO>> list() {
     return YdszResponse.success(datasourceService.listAllVO());
@@ -67,6 +74,11 @@ public class DatasourceController {
    *         未配置默认数据源时返回 null
    */
   @Operation(summary = "获取默认数据源")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/default")
   public YdszResponse<GenDatasourceRespVO> getDefault() {
     return YdszResponse.success(datasourceService.getDefaultVO());
@@ -83,6 +95,11 @@ public class DatasourceController {
    * @return true 表示连接成功，false 表示连接失败
    */
   @Operation(summary = "测试数据库连接")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Audit(module = "数据源管理", action = AuditAction.OTHER, content = "'测试数据库连接'", recordRequest = false)
   @PostMapping("/test")
   public YdszResponse<Boolean> testConnection(@Valid @RequestBody GenDatasource datasource) {
@@ -101,6 +118,11 @@ public class DatasourceController {
    * @return 持久化后的数据源 VO（不含 password 字段）
    */
   @Operation(summary = "创建数据源")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Audit(module = "数据源管理", action = AuditAction.CREATE, excludeParams = {"password", "url"}, recordRequest = false)
   @PostMapping
   public YdszResponse<GenDatasourceRespVO> create(@Valid @RequestBody GenDatasource datasource) {
@@ -116,6 +138,11 @@ public class DatasourceController {
    * @return 更新后的数据源 VO（不含 password 字段）
    */
   @Operation(summary = "更新数据源")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Audit(module = "数据源管理", action = AuditAction.UPDATE, excludeParams = {"password", "url"}, recordRequest = false)
   @PostMapping("/update")
   public YdszResponse<GenDatasourceRespVO> update(@Valid @RequestBody GenDatasource datasource) {
@@ -132,6 +159,11 @@ public class DatasourceController {
    * @return 操作结果，成功时无数据返回（data 为 null）
    */
   @Operation(summary = "删除数据源")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Audit(module = "数据源管理", action = AuditAction.DELETE, content = "'删除数据源:' + #id")
   @DeleteMapping("/{id}")
   public YdszResponse<Void> delete(@PathVariable String id) {

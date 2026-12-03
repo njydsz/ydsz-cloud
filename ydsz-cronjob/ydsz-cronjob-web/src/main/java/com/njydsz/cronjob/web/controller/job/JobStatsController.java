@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -63,6 +65,11 @@ public class JobStatsController {
    * @return 每日统计列表（按日期升序）
    */
   @Operation(summary = "查询每日执行统计趋势")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_STATS_VIEW)
   @GetMapping("/daily")
   public YdszResponse<List<JobDailyStatsVO>> daily(
@@ -90,6 +97,11 @@ public class JobStatsController {
    * @return 汇总统计 Map
    */
   @Operation(summary = "查询执行统计汇总")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_STATS_VIEW)
   @GetMapping("/summary")
   public YdszResponse<Map<String, Object>> summary(
@@ -118,6 +130,11 @@ public class JobStatsController {
    * @return 仪表盘数据
    */
   @Operation(summary = "全局监控仪表盘")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_STATS_VIEW)
   @GetMapping("/dashboard")
   public YdszResponse<Map<String, Object>> dashboard() {
@@ -134,6 +151,11 @@ public class JobStatsController {
    * @return 失败日志列表
    */
   @Operation(summary = "最近失败任务")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_STATS_VIEW)
   @GetMapping("/recent-failures")
   public YdszResponse<List<JobLogVO>> recentFailures(@RequestParam(defaultValue = "10") int limit) {
@@ -150,6 +172,11 @@ public class JobStatsController {
    * @return 24 小时执行分布 [{hour, count}, ...]
    */
   @Operation(summary = "执行热力图（按小时分布）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_STATS_VIEW)
   @GetMapping("/heatmap")
   public YdszResponse<List<Map<String, Object>>> heatmap(

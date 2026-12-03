@@ -1,6 +1,8 @@
 package com.njydsz.cronjob.web.controller.job;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -59,6 +61,11 @@ public class ClusterMigrationInternalController {
    * @return 注册结果
    */
   @Operation(summary = "接收漂移任务注册")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Idempotent(key = "ydsz:cronjob:migrate:register:lock", ttlSeconds = 10)
   @Audit(
       module = "集群漂移",
@@ -89,7 +96,11 @@ public class ClusterMigrationInternalController {
       return YdszResponse.success(result);
     } catch (Exception e) {
       log.warn("[ClusterMigration] 接收注册失败: jobKey={}", jobVO.getJobKey(), e);
-      throw SysException.builder().resultCode(CoreExceptionCode.SYSTEM_ERROR).message(I18n.message("cronjob.cluster.registration_failed", new Object[]{e.getMessage()})).cause(e).build();
+      throw SysException.builder()
+          .resultCode(CoreExceptionCode.SYSTEM_ERROR)
+          .message(I18n.message("cronjob.cluster.registration_failed", new Object[]{e.getMessage()}))
+          .cause(e)
+          .build();
     }
   }
 
@@ -102,6 +113,11 @@ public class ClusterMigrationInternalController {
    * @return 注销结果
    */
   @Operation(summary = "接收漂移任务注销")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Audit(
       module = "集群漂移",
       type = AuditType.OPERATION,
@@ -114,7 +130,11 @@ public class ClusterMigrationInternalController {
       return YdszResponse.success(result);
     } catch (Exception e) {
       log.warn("[ClusterMigration] 接收注销失败: jobKey={}", request.getJobKey(), e);
-      throw SysException.builder().resultCode(CoreExceptionCode.SYSTEM_ERROR).message(I18n.message("cronjob.cluster.deregistration_failed", new Object[]{e.getMessage()})).cause(e).build();
+      throw SysException.builder()
+          .resultCode(CoreExceptionCode.SYSTEM_ERROR)
+          .message(I18n.message("cronjob.cluster.deregistration_failed", new Object[]{e.getMessage()}))
+          .cause(e)
+          .build();
     }
   }
 

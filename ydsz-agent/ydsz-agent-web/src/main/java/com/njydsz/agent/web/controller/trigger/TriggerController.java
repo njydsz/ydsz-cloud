@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -89,7 +91,6 @@ public class TriggerController {
    * 约等于该 Agent 单次对话平均 Token 消耗。建议通过 {@code maxExecutionsPerHour} 限制每小时最大触发次数，
    * 防止 Token 配额被异常高频耗尽。租户应结合预估 Token 消耗预留足够配额。
    *
-   * @param tenantId 租户 ID（从请求头 {@code X-Tenant-Id} 自动获取，或使用系统默认租户）
    * @param request 创建请求体（必填：name / triggerType / targetAgentCode；CRON 类型必填 cronExpression；EVENT 类型必填 matchPattern；可选：config / maxExecutionsPerHour）
    * @return 统一响应结果，data 为创建的 {@link AgentTrigger}（含 triggerId / status / createdAt）
    */
@@ -103,6 +104,11 @@ public class TriggerController {
   @RateLimit(resource = "agent.trigger.create", threshold = 20)
   @PostMapping
   @Operation(summary = "创建触发器", description = "为指定 Agent 创建定时或事件触发器")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<AgentTrigger> createTrigger(@Valid @RequestBody CreateTriggerRequest request) {
     String tenantId = AuthContextUtils.getTenantIdOrDefault();
     log.info("[Trigger-API] 创建触发器: tenantId={}, name={}, type={}",
@@ -124,7 +130,6 @@ public class TriggerController {
   /**
    * 更新触发器。
    *
-   * @param tenantId 租户 ID
    * @param triggerId 触发器 ID
    * @param request 更新请求体
    * @return 更新后的触发器
@@ -139,6 +144,11 @@ public class TriggerController {
   @RateLimit(resource = "agent.trigger.update", threshold = 20)
   @PutMapping("/{triggerId}")
   @Operation(summary = "更新触发器", description = "更新触发器的配置信息")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<AgentTrigger> updateTrigger(
       @PathVariable @NotBlank String triggerId,
       @Valid @RequestBody UpdateTriggerRequest request) {
@@ -162,7 +172,6 @@ public class TriggerController {
    * <p>将指定触发器标记为 ENABLED 状态，启用后触发器将按照配置的模式（CRON/EVENT/WEBHOOK）监控并自动执行。
    * ENABLED 状态下每次触发都将创建一次新的 Agent 对话，消耗 LLM Token。
    *
-   * @param tenantId 租户 ID（从请求头自动获取，数据隔离校验）
    * @param triggerId 触发器 ID（路径参数），不可为空或空白
    * @return 统一响应结果，data 为 null
    */
@@ -174,6 +183,11 @@ public class TriggerController {
       content = "'enableTrigger: ' + #triggerId")
   @PostMapping("/{triggerId}/enable")
   @Operation(summary = "启用触发器")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Void> enableTrigger(
       @PathVariable @NotBlank String triggerId) {
     String tenantId = AuthContextUtils.getTenantIdOrDefault();
@@ -189,7 +203,6 @@ public class TriggerController {
    * 这是防止 Token 配额异常消耗的主要运维手段：当发现某触发器产生过高 Token 消耗时，
    * 可先禁用触发器再排查问题。
    *
-   * @param tenantId 租户 ID（从请求头自动获取，数据隔离校验）
    * @param triggerId 触发器 ID（路径参数），不可为空或空白
    * @return 统一响应结果，data 为 null
    */
@@ -201,6 +214,11 @@ public class TriggerController {
       content = "'disableTrigger: ' + #triggerId")
   @PostMapping("/{triggerId}/disable")
   @Operation(summary = "禁用触发器")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Void> disableTrigger(
       @PathVariable @NotBlank String triggerId) {
     String tenantId = AuthContextUtils.getTenantIdOrDefault();
@@ -215,7 +233,6 @@ public class TriggerController {
    * <p>永久删除指定触发器，删除后不可恢复。触发器的启用/禁用状态不影响删除操作。
    * 删除后正在排队等候的事件将被丢弃，不会触发执行。
    *
-   * @param tenantId 租户 ID（从请求头自动获取，数据隔离校验）
    * @param triggerId 触发器 ID（路径参数），不可为空或空白
    * @return 统一响应结果，data 为 null
    */
@@ -227,6 +244,11 @@ public class TriggerController {
       content = "'deleteTrigger: ' + #triggerId")
   @DeleteMapping("/{triggerId}")
   @Operation(summary = "删除触发器")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Void> deleteTrigger(
       @PathVariable @NotBlank String triggerId) {
     String tenantId = AuthContextUtils.getTenantIdOrDefault();
@@ -241,9 +263,10 @@ public class TriggerController {
    * <p>查询指定触发器的完整配置信息，包含触发类型、目标 Agent、cron 表达式、
    * 最大执行次数限制、当前状态和审计字段。不消耗 LLM Token。
    *
-   * @param tenantId 租户 ID（从请求头自动获取，数据隔离校验）
    * @param triggerId 触发器 ID（路径参数），不可为空或空白
-   * @return 统一响应结果，data 为 {@link AgentTrigger}（含 triggerId / name / triggerType / targetAgentCode / cronExpression / matchPattern / status / config / maxExecutionsPerHour 等字段）
+   * @return 统一响应结果，data 为 {@link AgentTrigger}
+   *     （含 triggerId / name / triggerType / targetAgentCode / cronExpression /
+   *     matchPattern / status / config / maxExecutionsPerHour 等字段）
    */
   @AuthApiPermission(apiCodes = PermissionCodes.AGENT_TRIGGER_VIEW)
   @Audit(
@@ -253,6 +276,11 @@ public class TriggerController {
       content = "'getTrigger: ' + #triggerId")
   @GetMapping("/{triggerId}")
   @Operation(summary = "获取触发器详情")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<AgentTrigger> getTrigger(@PathVariable @NotBlank String triggerId) {
     String tenantId = AuthContextUtils.getTenantIdOrDefault();
     AgentTrigger trigger = triggerManagementService.getTrigger(triggerId, tenantId);
@@ -265,7 +293,6 @@ public class TriggerController {
    * <p>仅返回状态为 ENABLED 的触发器列表，按创建时间倒序排列。
    * 用于前端"触发器管理"面板展示当前活跃触发器。不消耗 LLM Token。
    *
-   * @param tenantId 租户 ID（从请求头自动获取，数据隔离）
    * @return 统一响应结果，data 为 {@link AgentTrigger} 列表；无活跃触发器时返回空列表
    */
   @AuthApiPermission(apiCodes = PermissionCodes.AGENT_TRIGGER_VIEW)
@@ -276,6 +303,11 @@ public class TriggerController {
       content = "'listTriggers'")
   @GetMapping
   @Operation(summary = "列出租户下所有启用触发器")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<AgentTrigger>> listTriggers() {
     String tenantId = AuthContextUtils.getTenantIdOrDefault();
     List<AgentTrigger> triggers = triggerManagementService.listEnabledTriggers(tenantId);
@@ -290,8 +322,15 @@ public class TriggerController {
    * 文件名为 {@code triggers_yyyyMMddHHmmss.xlsx}。
    *
    * <p>Excel 表头和列宽通过 {@link TriggerExportVO} 上的 {@code @ExcelProperty} 注解定义。
+   *
+   * @param response HTTP 响应对象（用于写出 Excel 文件流）
    */
   @Operation(summary = "导出触发器列表（Excel）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.AGENT_TRIGGER_EXPORT)
   @GetMapping("/export")
   public void exportTriggers(HttpServletResponse response) throws IOException {

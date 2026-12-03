@@ -7,6 +7,8 @@ import java.util.Objects;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -78,6 +80,11 @@ public class AuditAdminController {
    */
   @GetMapping("/logs")
   @Operation(summary = "按时间范围分页查询审计日志", description = "查询指定时间范围内的审计日志，按操作时间倒序排列")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<PageResponse<List<AuditLogVO>>> queryByTimeRange(
       @Parameter(description = "开始时间（yyyy-MM-dd HH:mm:ss）")
           @RequestParam
@@ -105,6 +112,11 @@ public class AuditAdminController {
    */
   @GetMapping("/operator/{operatorId}")
   @Operation(summary = "按操作人分页查询审计日志", description = "查询指定操作人的审计轨迹")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<PageResponse<List<AuditLogVO>>> queryByOperator(
       @Parameter(description = "操作人 ID") @PathVariable String operatorId,
       @Parameter(description = "页码（默认 1）") @RequestParam(defaultValue = "1") int page,
@@ -125,6 +137,11 @@ public class AuditAdminController {
    */
   @GetMapping("/action/{action}")
   @Operation(summary = "按操作行为分页查询审计日志", description = "按操作行为类型查询审计日志（1=新增, 2=修改, 3=删除, 4=查询, 5=导出）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<PageResponse<List<AuditLogVO>>> queryByAction(
       @Parameter(description = "操作行为编码") @PathVariable Integer action,
       @Parameter(description = "页码（默认 1）") @RequestParam(defaultValue = "1") int page,
@@ -145,6 +162,11 @@ public class AuditAdminController {
    */
   @GetMapping("/trace/{traceId}")
   @Operation(summary = "按链路追踪ID查询审计日志", description = "通过 traceId 追踪完整请求链路中的所有操作记录")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<AuditLogVO>> queryByTraceId(
       @Parameter(description = "链路追踪 ID") @PathVariable String traceId) {
     List<AuditLog> logs = auditQueryService.queryByTraceId(traceId);
@@ -159,6 +181,11 @@ public class AuditAdminController {
    */
   @GetMapping("/{id}")
   @Operation(summary = "查询单条审计日志详情", description = "根据审计记录 ID 查询完整的审计日志信息")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<AuditLogVO> getById(
       @Parameter(description = "审计记录 ID") @PathVariable String id) {
     AuditLog log = auditQueryService.getById(id);

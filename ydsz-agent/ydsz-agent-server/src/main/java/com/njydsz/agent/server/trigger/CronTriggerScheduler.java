@@ -76,6 +76,9 @@ public class CronTriggerScheduler {
     /**
      * 手写构造器：第二个参数 executionService 使用 ObjectProvider + null 保护，
      * 避免启动时因 TriggerExecutionService Bean 缺失而崩溃。
+     *
+     * @param triggerRepository 触发器仓储（提供启用的 CRON 触发器查询）
+     * @param executionServiceProvider 触发器执行服务提供者（缺失时降级为不执行）
      */
     public CronTriggerScheduler(TriggerRepository triggerRepository,
                                 ObjectProvider<TriggerExecutionService> executionServiceProvider) {

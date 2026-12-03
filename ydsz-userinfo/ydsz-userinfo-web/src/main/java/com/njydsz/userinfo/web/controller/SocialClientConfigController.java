@@ -3,6 +3,8 @@ package com.njydsz.userinfo.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -59,6 +61,11 @@ public class SocialClientConfigController {
    */
   @GetMapping("/page")
   @Operation(summary = "分页查询配置列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<PageResponse<List<SocialClientVO>>> page(
       @Valid SocialClientPageQuery query) {
     List<SocialClientVO> list = configService.findByPage(query);
@@ -73,6 +80,11 @@ public class SocialClientConfigController {
    */
   @GetMapping("/enabled")
   @Operation(summary = "查询已启用平台列表", description = "DB 配置优先，合并 YAML 中未在 DB 配置的平台")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<SocialClientVO>> listEnabled() {
     return YdszResponse.success(configService.findEnabledWithFallback());
   }
@@ -90,6 +102,11 @@ public class SocialClientConfigController {
       content = "'新增社交平台配置: platform=' + #dto.platform")
   @PostMapping
   @Operation(summary = "新增配置", description = "创建后立即生效，无需重启服务")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Void> create(@Valid @RequestBody SocialClientDTO dto) {
     configService.save(dto);
     return YdszResponse.success();
@@ -109,6 +126,11 @@ public class SocialClientConfigController {
       content = "'更新社交平台配置: platform=' + #platform")
   @PutMapping("/{platform}")
   @Operation(summary = "更新配置", description = "更新后立即生效")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Void> update(
       @PathVariable String platform, @Valid @RequestBody SocialClientDTO dto) {
     configService.save(dto);
@@ -128,6 +150,11 @@ public class SocialClientConfigController {
       content = "'删除社交平台配置: platform=' + #platform")
   @DeleteMapping("/{platform}")
   @Operation(summary = "删除配置", description = "逻辑删除，删除后回落到 YAML 配置")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Void> delete(@PathVariable String platform) {
     configService.delete(platform);
     return YdszResponse.success();

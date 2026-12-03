@@ -260,7 +260,9 @@ public class SearchAutoConfiguration {
       SearchProperties properties, InternalExecutorFactory factory) {
     int coreSize = Math.max(2, properties.getIndex().getThreadPoolSize());
     int maxSize = Math.max(4, coreSize * 2);
+    // CHECKSTYLE.OFF: RegexpSinglelineJava — 需直接构造以配置优雅停机参数（common-thread 缺失时兜底）
     ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+    // CHECKSTYLE.ON: RegexpSinglelineJava
     executor.setCorePoolSize(coreSize);
     executor.setMaxPoolSize(maxSize);
     executor.setQueueCapacity(256);

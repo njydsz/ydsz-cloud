@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -89,6 +91,11 @@ public class TaskTopologyController {
    * @return 拓扑图数据 Map（含 dagDefinition / dagInstance / nodeInstances 三个 key）
    */
   @Operation(summary = "查询DAG实例执行拓扑图")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_VIEW)
   @GetMapping("/dagInstance/{dagInstanceId}")
   public YdszResponse<Map<String, Object>> getDagInstanceTopology(
@@ -116,6 +123,11 @@ public class TaskTopologyController {
    * @return Cytoscape.js 兼容的节点/边数据；实例不存在时返回 success(null)
    */
   @Operation(summary = "查询DAG实例Cytoscape.js可视化")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_VIEW)
   @GetMapping("/dagInstance/{dagInstanceId}/cytoscape")
   public YdszResponse<Map<String, Object>> getDagInstanceCytoscape(
@@ -137,6 +149,11 @@ public class TaskTopologyController {
    * @return 执行历史列表（{@link JobLogVO}，最多 20 条）
    */
   @Operation(summary = "查询任务执行历史")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_VIEW)
   @GetMapping("/jobHistory/{jobKey}")
   public YdszResponse<List<JobLogVO>> getJobExecutionHistory(@PathVariable String jobKey) {

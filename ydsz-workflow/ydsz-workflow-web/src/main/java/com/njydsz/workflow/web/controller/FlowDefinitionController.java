@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -136,6 +138,11 @@ public class FlowDefinitionController {
       action = AuditAction.ENABLE,
       content = "'deploy'")
   @Operation(summary = "部署流程定义")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_DEFINITION_DEPLOY)
   public YdszResponse<String> deploy(@Valid @RequestBody FlowDeployProcessDTO dto) {
     String id = definitionService.deploy(dto);
@@ -156,6 +163,11 @@ public class FlowDefinitionController {
       ttlSeconds = 5)
   @PostMapping(value = "/definition/batchDeployZip", consumes = "multipart/form-data")
   @Operation(summary = "BPMN 部署包 .zip 批量导入")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_DEFINITION_DEPLOY)
   public YdszResponse<FlowBatchDeployResultVO> batchDeployFromZip(
       @RequestParam("file") MultipartFile file) {
@@ -192,6 +204,11 @@ public class FlowDefinitionController {
       action = AuditAction.ENABLE,
       content = "'publish'")
   @Operation(summary = "发布流程定义（带版本兼容性校验）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_DEFINITION_PUBLISH)
   public YdszResponse<Void> publish(
       @PathVariable String id, @RequestParam(defaultValue = "false") boolean force) {
@@ -217,6 +234,11 @@ public class FlowDefinitionController {
       action = AuditAction.CREATE,
       content = "'deprecate'")
   @Operation(summary = "废弃流程定义")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_DEFINITION_PUBLISH)
   public YdszResponse<Void> deprecate(@PathVariable String id) {
     definitionService.deprecate(id);
@@ -236,6 +258,11 @@ public class FlowDefinitionController {
    */
   @GetMapping("/definition/code/{code}")
   @Operation(summary = "按编码查询已发布流程定义")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<FlowDefinitionVO> getByCode(
       @PathVariable String code,
       @RequestParam(required = false) String version,
@@ -257,6 +284,11 @@ public class FlowDefinitionController {
    */
   @GetMapping("/definition/page")
   @Operation(summary = "分页查询流程定义")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public PageResponse<List<FlowDefinitionVO>> page(
       @RequestParam(defaultValue = "1") @Min(1) int pageNo,
       @RequestParam(defaultValue = "20") @Min(1) @Max(100) int pageSize,
@@ -276,6 +308,11 @@ public class FlowDefinitionController {
    */
   @GetMapping("/definition/{id}")
   @Operation(summary = "查询流程定义详情（含节点与跳转）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<FlowDefinitionDetailVO> getDefinitionDetail(@PathVariable String id) {
     FlowDefinitionDetailVO detail = definitionService.getDetail(id);
     return YdszResponse.success(detail);
@@ -292,6 +329,11 @@ public class FlowDefinitionController {
    */
   @GetMapping("/definition/{id}/preview")
   @Operation(summary = "流程定义预览（只读）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<FlowDefinitionDetailVO> getDefinitionPreview(@PathVariable String id) {
     FlowDefinitionDetailVO detail = definitionService.getDetail(id);
     if (detail != null) {
@@ -319,6 +361,11 @@ public class FlowDefinitionController {
       action = AuditAction.CREATE,
       content = "'switchVersion'")
   @Operation(summary = "切换流程定义的激活版本")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_DEFINITION_PUBLISH)
   public YdszResponse<Void> switchVersion(
       @PathVariable String code,
@@ -343,6 +390,11 @@ public class FlowDefinitionController {
       action = AuditAction.ENABLE,
       content = "'enable'")
   @Operation(summary = "启用流程定义")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_DEFINITION_PUBLISH)
   public YdszResponse<Void> enable(@PathVariable String id) {
     definitionService.enable(id);
@@ -364,6 +416,11 @@ public class FlowDefinitionController {
       action = AuditAction.DISABLE,
       content = "'disable'")
   @Operation(summary = "停用流程定义")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_DEFINITION_PUBLISH)
   public YdszResponse<Void> disable(@PathVariable String id) {
     definitionService.disable(id);
@@ -380,6 +437,11 @@ public class FlowDefinitionController {
    */
   @GetMapping("/definition/{id}/versions")
   @Operation(summary = "列出流程定义的所有历史版本")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<FlowDefinitionVersionVO>> listVersions(@PathVariable String id) {
     List<FlowDefinitionVersionVO> versions = definitionService.listVersions(id);
     return YdszResponse.success(versions);
@@ -397,6 +459,11 @@ public class FlowDefinitionController {
    */
   @GetMapping("/definition/{id}/diff")
   @Operation(summary = "流程定义版本差异对比")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<FlowDefinitionDiffVO> diffVersions(
       @PathVariable String id, @RequestParam Integer v1, @RequestParam Integer v2) {
     FlowDefinitionDiffVO diff = definitionService.diffVersions(id, v1, v2);
@@ -414,6 +481,11 @@ public class FlowDefinitionController {
    */
   @PostMapping("/definition/rollback")
   @Operation(summary = "一键回滚流程定义到上一版本")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_DEFINITION_DESIGN)
   public YdszResponse<FlowRollbackResultVO> rollbackDefinition(
       @Valid @RequestBody RollbackRequestDTO request) {
@@ -443,6 +515,11 @@ public class FlowDefinitionController {
       action = AuditAction.CREATE,
       content = "'updateNodeCoordinate'")
   @Operation(summary = "更新流程节点坐标")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_DEFINITION_DESIGN)
   public YdszResponse<Void> updateNodeCoordinate(
       @PathVariable String id,
@@ -471,6 +548,11 @@ public class FlowDefinitionController {
       action = AuditAction.UPDATE,
       content = "'updateDefinition'")
   @Operation(summary = "编辑未发布的流程定义草稿")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_DEFINITION_DESIGN)
   public YdszResponse<Void> updateDefinition(
       @PathVariable String id, @Valid @RequestBody FlowDeployProcessDTO dto) {
@@ -488,6 +570,11 @@ public class FlowDefinitionController {
    */
   @GetMapping("/definition/{id}/export")
   @Operation(summary = "导出流程定义为 JSON")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<String> exportDefinition(@PathVariable String id) {
     return YdszResponse.success(definitionService.exportDefinition(id));
   }
@@ -510,6 +597,11 @@ public class FlowDefinitionController {
       action = AuditAction.IMPORT,
       content = "'importDefinition'")
   @Operation(summary = "从 JSON 导入流程定义")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_DEFINITION_IMPORT)
   public YdszResponse<String> importDefinition(
       @RequestBody String json, @RequestParam(required = false) String tenantId) {
@@ -537,6 +629,11 @@ public class FlowDefinitionController {
    */
   @GetMapping("/definition/migrationImpact")
   @Operation(summary = "变更影响分析报告（评估版本升级对在途实例的影响）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_DEFINITION_DESIGN)
   public YdszResponse<FlowMigrationImpactVO> analyzeMigrationImpact(
       @RequestParam String oldDefinitionId, @RequestParam String newDefinitionId) {
@@ -555,6 +652,11 @@ public class FlowDefinitionController {
    */
   @GetMapping("/info")
   @Operation(summary = "查询工作流引擎信息")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> info() {
     return YdszResponse.success(
         Map.of("engineType", "YDSZ-Flow", "available", true));
@@ -577,6 +679,11 @@ public class FlowDefinitionController {
       action = AuditAction.CREATE,
       content = "'correlateMessage'")
   @Operation(summary = "消息关联（外部系统通过消息名称触发 WAITING 订阅）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Integer> correlateMessage(
       @RequestParam String messageName,
       @RequestParam(required = false) String correlationKey,
@@ -604,6 +711,11 @@ public class FlowDefinitionController {
       action = AuditAction.CREATE,
       content = "'throwError'")
   @Operation(summary = "抛出错误（触发 WAITING 的 ERROR 订阅）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Integer> throwError(
       @RequestParam String errorCode,
       @RequestParam(required = false) String instanceId,
@@ -625,6 +737,11 @@ public class FlowDefinitionController {
    */
   @GetMapping("/instance/{instanceId}/eventSubscriptions")
   @Operation(summary = "查询实例的事件订阅列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<FlowEventSubscriptionVO>> listEventSubscriptions(
       @PathVariable String instanceId) {
     return YdszResponse.success(
@@ -648,6 +765,11 @@ public class FlowDefinitionController {
       content = "'slaScan'")
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_SLA_CONFIG)
   @Operation(summary = "手动触发 SLA 扫描")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Integer> slaScan() {
     int processed = slaService.scanAndProcess();
     return YdszResponse.success(processed);
@@ -669,6 +791,11 @@ public class FlowDefinitionController {
       content = "'slaProcess'")
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_SLA_CONFIG)
   @Operation(summary = "手动触发单条任务的 SLA 处理")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> slaProcess(@PathVariable String taskId) {
     Boolean ok = taskService.slaProcessByTaskId(taskId);
     if (ok == null) {
@@ -694,6 +821,11 @@ public class FlowDefinitionController {
       action = AuditAction.CREATE,
       content = "'buildExpression'")
   @Operation(summary = "结构化条件 JSON → 表达式字符串")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<String> buildExpression(@RequestBody Map<String, String> body) {
     String conditionJson = body.get("conditionJson");
     String engine = body.getOrDefault("engine", "AVIATOR");
@@ -715,6 +847,11 @@ public class FlowDefinitionController {
       action = AuditAction.CREATE,
       content = "'parseExpression'")
   @Operation(summary = "表达式字符串 → 结构化条件 JSON")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<String> parseExpression(@RequestBody Map<String, String> body) {
     String expression = body.get("expression");
     String engine = body.getOrDefault("engine", "AVIATOR");
@@ -732,6 +869,11 @@ public class FlowDefinitionController {
   @Idempotent(key = "ydsz:workflow:conditionExpr:validate", ttlSeconds = 5)
   @PostMapping("/definition/conditionExpr/validate")
   @Operation(summary = "校验表达式语法")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> validateExpression(@RequestBody Map<String, String> body) {
     String expression = body.get("expression");
     String engine = body.getOrDefault("engine", "AVIATOR");
@@ -748,6 +890,11 @@ public class FlowDefinitionController {
    */
   @GetMapping("/definition/conditionExpr/operators")
   @Operation(summary = "获取可用的操作符列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<Map<String, String>>> operators() {
     return YdszResponse.success(conditionExprService.getOperators());
   }
@@ -762,6 +909,11 @@ public class FlowDefinitionController {
    */
   @GetMapping("/definition/conditionExpr/valueTypes")
   @Operation(summary = "获取可用的值类型列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<Map<String, String>>> valueTypes() {
     return YdszResponse.success(conditionExprService.getValueTypes());
   }
@@ -777,6 +929,11 @@ public class FlowDefinitionController {
    */
   @GetMapping("/definition/conditionExpr/variables/{id}")
   @Operation(summary = "获取流程定义的可用变量列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<Map<String, String>>> variables(@PathVariable String id) {
     return YdszResponse.success(conditionExprService.getVariablesByDefinition(id));
   }
@@ -792,6 +949,11 @@ public class FlowDefinitionController {
    */
   @PostMapping("/definition/conditionExpr/preview")
   @Operation(summary = "预览表达式执行结果")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> previewExpression(@RequestBody Map<String, Object> body) {
     String expression = body.get("expression") instanceof String s ? s : null;
     String engine = body.get("engine") instanceof String s ? s : "AVIATOR";
@@ -811,6 +973,11 @@ public class FlowDefinitionController {
    */
   @GetMapping("/definition/conditionExpr/templates")
   @Operation(summary = "获取条件模板列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<Map<String, String>>> conditionTemplates() {
     return YdszResponse.success(conditionExprService.getConditionTemplates());
   }
@@ -828,6 +995,11 @@ public class FlowDefinitionController {
    */
   @GetMapping("/definition/customButtons")
   @Operation(summary = "获取节点的自定义按钮列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<Map<String, Object>>> listCustomButtons(
       @RequestParam String definitionId, @RequestParam String nodeCode) {
     return YdszResponse.success(customButtonService.getCustomButtons(definitionId, nodeCode));
@@ -854,6 +1026,11 @@ public class FlowDefinitionController {
       action = AuditAction.CREATE,
       content = "'saveCustomButtons'")
   @Operation(summary = "保存节点的自定义按钮配置")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Void> saveCustomButtons(
       @RequestParam String definitionId,
       @RequestParam String nodeCode,
@@ -878,6 +1055,11 @@ public class FlowDefinitionController {
   @Idempotent(key = "ydsz:workflow:customButton:execute", ttlSeconds = 5)
   @PostMapping("/definition/customButtons/execute")
   @Operation(summary = "执行自定义按钮操作")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> executeCustomButton(
       @RequestParam String taskId,
       @RequestParam String buttonCode,

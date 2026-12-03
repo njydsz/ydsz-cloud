@@ -108,7 +108,12 @@ public class WebhookChannel implements MessageChannel {
     String webhookUrl = resolveUrl(request);
     if (!StringUtils.hasText(webhookUrl)) {
       log.warn(I18n.message("message.log.server.webhook.warn.not.configured"), request.getReceiver());
-      return MessageSendResultVO.fail(CHANNEL_TYPE, null, I18n.message("message.error.webhook.url.not.configured"), I18n.message("message.error.webhook.url.not.configured"), null);
+      return MessageSendResultVO.fail(
+          CHANNEL_TYPE,
+          null,
+          I18n.message("message.error.webhook.url.not.configured"),
+          I18n.message("message.error.webhook.url.not.configured"),
+          null);
     }
     Map<String, Object> payload = new HashMap<>(COLLECTION_CAPACITY);
     payload.put("text", request.getContent() == null ? "" : request.getContent());

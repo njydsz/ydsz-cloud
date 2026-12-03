@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -81,6 +83,11 @@ public class InternalLiteruleApiController {
       key = "'ydsz:literule:internal-api:dry-run:' + (#ruleCode ?: 'ALL')",
       ttlSeconds = 5)
   @Operation(summary = "规则评估dry-run仿真")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/literule/rules/dry-run")
   public YdszResponse<List<RuleResultVO>> dryRun(
       @RequestParam(value = "ruleCode", required = false) String ruleCode,
@@ -104,6 +111,11 @@ public class InternalLiteruleApiController {
    */
   @RateLimit(resource = "literule.internalapi.evaluate", threshold = 50)
   @Operation(summary = "规则评估正式模式")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/literule/rules/evaluate")
   public YdszResponse<List<RuleResultVO>> evaluate(
       @RequestParam(value = "ruleCode", required = false) String ruleCode,

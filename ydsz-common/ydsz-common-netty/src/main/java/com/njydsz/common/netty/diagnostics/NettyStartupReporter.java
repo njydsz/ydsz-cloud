@@ -77,7 +77,9 @@ public final class NettyStartupReporter {
     // 安全与连接
     sb.append(String.format("║ SSL:         %-43s ║%n", properties.getSsl().isEnabled()));
     sb.append(String.format("║ ClientAuth:  %-43s ║%n", properties.getSsl().isNeedClientAuth()));
-    sb.append(String.format("║ MaxConn:     %-43s ║%n", properties.getConnectionControl().getMaxConnections() <= 0 ? "unlimited" : properties.getConnectionControl().getMaxConnections()));
+    int maxConnections = properties.getConnectionControl().getMaxConnections();
+    sb.append(String.format("║ MaxConn:     %-43s ║%n",
+        maxConnections <= 0 ? "unlimited" : maxConnections));
     sb.append(String.format("║ Backlog:     %-43s ║%n", properties.getSoBacklog()));
     sb.append(String.format("║ Port:        %-43s ║%n", port));
     sb.append("╠══════════════════════════════════════════════════════════╣\n");

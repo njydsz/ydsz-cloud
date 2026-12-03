@@ -7,6 +7,8 @@ import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -120,6 +122,11 @@ public class ToolController {
   @AuthApiPermission(apiCodes = PermissionCodes.AGENT_METADATA_VIEW)
   @GetMapping("/tool/list")
   @Operation(summary = "全量列出已注册工具", description = "返回工具注册中心中所有已注册工具的名称和描述")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<Map<String, Object>>> listAllTools() {
     List<ToolDefinition> all = toolRegistry.getToolDefinitions();
     List<Map<String, Object>> items = toResponseList(all);

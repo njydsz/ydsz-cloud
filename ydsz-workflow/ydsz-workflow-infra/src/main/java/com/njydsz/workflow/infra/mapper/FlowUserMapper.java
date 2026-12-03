@@ -51,6 +51,7 @@ public interface FlowUserMapper extends BaseMapper<FlowUser> {
    * @param userId 处理人用户 ID
    * @param comment 处理意见
    * @param processAt 处理时间
+   * @param updatedBy 更新人用户 ID
    * @return 受影响行数
    */
   int markProcessed(

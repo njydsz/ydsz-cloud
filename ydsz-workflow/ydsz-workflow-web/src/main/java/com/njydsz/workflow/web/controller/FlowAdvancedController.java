@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -112,6 +114,11 @@ public class FlowAdvancedController {
    */
   @GetMapping("/report/weekly")
   @Operation(summary = "P2-4: 获取周报数据")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> weeklyReport() {
     String tenantId = AuthContextUtils.getTenantIdOrDefault();
     return YdszResponse.success(reportService.generateWeeklyReport(tenantId));
@@ -128,6 +135,11 @@ public class FlowAdvancedController {
    */
   @GetMapping("/report/monthly")
   @Operation(summary = "P2-4: 获取月报数据")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> monthlyReport() {
     String tenantId = AuthContextUtils.getTenantIdOrDefault();
     return YdszResponse.success(reportService.generateMonthlyReport(tenantId));
@@ -153,6 +165,11 @@ public class FlowAdvancedController {
       action = AuditAction.CREATE,
       content = "'sendWeekly'")
   @Operation(summary = "P2-4: 推送周报")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_INSTANCE_CONTROL)
   public YdszResponse<Boolean> sendWeekly() {
     String tenantId = AuthContextUtils.getTenantIdOrDefault();
@@ -179,6 +196,11 @@ public class FlowAdvancedController {
       action = AuditAction.CREATE,
       content = "'sendMonthly'")
   @Operation(summary = "P2-4: 推送月报")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_INSTANCE_CONTROL)
   public YdszResponse<Boolean> sendMonthly() {
     String tenantId = AuthContextUtils.getTenantIdOrDefault();
@@ -210,6 +232,11 @@ public class FlowAdvancedController {
       action = AuditAction.CREATE,
       content = "'merge'")
   @Operation(summary = "P2-5: 合并多个流程实例")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
     @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_TASK_OPERATE)
   public YdszResponse<StringVO> merge(@RequestParam List<String> instanceIds) {
     String userId = AuthContextUtils.getUserId();
@@ -228,6 +255,11 @@ public class FlowAdvancedController {
    */
   @GetMapping("/merge/{mergeGroupId}")
   @Operation(summary = "P2-5: 查询合并组详情")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> getMergeGroup(@PathVariable String mergeGroupId) {
     return YdszResponse.success(mergeService.getMergeGroup(mergeGroupId));
   }
@@ -253,6 +285,11 @@ public class FlowAdvancedController {
       action = AuditAction.APPROVE,
       content = "'mergePass'")
   @Operation(summary = "P2-5: 批量通过合并组")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_TASK_OPERATE)
   public YdszResponse<Integer> mergePass(
       @PathVariable String mergeGroupId, @RequestParam(required = false) String comment) {
@@ -281,6 +318,11 @@ public class FlowAdvancedController {
       action = AuditAction.REJECT,
       content = "'mergeReject'")
   @Operation(summary = "P2-5: 批量驳回合并组")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_TASK_OPERATE)
   public YdszResponse<Integer> mergeReject(
       @PathVariable String mergeGroupId, @RequestParam(required = false) String comment) {
@@ -299,6 +341,11 @@ public class FlowAdvancedController {
    */
   @GetMapping("/mergeable")
   @Operation(summary = "P2-5: 查询可合并的实例列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<Map<String, Object>>> mergeable() {
     String userId = AuthContextUtils.getUserId();
     String tenantId = AuthContextUtils.getTenantIdOrDefault();
@@ -331,6 +378,11 @@ public class FlowAdvancedController {
       action = AuditAction.APPROVE,
       content = "'updateVotePassRate'")
   @Operation(summary = "P2-6: 动态修改会签通过率阈值")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_INSTANCE_CONTROL)
   public YdszResponse<Void> updateVotePassRate(
       @PathVariable String taskId, @RequestParam BigDecimal votePassRate) {
@@ -363,6 +415,11 @@ public class FlowAdvancedController {
       action = AuditAction.APPROVE,
       content = "'updateApproveCount'")
   @Operation(summary = "P2-6: 动态修改会签所需通过人数")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_INSTANCE_CONTROL)
   public YdszResponse<Void> updateApproveCount(
       @PathVariable String taskId, @RequestParam Integer approveCount) {
@@ -384,6 +441,11 @@ public class FlowAdvancedController {
    */
   @GetMapping("/dedup/{instanceId}/check/{userId}")
   @Operation(summary = "P2-7: 检查用户是否已审批过")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> hasApproved(
       @PathVariable String instanceId, @PathVariable String userId) {
     return YdszResponse.success(dedupService.hasAlreadyApproved(instanceId, userId));
@@ -399,6 +461,11 @@ public class FlowAdvancedController {
    */
   @GetMapping("/dedup/{instanceId}/approvedUsers")
   @Operation(summary = "P2-7: 获取实例已审批人列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<StringVO>> approvedUsers(@PathVariable String instanceId) {
     return YdszResponse.success(dedupService.getApprovedUserIdsVO(instanceId));
   }
@@ -417,6 +484,11 @@ public class FlowAdvancedController {
    */
   @GetMapping("/urge/cooldown/{instanceId}")
   @Operation(summary = "P2-8: 查询催办剩余冷却时间")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> urgeCooldown(@PathVariable String instanceId) {
     String userId = AuthContextUtils.getUserId();
     long cooldownSeconds = FlowUrgeLimiter.DEFAULT_COOLDOWN_SECONDS;
@@ -479,6 +551,11 @@ public class FlowAdvancedController {
       action = AuditAction.GRANT,
       content = "'autoForward'")
     @Operation(summary = "按代理授权规则自动转发已有待办")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Integer> autoForward(@RequestParam String authId) {
     return YdszResponse.success(offlineAutoForwardService.autoForwardByAuth(authId));
   }
@@ -503,6 +580,11 @@ public class FlowAdvancedController {
       action = AuditAction.GRANT,
       content = "'manualForward'")
   @Operation(summary = "手动触发离线转发")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Integer> manualForward(
       @RequestParam String userId, @RequestParam String delegateUserId) {
     String operatorId = AuthContextUtils.getUserId();

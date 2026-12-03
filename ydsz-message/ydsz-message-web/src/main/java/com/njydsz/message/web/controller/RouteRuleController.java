@@ -3,6 +3,8 @@ package com.njydsz.message.web.controller.config;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -95,6 +97,11 @@ public class RouteRuleController {
    * @return 路由规则详情 VO（含规则 ID、匹配条件、目标渠道、优先级）
    */
   @Operation(summary = "创建路由规则")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_ROUTE_RULE_CREATE)
   @Idempotent(key = "ydsz:message:RouteRuleController:create:lock", ttlSeconds = 5)
   @Audit(
@@ -118,6 +125,11 @@ public class RouteRuleController {
    * @return 更新后路由规则详情 VO
    */
   @Operation(summary = "更新路由规则")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_ROUTE_RULE_UPDATE)
   @Idempotent(key = "ydsz:message:RouteRuleController:update:lock", ttlSeconds = 5)
   @Audit(
@@ -141,6 +153,11 @@ public class RouteRuleController {
    * @return 无业务数据（仅返回操作成功标识）
    */
   @Operation(summary = "删除路由规则")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_ROUTE_RULE_DELETE)
   @Idempotent(key = "ydsz:message:RouteRuleController:delete:lock", ttlSeconds = 5)
   @Audit(
@@ -162,6 +179,11 @@ public class RouteRuleController {
    * @return 路由规则详情 VO（含 ID、msgType、businessType、channel、priority、条件表达式等）
    */
   @Operation(summary = "路由规则详情")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_ROUTE_RULE_VIEW)
   @GetMapping("/{id}")
   public YdszResponse<MsgRouteRuleVO> getById(@PathVariable String id) {
@@ -177,6 +199,11 @@ public class RouteRuleController {
    * @return 路由规则分页结果（data 为 MsgRouteRuleVO 列表；无匹配时 data 为空列表）
    */
   @Operation(summary = "路由规则分页")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_ROUTE_RULE_LIST)
   @GetMapping("/page")
   public YdszResponse<PageResponse<List<MsgRouteRuleVO>>> page(@Valid PageQuery query) {
@@ -191,6 +218,11 @@ public class RouteRuleController {
    * @return 启用状态的路由规则列表（无启用规则时返回空列表）
    */
   @Operation(summary = "查询启用的路由规则")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_ROUTE_RULE_LIST)
   @GetMapping("/enabled")
   public YdszResponse<List<MsgRouteRuleVO>> listEnabled() {

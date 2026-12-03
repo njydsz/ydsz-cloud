@@ -4,6 +4,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -69,6 +71,11 @@ public class SecurityDashboardController {
   @GetMapping("/dashboard")
   @AuthApiPermission(apiCodes = "admin:security:view")
   @Operation(summary = "获取仪表盘总览")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<SecurityDashboardVO> getDashboard() {
     return YdszResponse.success(securityDashboardService.getDashboard());
   }
@@ -83,6 +90,11 @@ public class SecurityDashboardController {
   @GetMapping("/login-success-rate")
   @AuthApiPermission(apiCodes = "admin:security:view")
   @Operation(summary = "获取登录成功率趋势")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<LoginSuccessRateVO>> getLoginSuccessRate(
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate start,
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end) {
@@ -104,6 +116,11 @@ public class SecurityDashboardController {
   @GetMapping("/login-fail-distribution")
   @AuthApiPermission(apiCodes = "admin:security:view")
   @Operation(summary = "获取登录失败原因分布")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<LoginFailDistributionVO>> getLoginFailDistribution(
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
     return YdszResponse.success(securityDashboardService.getLoginFailDistribution(date));
@@ -117,6 +134,11 @@ public class SecurityDashboardController {
   @GetMapping("/mfa-coverage")
   @AuthApiPermission(apiCodes = "admin:security:view")
   @Operation(summary = "获取 MFA 覆盖率")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<MfaCoverageVO> getMfaCoverage() {
     return YdszResponse.success(securityDashboardService.getMfaCoverage());
   }
@@ -129,6 +151,11 @@ public class SecurityDashboardController {
   @GetMapping("/risk-distribution")
   @AuthApiPermission(apiCodes = "admin:security:view")
   @Operation(summary = "获取风险等级分布")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<RiskLevelDistributionVO> getRiskLevelDistribution() {
     return YdszResponse.success(securityDashboardService.getRiskLevelDistribution());
   }
@@ -142,6 +169,11 @@ public class SecurityDashboardController {
   @GetMapping("/recent-events")
   @AuthApiPermission(apiCodes = "admin:security:view")
   @Operation(summary = "获取最近安全事件")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<SecurityEventVO>> getRecentSecurityEvents(
       @RequestParam(defaultValue = "20") int limit) {
     return YdszResponse.success(securityDashboardService.getRecentSecurityEvents(limit));
@@ -155,6 +187,11 @@ public class SecurityDashboardController {
   @GetMapping("/session-activity")
   @AuthApiPermission(apiCodes = "admin:security:view")
   @Operation(summary = "获取会话活跃度概览")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<SessionActivityVO> getSessionActivity() {
     return YdszResponse.success(sessionActivityService.getActivityOverview());
   }
@@ -168,6 +205,11 @@ public class SecurityDashboardController {
   @GetMapping("/active-user-ranking")
   @AuthApiPermission(apiCodes = "admin:security:view")
   @Operation(summary = "获取活跃用户排行")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<ActiveUserVO>> getActiveUserRanking(
       @RequestParam(defaultValue = "10") int limit) {
     return YdszResponse.success(sessionActivityService.getActiveUserRanking(limit));
@@ -183,6 +225,11 @@ public class SecurityDashboardController {
   @GetMapping("/session-trend")
   @AuthApiPermission(apiCodes = "admin:security:view")
   @Operation(summary = "获取会话趋势")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<SessionTrendVO>> getSessionTrend(
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate start,
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end) {
@@ -203,6 +250,11 @@ public class SecurityDashboardController {
   @GetMapping("/device-distribution")
   @AuthApiPermission(apiCodes = "admin:security:view")
   @Operation(summary = "获取设备分布")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<DeviceDistributionVO>> getDeviceDistribution() {
     return YdszResponse.success(sessionActivityService.getDeviceDistribution());
   }
@@ -215,6 +267,11 @@ public class SecurityDashboardController {
   @GetMapping("/anomaly-sessions")
   @AuthApiPermission(apiCodes = "admin:security:view")
   @Operation(summary = "检测异常会话")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<AnomalySessionVO>> detectAnomalySessions() {
     return YdszResponse.success(sessionActivityService.detectAnomalySessions());
   }

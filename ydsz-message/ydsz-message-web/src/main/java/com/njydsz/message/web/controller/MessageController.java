@@ -233,6 +233,7 @@ public class MessageController {
    * 文件名为 {@code msg_logs_yyyyMMddHHmmss.xlsx}。接收人字段使用 {@link MaskUtils#mask(String, int, int)} 脱敏。
    *
    * @param query 日志查询参数（同 {@link #pageLog}）
+   * @param response HTTP 响应对象，用于写出 Excel 文件流
    */
   @Operation(summary = "导出投递日志（Excel）",
       description = "根据筛选条件导出投递日志为 Excel 文件，支持多页分页查询后聚合写入。")

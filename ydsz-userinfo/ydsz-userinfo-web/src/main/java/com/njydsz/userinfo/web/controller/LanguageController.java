@@ -3,6 +3,8 @@ package com.njydsz.userinfo.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -93,6 +95,11 @@ public class LanguageController {
    */
   @GetMapping("/page")
   @Operation(summary = "分页查询")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<PageResponse<List<LanguageVO>>> page(@Valid LanguagePageQuery query) {
     return YdszResponse.success(service.page(query));
   }
@@ -105,6 +112,11 @@ public class LanguageController {
    */
   @GetMapping("/{id}")
   @Operation(summary = "按 ID 查询")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<LanguageVO> getById(@PathVariable String id) {
     return YdszResponse.success(service.getById(id));
   }
@@ -120,6 +132,11 @@ public class LanguageController {
    */
   @GetMapping("/list")
   @Operation(summary = "查询全部语言列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<LanguageVO>> list() {
     return YdszResponse.success(service.list());
   }
@@ -146,6 +163,11 @@ public class LanguageController {
   @PostMapping
   @AuthApiPermission(apiCodes = "sys:language:add")
   @Operation(summary = "创建语言")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<String> create(@Valid @RequestBody LanguageDTO dto) {
     return YdszResponse.success(service.create(dto));
   }
@@ -172,6 +194,11 @@ public class LanguageController {
   @PutMapping
   @AuthApiPermission(apiCodes = "sys:language:edit")
   @Operation(summary = "更新语言")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> update(@Valid @RequestBody LanguageDTO dto) {
     return YdszResponse.success(service.update(dto));
   }
@@ -196,6 +223,11 @@ public class LanguageController {
   @DeleteMapping("/{id}")
   @AuthApiPermission(apiCodes = "sys:language:delete")
   @Operation(summary = "删除语言")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> remove(@PathVariable String id) {
     return YdszResponse.success(service.removeById(id));
   }

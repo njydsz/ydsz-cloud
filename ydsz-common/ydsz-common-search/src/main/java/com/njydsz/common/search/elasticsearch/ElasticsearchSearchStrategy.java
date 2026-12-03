@@ -419,16 +419,28 @@ public class ElasticsearchSearchStrategy implements SearchStrategy, IndexStrateg
         .id(hit.id())
         .score(hit.score() != null ? hit.score().floatValue() : 0.0f);
 
-    if (source.get("title") instanceof String v) builder.title(v);
-    if (source.get("subtitle") instanceof String v) builder.subtitle(v);
-    if (source.get("snippet") instanceof String v) builder.snippet(v);
-    if (source.get("doc_type") instanceof String v) builder.type(v);
-    if (source.get("status") instanceof String v) builder.status(v);
-    if (source.get("path") instanceof String v) builder.path(v);
+    if (source.get("title") instanceof String v) {
+      builder.title(v);
+    }
+    if (source.get("subtitle") instanceof String v) {
+      builder.subtitle(v);
+    }
+    if (source.get("snippet") instanceof String v) {
+      builder.snippet(v);
+    }
+    if (source.get("doc_type") instanceof String v) {
+      builder.type(v);
+    }
+    if (source.get("status") instanceof String v) {
+      builder.status(v);
+    }
+    if (source.get("path") instanceof String v) {
+      builder.path(v);
+    }
     if (source.get("tags") instanceof List<?> rawTags) {
       List<String> tagList = new ArrayList<>(rawTags.size());
       for (Object tag : rawTags) {
-        if(tag instanceof String s) {
+        if (tag instanceof String s) {
             tagList.add(s);
         }
       }

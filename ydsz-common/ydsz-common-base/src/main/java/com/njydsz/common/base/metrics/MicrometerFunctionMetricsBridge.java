@@ -163,7 +163,11 @@ public class MicrometerFunctionMetricsBridge implements FunctionMetricsBridge {
     }
   }
 
-  /** 获取底层 MeterRegistry（供高级 API 使用）。 */
+  /**
+   * 获取底层 MeterRegistry（供高级 API 使用）。
+   *
+   * @return 底层 MeterRegistry；降级模式下为 {@code null}
+   */
   public MeterRegistry getMeterRegistry() {
     return meterRegistry;
   }

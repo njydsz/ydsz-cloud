@@ -3,6 +3,8 @@ package com.njydsz.system.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -57,6 +59,11 @@ public class DashboardController {
   @RateLimit(resource = "system.Dashboard.overview", threshold = 50)
   @GetMapping("/overview")
   @Operation(summary = "查询概览统计项", description = "租户/字典类型/系统变量/注册应用规模统计")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<DashboardOverviewItemVO>> overview() {
     return YdszResponse.success(dashboardService.overview());
   }
@@ -71,6 +78,11 @@ public class DashboardController {
   @RateLimit(resource = "system.Dashboard.workspace", threshold = 50)
   @GetMapping("/workspace")
   @Operation(summary = "查询工作台聚合数据", description = "时段化问候语，列表字段由前端回退默认值")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<DashboardWorkspaceVO> workspace() {
     return YdszResponse.success(dashboardService.workspace());
   }

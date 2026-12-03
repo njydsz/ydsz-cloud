@@ -5,6 +5,8 @@ import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -96,6 +98,11 @@ public class DictItemController {
    * @return 分页结果
    */
   @Operation(summary = "分页查询字典项（支持搜索过滤）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/page")
   public YdszResponse<PageResponse<List<DictItemVO>>> page(@Valid DictItemPageQuery query) {
     // pageSize 服务端硬上限截断，防止深度分页 OOM
@@ -110,6 +117,11 @@ public class DictItemController {
    * @return 字典项详情
    */
   @Operation(summary = "按 ID 查询字典项")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/{id}")
   public YdszResponse<DictItemVO> getById(@PathVariable String id) {
     return YdszResponse.success(service.getById(id));
@@ -127,6 +139,11 @@ public class DictItemController {
    * @return 字典项详情；不存在时返回 null
    */
   @Operation(summary = "按类型编码和字典项编码查询")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/lookup")
   public YdszResponse<DictItemVO> lookup(
       @Parameter(description = "字典类型编码") @RequestParam String typeCode,
@@ -145,6 +162,11 @@ public class DictItemController {
    * @return 启用字典项列表
    */
   @Operation(summary = "按类型编码查询启用的字典项列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/type/{typeCode}")
   public YdszResponse<List<DictItemVO>> listByType(@PathVariable String typeCode) {
     return YdszResponse.success(service.listEnabledByTypeCode(typeCode));
@@ -161,6 +183,11 @@ public class DictItemController {
    * @return 子字典项列表（按 sort 升序）
    */
   @Operation(summary = "按父级 ID 查询子字典项列表（树形字典）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/children/{parentId}")
   public YdszResponse<List<DictItemVO>> listChildren(@PathVariable String parentId) {
     return YdszResponse.success(service.listChildren(parentId));
@@ -177,6 +204,11 @@ public class DictItemController {
    * @return 树形结构根节点列表（含递归子节点）
    */
   @Operation(summary = "构建字典项树形结构")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/tree/{typeCode}")
   public YdszResponse<List<DictItemVO>> buildTree(@PathVariable String typeCode) {
     return YdszResponse.success(service.buildTree(typeCode));
@@ -199,6 +231,11 @@ public class DictItemController {
       action = AuditAction.CREATE,
       content = "'创建字典项: ' + #dto.typeCode + '/' + #dto.itemCode")
   @Operation(summary = "创建字典项")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "system.dictitem.save", threshold = 50)
   @Idempotent(
       key = "'ydsz:system:dict-item:save:' + T(com.njydsz.common.auth.context.AuthContextUtils).getUserId()",
@@ -227,6 +264,11 @@ public class DictItemController {
       action = AuditAction.UPDATE,
       content = "'更新字典项: ' + #dto.typeCode + '/' + #dto.itemCode")
   @Operation(summary = "更新字典项")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "system.dictitem.update", threshold = 50)
   @Idempotent(
       key = "'ydsz:system:dict-item:update:' + T(com.njydsz.common.auth.context.AuthContextUtils).getUserId()",
@@ -254,6 +296,11 @@ public class DictItemController {
       action = AuditAction.DELETE,
       content = "'删除字典项: ' + #id")
   @Operation(summary = "删除字典项")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "system.dictitem.remove", threshold = 50)
   @Idempotent(
       key = "'ydsz:system:dict-item:remove:' + T(com.njydsz.common.auth.context."
@@ -290,6 +337,11 @@ public class DictItemController {
       action = AuditAction.CREATE,
       content = "'批量新增字典项: ' + #batchDTO.items.size() + ' 条'")
   @Operation(summary = "批量新增字典项", description = "运营初始化场景，单次最多 500 条")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "system.dictitem.batch", threshold = 10)
   @Idempotent(
       key = "'ydsz:system:dict-item:batch:' + #batchDTO.items.hashCode() + ':' + T(com.njydsz.common.auth.context."
@@ -325,6 +377,11 @@ public class DictItemController {
       action = AuditAction.CREATE,
       content = "'通过Excel导入字典项: ' + #file.originalFilename")
   @Operation(summary = "Excel 批量导入字典项", description = "运营批量导入，单次最多 500 条")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "system.dictitem.import", threshold = 10)
   @AuthApiPermission(apiCodes = "sys:dict:item:import")
   @PostMapping("/import")

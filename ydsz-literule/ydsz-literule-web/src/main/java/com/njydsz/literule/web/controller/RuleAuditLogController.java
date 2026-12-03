@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -78,6 +80,11 @@ public class RuleAuditLogController {
    */
   @GetMapping("/recent")
   @Operation(summary = "查询最近审计日志", description = "返回最近 N 条审计日志，按时间倒序排列")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<AuditLogEntryVO>> recent(
       @RequestParam(value = "limit", defaultValue = "50") int limit) {
     if (limit <= 0 || limit > MAX_LIMIT_200) {
@@ -96,6 +103,11 @@ public class RuleAuditLogController {
    */
   @GetMapping("/by-rule/{ruleCode}")
   @Operation(summary = "按规则编码查询审计日志", description = "返回指定规则的全生命周期操作记录")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<AuditLogEntryVO>> byRuleCode(
       @PathVariable String ruleCode,
       @RequestParam(value = "limit", defaultValue = "50") int limit) {
@@ -115,6 +127,11 @@ public class RuleAuditLogController {
    */
   @GetMapping("/by-operator")
   @Operation(summary = "按操作人查询审计日志", description = "返回指定操作人的审计日志")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<AuditLogEntryVO>> byOperator(
       @RequestParam("operator") String operator,
       @RequestParam(value = "limit", defaultValue = "50") int limit) {
@@ -135,6 +152,11 @@ public class RuleAuditLogController {
    */
   @GetMapping("/by-action")
   @Operation(summary = "按操作类型查询审计日志", description = "返回指定操作类型的审计日志")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<AuditLogEntryVO>> byAction(
       @RequestParam("action") String action,
       @RequestParam(value = "limit", defaultValue = "50") int limit) {
@@ -168,6 +190,11 @@ public class RuleAuditLogController {
    */
   @GetMapping("/by-time-range")
   @Operation(summary = "按时间范围查询审计日志", description = "返回指定时间范围内的审计日志")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<AuditLogEntryVO>> byTimeRange(
       @RequestParam("startTime") String startTime,
       @RequestParam("endTime") String endTime,

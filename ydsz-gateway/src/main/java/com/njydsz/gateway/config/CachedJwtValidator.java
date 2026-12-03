@@ -104,7 +104,7 @@ public class CachedJwtValidator {
    *
    * @param tokenService Token 服务
    * @param gatewayMetrics 网关指标组件（可选，用于记录 JWT 校验耗时）
-   * @param redisOps 响应式 Redis 操作组件（可选，用于 JWT 失效广播）
+   * @param redisOpsProvider 响应式 Redis 操作组件提供者（可选，用于 JWT 失效广播）
    * @param cacheTtlSeconds 缓存 TTL（秒），通过配置注入
    * @param cacheKeyBuilder 租户感知缓存键构造器
    */

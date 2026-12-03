@@ -3,6 +3,8 @@ package com.njydsz.literule.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -76,6 +78,11 @@ public class RuleDashboardController {
    */
   @GetMapping("/overview")
   @Operation(summary = "概览指标", description = "规则数量、触发率、P99 耗时、错误率等首屏卡片指标")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<RuleDashboardOverviewVO> overview() {
     DashboardDataProvider service = getDashboardService();
     if (service == null) {
@@ -92,6 +99,11 @@ public class RuleDashboardController {
    */
   @GetMapping("/trends")
   @Operation(summary = "趋势指标", description = "按时间维度（小时/天）展示触发次数、P99 耗时、错误率趋势")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<RuleDashboardTrendVO> trends(
       @RequestParam(value = "timeRange", defaultValue = "24h") String timeRange) {
     DashboardDataProvider service = getDashboardService();
@@ -108,6 +120,11 @@ public class RuleDashboardController {
    */
   @GetMapping("/distribution")
   @Operation(summary = "分布指标", description = "按状态/类别/严重度/场景/租户/责任人分组的规则分布")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<RuleDashboardDistributionVO> distribution() {
     DashboardDataProvider service = getDashboardService();
     if (service == null) {
@@ -125,6 +142,11 @@ public class RuleDashboardController {
    */
   @GetMapping("/top-rules")
   @Operation(summary = "Top 规则列表", description = "按触发次数/平均耗时/错误率排序的 Top 规则")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<RuleDashboardTopRuleVO>> topRules(
       @RequestParam(value = "type", defaultValue = "triggered") String type,
       @RequestParam(value = "limit", defaultValue = "10") @Min(1) @Max(50) int limit) {
@@ -142,6 +164,11 @@ public class RuleDashboardController {
    */
   @GetMapping("/realtime")
   @Operation(summary = "实时指标", description = "当前 QPS、活跃规则数、注册规则数等秒级实时指标")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<RuleDashboardRealtimeVO> realtime() {
     DashboardDataProvider service = getDashboardService();
     if (service == null) {
@@ -160,6 +187,11 @@ public class RuleDashboardController {
    */
   @GetMapping("/slow-rules")
   @Operation(summary = "慢规则 Top N", description = "按平均耗时倒序的规则级耗时统计（E3）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<RuleStatSnapshot>> slowRules(
       @RequestParam(value = "limit", defaultValue = "10") @Min(1) @Max(50) int limit) {
     RuleMetrics metrics = ruleMetricsProvider.getIfAvailable();
@@ -179,6 +211,11 @@ public class RuleDashboardController {
    */
   @GetMapping("/hot-rules")
   @Operation(summary = "热点规则 Top N", description = "按评估次数倒序的规则级热度统计（E3）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<RuleStatSnapshot>> hotRules(
       @RequestParam(value = "limit", defaultValue = "10") @Min(1) @Max(50) int limit) {
     RuleMetrics metrics = ruleMetricsProvider.getIfAvailable();

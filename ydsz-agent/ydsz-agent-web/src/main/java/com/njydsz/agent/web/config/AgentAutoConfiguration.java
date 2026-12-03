@@ -871,7 +871,7 @@ public class AgentAutoConfiguration {
    *
    * @param userProfileRepository 画像 Repository
    * @param properties Agent 配置
-   * @param llmProfileAnalyzer LLM 分析器（可选）
+   * @param llmProfileAnalyzerProvider LLM 分析器提供者（可选，未启用时为 null）
    * @return 用户画像服务
    */
   @Bean

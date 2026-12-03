@@ -4,6 +4,8 @@ import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -69,6 +71,11 @@ public class SpaceController {
    */
   @GetMapping
   @Operation(summary = "查询空间列表", description = "查询当前用户可见的空间列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<SpaceVO>> listSpaces(
       @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId) {
 
@@ -88,6 +95,11 @@ public class SpaceController {
    */
   @PostMapping
   @Operation(summary = "创建空间", description = "创建新的知识库空间，创建者自动成为所有者")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<SpaceVO> createSpace(
       @Valid @RequestBody CreateSpaceRequest request,
       @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId) {
@@ -108,6 +120,11 @@ public class SpaceController {
    */
   @GetMapping("/{spaceId}")
   @Operation(summary = "获取空间详情")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<SpaceVO> getSpace(
       @PathVariable String spaceId,
       @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId) {
@@ -129,6 +146,11 @@ public class SpaceController {
    */
   @PutMapping("/{spaceId}")
   @Operation(summary = "更新空间", description = "更新空间名称、描述、可见性（仅所有者/管理员）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<SpaceVO> updateSpace(
       @PathVariable String spaceId,
       @Valid @RequestBody UpdateSpaceRequest request,
@@ -151,6 +173,11 @@ public class SpaceController {
    */
   @PostMapping("/{spaceId}/archive")
   @Operation(summary = "归档空间", description = "将空间状态改为 archived（仅所有者/管理员）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> archiveSpace(
       @PathVariable String spaceId,
       @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId) {
@@ -171,6 +198,11 @@ public class SpaceController {
    */
   @DeleteMapping("/{spaceId}")
   @Operation(summary = "删除空间", description = "逻辑删除空间（仅所有者/管理员）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> deleteSpace(
       @PathVariable String spaceId,
       @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId) {
@@ -192,6 +224,11 @@ public class SpaceController {
    */
   @PostMapping("/{spaceId}/members")
   @Operation(summary = "添加成员", description = "添加用户到空间并赋予角色（仅所有者/管理员）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> addMember(
       @PathVariable String spaceId,
       @Valid @RequestBody AddMemberRequest request,
@@ -214,6 +251,11 @@ public class SpaceController {
    */
   @DeleteMapping("/{spaceId}/members/{targetUserId}")
   @Operation(summary = "移除成员", description = "从空间中移除用户（仅所有者/管理员，不能移除所有者）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> removeMember(
       @PathVariable String spaceId,
       @PathVariable String targetUserId,
@@ -234,6 +276,11 @@ public class SpaceController {
    */
   @GetMapping("/{spaceId}/members")
   @Operation(summary = "查询成员列表", description = "查询空间的所有成员（需有读取权限）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<SpaceMemberDTO>> listMembers(
       @PathVariable String spaceId,
       @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId) {

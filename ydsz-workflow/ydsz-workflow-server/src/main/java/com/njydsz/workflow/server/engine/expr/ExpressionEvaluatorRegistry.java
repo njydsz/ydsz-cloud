@@ -72,7 +72,11 @@ public class ExpressionEvaluatorRegistry {
       if (strategy != null) {
         ExpressionEvaluator prev = registry.put(strategy, evaluator);
         if (prev != null) {
-        log.warn(I18n.message("workflow.expr.strategy.duplicate", new Object[]{strategy, evaluator.getClass().getSimpleName(), prev.getClass().getSimpleName()}));
+          log.warn(
+              I18n.message(
+                  "workflow.expr.strategy.duplicate",
+                  new Object[] {strategy, evaluator.getClass().getSimpleName(),
+                      prev.getClass().getSimpleName()}));
         } else {
         log.info(I18n.message("workflow.expr.strategy.registered", new Object[]{strategy, evaluator.getClass().getSimpleName()}));
         }

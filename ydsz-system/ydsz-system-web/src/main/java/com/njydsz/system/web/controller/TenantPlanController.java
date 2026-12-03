@@ -3,6 +3,8 @@ package com.njydsz.system.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -67,6 +69,11 @@ public class TenantPlanController {
    * @return 分页结果
    */
   @Operation(summary = "分页查询套餐列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/page")
   public YdszResponse<PageResponse<List<TenantPlanVO>>> page(@Valid TenantPlanPageQuery query) {
     // pageSize 服务端硬上限截断，防止深度分页 OOM
@@ -82,6 +89,11 @@ public class TenantPlanController {
    * @return 套餐列表
    */
   @Operation(summary = "查询全部启用套餐")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/list")
   public YdszResponse<List<TenantPlanVO>> listAll() {
     return YdszResponse.success(planService.listAll());
@@ -94,6 +106,11 @@ public class TenantPlanController {
    * @return 套餐详情
    */
   @Operation(summary = "按 ID 查询套餐")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/{id}")
   public YdszResponse<TenantPlanVO> getById(@PathVariable String id) {
     return YdszResponse.success(planService.getById(id));
@@ -112,6 +129,11 @@ public class TenantPlanController {
       action = AuditAction.CREATE,
       content = "'创建套餐: ' + #dto.planCode")
   @Operation(summary = "创建套餐")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "system.tenant.plan.save", threshold = 50)
   @Idempotent(
       key = "'ydsz:system:tenant-plan:save:' + T(com.njydsz.common.auth.context.AuthContextUtils).getUserId()",
@@ -137,6 +159,11 @@ public class TenantPlanController {
       action = AuditAction.UPDATE,
       content = "'更新套餐: ' + #dto.planCode")
   @Operation(summary = "更新套餐")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "system.tenantplan.update", threshold = 50)
   @Idempotent(
       key = "'ydsz:system:tenant-plan:update:' + T(com.njydsz.common.auth.context.AuthContextUtils).getUserId()",
@@ -163,6 +190,11 @@ public class TenantPlanController {
       action = AuditAction.DELETE,
       content = "'删除套餐: ' + #id")
   @Operation(summary = "删除套餐")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "system.tenant.plan.remove", threshold = 50)
   @Idempotent(
       key = "'ydsz:system:tenant-plan:remove:' + T(com.njydsz.common.auth.context."
@@ -181,6 +213,11 @@ public class TenantPlanController {
    * @return 套餐-菜单关联列表
    */
   @Operation(summary = "查询套餐关联菜单")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/{planId}/menus")
   public YdszResponse<List<TenantPlanMenuVO>> listMenus(@PathVariable String planId) {
     return YdszResponse.success(planMenuService.listByPlanId(planId));
@@ -200,6 +237,11 @@ public class TenantPlanController {
       action = AuditAction.UPDATE,
       content = "'配置套餐菜单: ' + #dto.planId")
   @Operation(summary = "配置套餐菜单")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = "sys:tenant:plan:edit")
   @PostMapping("/menus")
   public YdszResponse<Void> updateMenus(@Valid @RequestBody TenantPlanMenuDTO dto) {

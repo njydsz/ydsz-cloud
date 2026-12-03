@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -82,6 +84,11 @@ public class ObservabilityController {
    * @return 统一响应结果，data 为 {@link DashboardOverviewDTO}（含 costToday / tokenUsageToday / activeSessionCount / avgResponseTimeMs 等字段）
    */
   @Operation(summary = "获取面板概览数据")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/overview")
   public YdszResponse<DashboardOverviewDTO> getOverview() {
     log.info("[Observability-API] 查询面板概览");
@@ -101,6 +108,11 @@ public class ObservabilityController {
    * @return 统一响应结果，data 为 {@link ModelUsageDTO} 列表，按总 Token 消耗降序排列；无数据时返回空列表
    */
   @Operation(summary = "获取模型使用分布")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/model-usage")
   public YdszResponse<List<ModelUsageDTO>> getModelUsage(
       @RequestParam(defaultValue = "7") int days) {
@@ -118,6 +130,11 @@ public class ObservabilityController {
    * @return 统一响应结果，data 为链路上下文字典（含 botId、turnId、conversationId、accountId）
    */
   @Operation(summary = "查询当前链路上下文")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/trace-context")
   @AuthApiPermission(apiCodes = "agt:observability:add")
   public YdszResponse<Map<String, String>> getTraceContext() {
@@ -151,6 +168,11 @@ public class ObservabilityController {
    * @return 统一响应结果，data 为指标数据 Map（含 botId / days / metrics 三个键）
    */
   @Operation(summary = "按botId聚合查询指标")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/metrics/bot/{botId}")
   public YdszResponse<Map<String, Object>> getMetricsByBotId(
       @PathVariable String botId,

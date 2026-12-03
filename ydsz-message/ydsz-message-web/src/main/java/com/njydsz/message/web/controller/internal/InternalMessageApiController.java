@@ -1,6 +1,8 @@
 package com.njydsz.message.web.controller.internal;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -72,6 +74,11 @@ public class InternalMessageApiController {
           "'ydsz:message:internal-api:send-message:' + #dto.receiver + ':' + #dto.templateCode",
       ttlSeconds = 5)
   @Operation(summary = "发送多通道消息")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/message/send")
   public YdszResponse<String> sendMessage(@Valid @RequestBody MessageSendDTO dto) {
     MessageItemRequestDTO request = new MessageItemRequestDTO();

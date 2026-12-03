@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
@@ -62,6 +64,9 @@ public class RuleVariableAdminController {
    *
    * <p>当容器中不存在 VariableRegistry Bean 时，回退到 EmptyVariableRegistry，
    * 保持向后兼容（不触发 UNDEFINED_VARIABLE 校验）。
+   *
+   * @param variableRegistryProvider 变量注册表提供者（缺失时回退空注册表）
+   * @param expressionValidationService 表达式校验服务
    */
   public RuleVariableAdminController(
       ObjectProvider<VariableRegistry> variableRegistryProvider,
@@ -77,6 +82,11 @@ public class RuleVariableAdminController {
    * @return 变量定义列表
    */
   @Operation(summary = "列出全部已启用变量")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
     @AuthApiPermission(apiCodes = PermissionCodes.LITERULE_VARIABLE_VIEW)
   @GetMapping
   public YdszResponse<List<VariableDefinitionVO>> list(
@@ -99,6 +109,11 @@ public class RuleVariableAdminController {
    * @return 变量定义
    */
   @Operation(summary = "查询单个变量定义")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
     @AuthApiPermission(apiCodes = PermissionCodes.LITERULE_VARIABLE_VIEW)
   @GetMapping("/{varName}")
   public YdszResponse<VariableDefinitionVO> get(@PathVariable String varName) {
@@ -123,6 +138,11 @@ public class RuleVariableAdminController {
       content = "'save'")
   @RateLimit(resource = "literule.rule_variable_admin.save", threshold = 50)
   @Operation(summary = "新增或更新变量定义")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
     @AuthApiPermission(apiCodes = PermissionCodes.LITERULE_VARIABLE_EDIT)
   @PostMapping
   public YdszResponse<VariableDefinitionVO> save(@Valid @RequestBody VariableDefinition definition) {
@@ -147,6 +167,11 @@ public class RuleVariableAdminController {
       content = "'delete'")
   @RateLimit(resource = "literule.rule_variable_admin.delete", threshold = 50)
   @Operation(summary = "删除变量定义")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
     @AuthApiPermission(apiCodes = PermissionCodes.LITERULE_VARIABLE_EDIT)
   @DeleteMapping("/{varName}")
   public YdszResponse<Void> delete(@PathVariable String varName) {
@@ -167,6 +192,11 @@ public class RuleVariableAdminController {
       content = "'refresh'")
   @RateLimit(resource = "literule.rule_variable_admin.refresh", threshold = 50)
   @Operation(summary = "手动刷新变量缓存")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
     @AuthApiPermission(apiCodes = PermissionCodes.LITERULE_VARIABLE_EDIT)
   @PostMapping("/refresh")
   public YdszResponse<Void> refresh() {
@@ -183,6 +213,11 @@ public class RuleVariableAdminController {
    * @return 可用变量定义列表
    */
   @Operation(summary = "列出表达式校验服务可用变量")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
     @AuthApiPermission(apiCodes = PermissionCodes.LITERULE_VARIABLE_VIEW)
   @GetMapping("/available")
   public YdszResponse<List<VariableDefinitionVO>> listAvailable() {

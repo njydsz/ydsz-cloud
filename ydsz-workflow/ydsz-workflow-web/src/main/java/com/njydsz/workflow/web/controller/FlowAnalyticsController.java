@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.DecimalMax;
@@ -118,6 +120,11 @@ public class FlowAnalyticsController {
    */
   @GetMapping("/overview")
   @Operation(summary = "审批总览仪表盘")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Object> overview(
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
           LocalDateTime startTime,
@@ -141,6 +148,11 @@ public class FlowAnalyticsController {
    */
   @GetMapping("/approverEfficiency")
   @Operation(summary = "办理人效率排行")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Object> approverEfficiency(
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
           LocalDateTime startTime,
@@ -163,6 +175,11 @@ public class FlowAnalyticsController {
    */
   @GetMapping("/flowEfficiency")
   @Operation(summary = "流程效率对比")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Object> flowEfficiency(
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
           LocalDateTime startTime,
@@ -185,6 +202,11 @@ public class FlowAnalyticsController {
    */
   @GetMapping("/nodeDuration")
   @Operation(summary = "节点耗时分析")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Object> nodeDuration(@RequestParam String flowCode) {
     return YdszResponse.success(
         analyticsService.nodeDurationStats(flowCode, TenantContextHolder.getTenantId()));
@@ -202,6 +224,11 @@ public class FlowAnalyticsController {
    */
   @GetMapping("/approvalTrend")
   @Operation(summary = "审批趋势分析")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Object> approvalTrend(
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
           LocalDateTime startTime,
@@ -221,6 +248,11 @@ public class FlowAnalyticsController {
    * @return 配置项 Map
    */
   @Operation(summary = "查询归档配置")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/history/config")
   public YdszResponse<Map<String, Object>> getArchiveConfig() {
     return YdszResponse.success(archiveService.getArchiveConfig());
@@ -242,6 +274,11 @@ public class FlowAnalyticsController {
       action = AuditAction.BACKUP,
       content = "'archive'")
   @Operation(summary = "手动触发归档")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Idempotent(key = "ydsz:workflow:analytics:archive", ttlSeconds = 5)
   @PostMapping("/history/archive")
   public YdszResponse<Map<String, Object>> archive(
@@ -270,6 +307,11 @@ public class FlowAnalyticsController {
       action = AuditAction.CLEAN,
       content = "'purge'")
   @Operation(summary = "手动触发清理（purge）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Idempotent(key = "ydsz:workflow:analytics:purge", ttlSeconds = 5)
   @PostMapping("/history/purge")
   public YdszResponse<Map<String, Object>> purge(
@@ -291,6 +333,11 @@ public class FlowAnalyticsController {
    */
   @GetMapping("/bottleneckHeatmap")
   @Operation(summary = "瓶颈热力图分析")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<FlowBottleneckVO>> bottleneckHeatmap(
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
           LocalDateTime startTime,
@@ -314,6 +361,11 @@ public class FlowAnalyticsController {
    */
   @GetMapping("/anomalyAlerts")
   @Operation(summary = "异常告警检测")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<FlowAnomalyVO>> anomalyAlerts(
       @RequestParam(required = false) @Min(1) Integer stuckThresholdHours,
       @RequestParam(required = false) @DecimalMin("0.0") @DecimalMax("1.0")
@@ -340,6 +392,11 @@ public class FlowAnalyticsController {
    */
   @GetMapping("/impactPreview/{definitionId}")
   @Operation(summary = "变更影响预览")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<FlowMigrationImpactVO> impactPreview(
       @PathVariable String definitionId,
       @RequestParam(required = false) String nodeIdToCheck) {
@@ -360,6 +417,11 @@ public class FlowAnalyticsController {
    */
   @GetMapping("/i18n/enum/{enumType}")
   @Operation(summary = "获取枚举类型的全部描述")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<Map<String, String>>> enumDescriptions(
       @PathVariable String enumType, @RequestParam(required = false) String locale) {
     return YdszResponse.success(i18nService.getEnumDescriptions(enumType, locale));
@@ -377,6 +439,11 @@ public class FlowAnalyticsController {
    */
   @GetMapping("/i18n/enum/{enumType}/{enumName}")
   @Operation(summary = "获取单个枚举值的描述")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<String> enumDescription(
       @PathVariable String enumType,
       @PathVariable String enumName,
@@ -394,6 +461,11 @@ public class FlowAnalyticsController {
    */
   @GetMapping("/i18n/locales")
   @Operation(summary = "获取支持的语言列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<Map<String, String>>> supportedLocales() {
     return YdszResponse.success(i18nService.getSupportedLocales());
   }
@@ -409,9 +481,15 @@ public class FlowAnalyticsController {
    * @param startTime 起始时间
    * @param endTime 截止时间
    * @param limit 返回条数（默认 20）
+   * @param response HTTP 响应对象（用于写出 Excel 流）
    */
   @GetMapping("/export/approverEfficiency")
   @Operation(summary = "导出办理人效率排行（Excel）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public void exportApproverEfficiency(
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startTime,
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endTime,
@@ -441,9 +519,15 @@ publishDataExportAudit("流程分析", "approver_efficiency", rows.size());
    *
    * @param startTime 起始时间
    * @param endTime 截止时间
+   * @param response HTTP 响应对象（用于写出 Excel 流）
    */
   @GetMapping("/export/flowEfficiency")
   @Operation(summary = "导出流程效率对比（Excel）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public void exportFlowEfficiency(
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startTime,
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endTime,

@@ -7,6 +7,8 @@ import java.util.Locale;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -62,6 +64,11 @@ public class I18nAdminController {
     @AuthApiPermission(apiCodes = PermissionCodes.I18N_ADMIN_VIEW)
   @GetMapping("/config")
   @Operation(summary = "回显当前 i18n 配置")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public Map<String, Object> getConfig() {
     Map<String, Object> config = new LinkedHashMap<>();
     config.put("defaultLocale", i18nProperties.getDefaultLocale());
@@ -83,6 +90,11 @@ public class I18nAdminController {
     @AuthApiPermission(apiCodes = PermissionCodes.I18N_ADMIN_VIEW)
   @GetMapping("/translate")
   @Operation(summary = "查询 key 在所有已知 Locale 下的翻译值")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public Map<String, Object> translate(@RequestParam String key) {
     Map<String, Object> result = new LinkedHashMap<>();
     result.put("key", key);
@@ -114,6 +126,11 @@ public class I18nAdminController {
     @AuthApiPermission(apiCodes = PermissionCodes.I18N_ADMIN_VIEW)
   @GetMapping("/missing")
   @Operation(summary = "列出指定 Locale 缺失的 key")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public Map<String, Object> findMissing(@RequestParam(required = false) String localeTag) {
     Map<String, Object> result = new LinkedHashMap<>();
     if (localeTag == null || localeTag.isEmpty()) {
@@ -144,6 +161,11 @@ public class I18nAdminController {
     @AuthApiPermission(apiCodes = PermissionCodes.I18N_ADMIN_VIEW)
   @GetMapping("/languages")
   @Operation(summary = "查询已知语言标签集合")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public Map<String, Object> getLanguages() {
     Map<String, Object> result = new LinkedHashMap<>();
     result.put("knownLocaleTags", KnownLocaleTags.DEFAULT_KNOWN_TAGS);
@@ -159,6 +181,11 @@ public class I18nAdminController {
     @AuthApiPermission(apiCodes = PermissionCodes.I18N_ADMIN_VIEW)
   @GetMapping("/overrides")
   @Operation(summary = "查询运行时覆盖快照")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public Map<String, Object> getOverrides() {
     Map<String, Object> result = new LinkedHashMap<>();
     result.put("count", MessageSourceHolder.snapshotOverrides().size());
@@ -175,6 +202,11 @@ public class I18nAdminController {
     @AuthApiPermission(apiCodes = PermissionCodes.I18N_ADMIN_EDIT)
   @PutMapping("/override")
   @Operation(summary = "写入/更新运行时覆盖翻译")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public Map<String, Object> putOverride(@RequestBody OverrideRequest request) {
     String previous =
         MessageSourceHolder.override(request.getKey(), request.getLocale(), request.getTranslatedText());
@@ -201,6 +233,11 @@ public class I18nAdminController {
     @AuthApiPermission(apiCodes = PermissionCodes.I18N_ADMIN_EDIT)
   @PostMapping("/override/remove")
   @Operation(summary = "移除运行时覆盖")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public Map<String, Object> removeOverride(
       @RequestParam String key, @RequestParam String locale) {
     String removed = MessageSourceHolder.removeOverride(key, locale);
@@ -219,6 +256,11 @@ public class I18nAdminController {
     @AuthApiPermission(apiCodes = PermissionCodes.I18N_ADMIN_EDIT)
   @PostMapping("/reload")
   @Operation(summary = "清空所有 i18n 缓存")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public Map<String, Object> reload() {
     int clearedOverrides = MessageSourceHolder.clearOverrides();
     MessageSourceHolder.clearCaches();

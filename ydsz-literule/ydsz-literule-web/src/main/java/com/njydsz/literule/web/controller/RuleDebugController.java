@@ -6,6 +6,7 @@ import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -89,6 +90,11 @@ public class RuleDebugController {
    * @return 断点列表
    */
   @Operation(summary = "查询全部断点", description = "返回当前已配置的所有规则级与表达式节点级断点列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @ApiResponse(responseCode = "200", description = "成功")
   @GetMapping("/breakpoints")
   public YdszResponse<Object> listBreakpoints() {
@@ -123,6 +129,11 @@ public class RuleDebugController {
       action = AuditAction.CREATE,
       content = "'addBreakpoint'")
   @Operation(summary = "新增断点", description = "新增规则级或表达式节点级断点，支持条件断点")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @ApiResponse(responseCode = "200", description = "成功")
   @PostMapping("/breakpoints")
   @AuthApiPermission(apiCodes = "rule:debug:add")
@@ -156,6 +167,11 @@ public class RuleDebugController {
    * @return 删除结果（true 表示成功）
    */
   @Operation(summary = "删除断点", description = "按断点唯一标识移除断点")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @ApiResponse(responseCode = "200", description = "成功")
   @DeleteMapping("/breakpoints/{breakpointId}")
   @AuthApiPermission(apiCodes = "rule:debug:delete")
@@ -184,6 +200,11 @@ public class RuleDebugController {
       action = AuditAction.CREATE,
       content = "'createSession'")
   @Operation(summary = "创建调试会话", description = "创建绑定规则的调试会话，断点命中时挂起求值线程")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @ApiResponse(responseCode = "200", description = "成功")
   @PostMapping("/sessions")
   @AuthApiPermission(apiCodes = "rule:debug:add")
@@ -208,6 +229,11 @@ public class RuleDebugController {
    * @return 会话详情（含断点命中历史）
    */
   @Operation(summary = "查询会话详情", description = "查询调试会话详情，包含断点命中历史")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @ApiResponse(responseCode = "200", description = "成功")
   @GetMapping("/sessions/{sessionId}")
   public YdszResponse<Object> getSession(@PathVariable String sessionId) {
@@ -243,6 +269,11 @@ public class RuleDebugController {
       action = AuditAction.CREATE,
       content = "'submitCommand'")
   @Operation(summary = "下发调试指令", description = "向调试会话下发 RESUME/STEP_OVER/STEP_INTO/STEP_OUT/TERMINATE 指令")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @ApiResponse(responseCode = "200", description = "成功")
   @PostMapping("/sessions/{sessionId}/command")
   @AuthApiPermission(apiCodes = "rule:debug:add")
@@ -280,6 +311,11 @@ public class RuleDebugController {
    * @return 终止结果（true 表示成功）
    */
   @Operation(summary = "终止调试会话", description = "强制终止调试会话，释放挂起的求值线程")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @ApiResponse(responseCode = "200", description = "成功")
   @DeleteMapping("/sessions/{sessionId}")
   @AuthApiPermission(apiCodes = "rule:debug:delete")
@@ -300,6 +336,11 @@ public class RuleDebugController {
    * @return 活跃调试会话列表
    */
   @Operation(summary = "查询全部活跃会话", description = "返回当前所有未终止的调试会话简要信息列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @ApiResponse(responseCode = "200", description = "成功")
   @GetMapping("/sessions")
   public YdszResponse<Object> listSessions() {

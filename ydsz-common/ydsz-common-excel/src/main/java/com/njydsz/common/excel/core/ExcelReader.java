@@ -177,6 +177,7 @@ public class ExcelReader {
    * 注册读取监听器。
    *
    * @param listener 数据监听器
+   * @param <T> 监听器处理的行数据类型
    * @return 当前读取器实体
    */
   public <T> ExcelReader registerReadListener(ReadListener<T> listener) {
@@ -376,7 +377,6 @@ public class ExcelReader {
    * @param fileName 文件路径
    * @param clazz 映射类型
    * @param dataConsumer 数据消费者
-   * @param <T> 数据类型
    */
   public static <T> void read(String fileName, Class<T> clazz, ReadListener<T> dataConsumer) {
     ReadMetadata metadata = new ReadMetadata();

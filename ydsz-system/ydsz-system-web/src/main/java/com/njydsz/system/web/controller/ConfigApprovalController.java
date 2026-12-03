@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -60,6 +62,11 @@ public class ConfigApprovalController {
    */
   @GetMapping("/pending")
   @Operation(summary = "查询待审批列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<PageResponse<List<ConfigApprovalVO>>> listPending(@Valid ConfigApprovalQuery query) {
     String currentUserId = SecurityUtils.getCurrentUserId();
     List<ConfigApprovalVO> items = approvalService.findPendingByApprover(currentUserId, query).stream()
@@ -81,6 +88,11 @@ public class ConfigApprovalController {
    */
   @GetMapping("/submitted")
   @Operation(summary = "查询已发起审批列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<PageResponse<List<ConfigApprovalVO>>> listSubmitted(@Valid ConfigApprovalQuery query) {
     String currentUserId = SecurityUtils.getCurrentUserId();
     List<ConfigApprovalVO> items = approvalService.findBySubmitter(currentUserId, query).stream()
@@ -102,6 +114,11 @@ public class ConfigApprovalController {
    */
   @GetMapping("/list")
   @Operation(summary = "查询全部审批单（管理视角）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<PageResponse<List<ConfigApprovalVO>>> listAll(@Valid ConfigApprovalQuery query) {
     List<ConfigApprovalVO> items = approvalService.findAll(query).stream()
         .map(approvalConverter::toVO)
@@ -129,6 +146,11 @@ public class ConfigApprovalController {
   @PostMapping("/submit")
   @AuthApiPermission(apiCodes = "sys:config-approval:add")
   @Operation(summary = "提交配置变更审批")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<String> submit(@Valid @RequestBody ConfigApprovalSubmitDTO dto) {
     String userId = SecurityUtils.getCurrentUserId();
     String userName = SecurityUtils.getCurrentUserName();
@@ -152,6 +174,11 @@ public class ConfigApprovalController {
   @PostMapping("/{id}/approve")
   @AuthApiPermission(apiCodes = "sys:config-approval:add")
   @Operation(summary = "通过审批单")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> approve(@PathVariable String id, @Valid @RequestBody(required = false) ApproveBody body) {
     String currentUserId = SecurityUtils.getCurrentUserId();
     String comment = body != null ? body.getComment() : null;
@@ -175,6 +202,11 @@ public class ConfigApprovalController {
   @PostMapping("/{id}/reject")
   @AuthApiPermission(apiCodes = "sys:config-approval:add")
   @Operation(summary = "拒绝审批单")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> reject(@PathVariable String id, @Valid @RequestBody RejectBody body) {
     String currentUserId = SecurityUtils.getCurrentUserId();
     approvalService.reject(id, currentUserId, body.getReason());
@@ -196,6 +228,11 @@ public class ConfigApprovalController {
   @PostMapping("/{id}/withdraw")
   @AuthApiPermission(apiCodes = "sys:config-approval:add")
   @Operation(summary = "撤回审批单")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> withdraw(@PathVariable String id) {
     String currentUserId = SecurityUtils.getCurrentUserId();
     approvalService.withdraw(id, currentUserId);
@@ -210,6 +247,11 @@ public class ConfigApprovalController {
    */
   @GetMapping("/{id}")
   @Operation(summary = "查询审批单详情")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<ConfigApprovalVO> detail(@PathVariable String id) {
     return YdszResponse.success(approvalConverter.toVO(approvalService.findById(id)));
   }

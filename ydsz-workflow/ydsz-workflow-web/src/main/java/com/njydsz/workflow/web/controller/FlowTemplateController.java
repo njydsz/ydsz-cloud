@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -95,6 +97,11 @@ public class FlowTemplateController {
    *     formPath）
    */
   @Operation(summary = "模板列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/list")
   public YdszResponse<List<Map<String, Object>>> listTemplates(
       @RequestParam(required = false) String category) {
@@ -108,6 +115,11 @@ public class FlowTemplateController {
    * @return 模板详情，含完整的 BPMN 2.0 XML 流程定义
    */
   @Operation(summary = "模板详情（含 BPMN XML）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/{templateCode}")
   public YdszResponse<Map<String, Object>> getTemplate(@PathVariable String templateCode) {
     return YdszResponse.success(templateService.getTemplate(templateCode));
@@ -123,6 +135,11 @@ public class FlowTemplateController {
    * @return 新创建的流程定义 ID
    */
   @Operation(summary = "导入模板")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Idempotent(key = "ydsz:workflow:template:import", ttlSeconds = 5)
   @Audit(
       module = "流程模板",
@@ -148,6 +165,11 @@ public class FlowTemplateController {
    * @return 操作结果
    */
   @Operation(summary = "导出为模板")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @IdempotentExempt("查询/导出/预览/模拟语义接口，无需幂等")
   @Audit(
       module = "流程模板",
@@ -173,6 +195,11 @@ public class FlowTemplateController {
    * @return 版本列表（按版本号降序）
    */
   @Operation(summary = "P2-9: 列出模板全部版本")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/{templateCode}/versions")
   public YdszResponse<List<Map<String, Object>>> listTemplateVersions(
       @PathVariable String templateCode) {
@@ -187,6 +214,11 @@ public class FlowTemplateController {
    * @return 模板详情，含完整 BPMN XML 与版本元信息
    */
   @Operation(summary = "P2-9: 获取指定版本模板详情")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/{templateCode}/versions/{version}")
   public YdszResponse<Map<String, Object>> getTemplateVersion(
       @PathVariable String templateCode, @PathVariable Integer version) {
@@ -203,6 +235,11 @@ public class FlowTemplateController {
    * @return 新版本号
    */
   @Operation(summary = "P2-9: 创建模板新版本")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Idempotent(key = "ydsz:workflow:template:createNewVersion", ttlSeconds = 5)
   @Audit(
       module = "流程模板",
@@ -228,6 +265,11 @@ public class FlowTemplateController {
    * @return 新模板编码
    */
   @Operation(summary = "P2-9: 克隆模板为独立新模板")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Idempotent(key = "ydsz:workflow:template:clone", ttlSeconds = 5)
   @Audit(
       module = "流程模板",
@@ -257,6 +299,11 @@ public class FlowTemplateController {
    * @return 新模板编码
    */
   @Operation(summary = "P2-9: 从父模板继承创建子模板")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Idempotent(key = "ydsz:workflow:template:inherit", ttlSeconds = 5)
   @PostMapping("/{parentTemplateCode}/inherit")
   @AuthApiPermission(apiCodes = "flow:template:add")
@@ -282,6 +329,11 @@ public class FlowTemplateController {
    * @return 子模板列表（仅最新版本）
    */
   @Operation(summary = "P2-9: 列出继承自指定父模板的子模板")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/{parentTemplateCode}/inherited")
   public YdszResponse<List<Map<String, Object>>> listInheritedTemplates(
       @PathVariable String parentTemplateCode) {
@@ -297,6 +349,11 @@ public class FlowTemplateController {
    * @return 同步后的新版本号
    */
   @Operation(summary = "P2-9: 子模板同步父模板最新版本")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Idempotent(key = "ydsz:workflow:template:syncFromParent", ttlSeconds = 5)
   @RateLimit(resource = "workflow.FlowTemplate.syncFromParent", threshold = 50)
   @PostMapping("/{childTemplateCode}/sync")
@@ -321,6 +378,11 @@ public class FlowTemplateController {
    * @return 推荐模板列表
    */
   @Operation(summary = "P2-2: 智能推荐模板")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/recommend")
   public YdszResponse<List<Map<String, Object>>> recommend(
       @RequestParam(defaultValue = "5") int topN) {
@@ -337,6 +399,11 @@ public class FlowTemplateController {
    * @return 推荐模板列表
    */
   @Operation(summary = "P2-2: 按业务类型推荐模板")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/recommend/byBusinessType")
   public YdszResponse<List<Map<String, Object>>> recommendByBusinessType(
       @RequestParam String businessType, @RequestParam(defaultValue = "5") int topN) {

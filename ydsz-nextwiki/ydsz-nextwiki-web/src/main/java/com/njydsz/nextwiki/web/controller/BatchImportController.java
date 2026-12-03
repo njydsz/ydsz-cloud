@@ -1,6 +1,8 @@
 package com.njydsz.nextwiki.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -101,6 +103,11 @@ public class BatchImportController {
   @Idempotent(key = "ydsz:nextwiki:BatchImportController:batchUpload:lock", ttlSeconds = 5)
   @PostMapping("/batch-upload")
   @Operation(summary = "批量上传文件")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_BATCH_IMPORT)
   public YdszResponse<BatchImportApplicationService.BatchImportResult> batchUpload(
       @RequestParam("files") MultipartFile[] files,
@@ -127,6 +134,11 @@ public class BatchImportController {
   @Idempotent(key = "ydsz:nextwiki:BatchImportController:importZip:lock", ttlSeconds = 5)
   @PostMapping("/zip")
   @Operation(summary = "从 ZIP 压缩包导入")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_BATCH_IMPORT)
   public YdszResponse<BatchImportApplicationService.BatchImportResult> importZip(
       @RequestParam("file") MultipartFile zipFile,

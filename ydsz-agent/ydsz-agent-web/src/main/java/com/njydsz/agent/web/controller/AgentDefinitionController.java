@@ -7,6 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -126,6 +128,11 @@ public class AgentDefinitionController {
       content = "'listPage'")
   @GetMapping("/page")
   @Operation(summary = "分页查询活跃 Agent 定义")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public PageResponse<List<AgentDefinitionVO>> listPage(@Valid PageQuery query) {
     return agentDefinitionService.listActivePage(query);
   }
@@ -253,6 +260,11 @@ public class AgentDefinitionController {
    * @throws IOException 写入响应流失败时抛出
    */
   @Operation(summary = "导出 Agent 定义列表（Excel）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/export")
   public void exportAgentDefinitions(HttpServletResponse response) throws IOException {
     String fileName = "agent_definitions_" + DateUtils.formatNow("yyyyMMddHHmmss") + ".xlsx";

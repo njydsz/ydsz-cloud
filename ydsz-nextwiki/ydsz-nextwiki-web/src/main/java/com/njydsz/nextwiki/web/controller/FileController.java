@@ -3,6 +3,8 @@ package com.njydsz.nextwiki.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -130,6 +132,11 @@ public class FileController {
   @RateLimit(resource = "nextwiki.file.upload", threshold = 20)
   @PostMapping("/upload")
   @Operation(summary = "上传文件", description = "支持单文件上传，自动创建版本记录")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_UPLOAD)
   public YdszResponse<FileNodeVO> upload(
       @RequestParam("file") MultipartFile file,
@@ -162,6 +169,11 @@ public class FileController {
   @RateLimit(resource = "nextwiki.file.createFolder", threshold = 30)
   @PostMapping("/folders")
   @Operation(summary = "创建目录")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FOLDER_CREATE)
   public YdszResponse<FileNodeVO> createFolder(
       @Valid @RequestBody NextwikiDto.CreateFolderRequest request,
@@ -189,6 +201,11 @@ public class FileController {
    */
   @GetMapping("/list")
   @Operation(summary = "列出目录内容", description = "支持排序、过滤、分页（数据库分页）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_LIST)
   public YdszResponse<PageResponse<List<FileNodeVO>>> listFiles(
       @RequestParam(value = "parentId", required = false) String parentId,
@@ -218,6 +235,11 @@ public class FileController {
   @RateLimit(resource = "nextwiki.file.move", threshold = 30)
   @PutMapping("/{nodeId}/move")
   @Operation(summary = "移动文件/文件夹")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_MOVE)
   public YdszResponse<FileNodeVO> move(
       @PathVariable String nodeId,
@@ -243,6 +265,11 @@ public class FileController {
   @RateLimit(resource = "nextwiki.file.rename", threshold = 50)
   @PutMapping("/{nodeId}/rename")
   @Operation(summary = "重命名文件/文件夹")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_RENAME)
   public YdszResponse<FileNodeVO> rename(
       @PathVariable String nodeId,
@@ -268,6 +295,11 @@ public class FileController {
   @RateLimit(resource = "nextwiki.file.delete", threshold = 50)
   @DeleteMapping("/{nodeId}")
   @Operation(summary = "删除文件/文件夹（移入回收站）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_DELETE)
   public YdszResponse<Void> delete(
       @PathVariable String nodeId, @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId) {
@@ -295,6 +327,11 @@ public class FileController {
   @Idempotent(key = "ydsz:nextwiki:FileController:copy:lock", ttlSeconds = 5)
   @PostMapping("/{nodeId}/copy")
   @Operation(summary = "复制文件或文件夹", description = "自动识别节点类型，文件直接复制，文件夹递归复制全部子节点")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_COPY)
   public YdszResponse<FileNodeVO> copy(
       @PathVariable String nodeId,
@@ -337,6 +374,11 @@ public class FileController {
   @Idempotent(key = "ydsz:nextwiki:FileController:batchSort:lock", ttlSeconds = 5)
   @PutMapping("/sort")
   @Operation(summary = "批量排序", description = "拖拽排序后批量更新节点排序值")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_FILE_RENAME)
   public YdszResponse<Integer> batchSort(
       @Valid @RequestBody NextwikiDto.BatchSortRequest request,

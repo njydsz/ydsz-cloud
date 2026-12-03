@@ -1,6 +1,8 @@
 package com.njydsz.workflow.web.controller.internal;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -70,6 +72,11 @@ public class InternalWorkflowApiController {
       key = "'ydsz:workflow:internal-api:start-process:' + #dto.flowCode + ':' + #dto.businessKey",
       ttlSeconds = 5)
   @Operation(summary = "启动流程实例")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/engine/instance/start")
   public YdszResponse<String> startProcess(@Valid @RequestBody FlowStartProcessDTO dto) {
     return YdszResponse.success(workflowFacade.startProcess(dto));
@@ -89,6 +96,11 @@ public class InternalWorkflowApiController {
       key = "'ydsz:workflow:internal-api:get-by-business:' + #businessType + ':' + #businessId",
       ttlSeconds = 5)
   @Operation(summary = "通过业务单据反查流程状态")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/engine/instance/byBusiness")
   public YdszResponse<FlowInstanceViewDTO> getByBusiness(
       @RequestParam("businessType") String businessType,
@@ -112,6 +124,11 @@ public class InternalWorkflowApiController {
           "'ydsz:workflow:internal-api:terminate:' + #processInstanceId + ':' + #reason.hashCode()",
       ttlSeconds = 5)
   @Operation(summary = "终止流程实例")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/engine/instance/{id}/terminate")
   public YdszResponse<Void> terminate(
       @PathVariable("id") String processInstanceId,

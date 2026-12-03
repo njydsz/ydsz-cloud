@@ -3,6 +3,8 @@ package com.njydsz.nextwiki.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -65,6 +67,11 @@ public class InternalApiController {
    */
   @GetMapping("/space/get")
   @Operation(summary = "按空间 ID 查询空间详情（内部 Feign 调用）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<SpaceVO> getSpaceById(@RequestParam String spaceId) {
     return internalQueryService.getSpaceById(spaceId);
   }
@@ -77,6 +84,11 @@ public class InternalApiController {
    */
   @PostMapping("/space/batch")
   @Operation(summary = "批量按空间 ID 查询空间详情（内部 Feign 调用）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<SpaceVO>> batchGetSpaces(@RequestBody List<String> spaceIds) {
     return internalQueryService.batchGetSpaces(spaceIds);
   }
@@ -91,6 +103,11 @@ public class InternalApiController {
    */
   @GetMapping("/quota/get-by-tenant")
   @Operation(summary = "按租户 ID 查询存储配额（内部 Feign 调用）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<StorageQuotaVO> getQuotaByTenantId(@RequestParam String tenantId) {
     return internalQueryService.getQuotaByTenantId(tenantId);
   }
@@ -103,6 +120,11 @@ public class InternalApiController {
    */
   @GetMapping("/quota/get-by-space")
   @Operation(summary = "按空间 ID 查询存储配额（内部 Feign 调用）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<StorageQuotaVO> getQuotaBySpaceId(@RequestParam String spaceId) {
     return internalQueryService.getQuotaBySpaceId(spaceId);
   }

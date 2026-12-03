@@ -3,6 +3,8 @@ package com.njydsz.generator.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -55,6 +57,11 @@ public class TableMetaController {
    *         aliasName（别名/类名来源）、moduleName（模块名）等；无表时返回空列表
    */
   @Operation(summary = "查询数据源下全部表结构")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping
   public YdszResponse<List<GenTableMeta>> listTables(@RequestParam String datasourceId) {
     return YdszResponse.success(tableMetadataService.listCachedTables(datasourceId));
@@ -71,6 +78,11 @@ public class TableMetaController {
    * @throws BusinessException 数据源不存在或已删除时抛出 DATASOURCE_NOT_FOUND
    */
   @Operation(summary = "重新连接数据库刷新表元数据缓存")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/refresh")
   @Audit(module = "表元数据", action = AuditAction.SYNC, content = "'刷新表元数据:' + #datasourceId")
   public YdszResponse<List<GenTableMeta>> refreshTables(@RequestParam String datasourceId) {
@@ -93,6 +105,11 @@ public class TableMetaController {
    *         isPrimaryKey（是否主键）等；无列时返回空列表
    */
   @Operation(summary = "查询指定表的列元数据")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/columns")
   public YdszResponse<List<GenColumnMeta>> getColumns(@RequestParam String tableMetaId) {
     return YdszResponse.success(tableMetadataService.listColumns(tableMetaId));
@@ -110,6 +127,11 @@ public class TableMetaController {
    * @throws IllegalArgumentException 数据源不存在
    */
   @Operation(summary = "从数据库刷新指定表的列元数据")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/columns/refresh")
   @Audit(module = "表元数据", action = AuditAction.SYNC, content = "'刷新列元数据:' + #tableName")
   public YdszResponse<List<GenColumnMeta>> refreshColumns(

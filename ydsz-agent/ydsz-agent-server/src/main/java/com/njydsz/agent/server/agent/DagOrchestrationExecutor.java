@@ -110,6 +110,7 @@ public class DagOrchestrationExecutor extends AbstractAgentExecutor {
    * @param dagDslParser YAML DSL 解析器
    * @param executor 外部线程池（由 common-thread 管理）
    * @param checkpointStore 检查点存储（可为 null，null 时禁用断点续跑）
+   * @param i18nMessages 国际化消息工具（透传给基类用于异常/日志文案）
    */
   public DagOrchestrationExecutor(
       LlmClient llmClient,

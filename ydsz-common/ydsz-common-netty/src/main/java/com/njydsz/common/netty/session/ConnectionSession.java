@@ -125,7 +125,7 @@ public interface ConnectionSession {
    * 获取业务属性附件。
    *
    * @param key 属性 key
-   * @param value 默认值（key 不存在时返回）
+   * @param defaultValue 默认值（key 不存在时返回）
    * @param <T> 值类型
    * @return 属性值或默认值
    */

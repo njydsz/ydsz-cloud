@@ -173,6 +173,7 @@ public class GeneratorTypeMapper {
         return "Float";
       case "DOUBLE":
         return "Double";
+      // CHECKSTYLE.OFF: RegexpSinglelineJava — 生成模板使用的 Java 类型全限定名字符串常量，非代码引用
       case "DECIMAL":
       case "NUMERIC":
         return "java.math.BigDecimal";
@@ -183,6 +184,7 @@ public class GeneratorTypeMapper {
         return "java.time.LocalDateTime";
       case "TIME":
         return "java.time.LocalTime";
+      // CHECKSTYLE.ON: RegexpSinglelineJava
       case "BOOLEAN":
       case "BOOL":
         return "Boolean";

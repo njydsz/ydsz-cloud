@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -83,6 +85,11 @@ public class InsightReportController {
    * @return 统一响应结果，data 为 {@link InsightReportResult}（含 reportId / title / content / sections / generatedAt 等）
    */
   @Operation(summary = "生成洞察报告")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/report")
   @AuthApiPermission(apiCodes = "agt:insight-report:add")
   public YdszResponse<InsightReportResult> generateReport(
@@ -101,6 +108,11 @@ public class InsightReportController {
    * @throws com.njydsz.common.exception.custom.BusinessException 报告不存在时抛 {@link AgentExceptionCode#INSIGHT_REPORT_NOT_FOUND}，经统一异常处理映射为 HTTP 404
    */
   @Operation(summary = "查询报告元数据")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/report/{reportId}")
   public YdszResponse<InsightReportResult> getReport(@PathVariable String reportId) {
     InsightReportResult result = insightReportService.getReport(reportId);
@@ -122,6 +134,11 @@ public class InsightReportController {
    * @return HTML 字节流
    */
   @Operation(summary = "导出报告HTML")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping(value = "/report/{reportId}/html", produces = MediaType.TEXT_HTML_VALUE)
   public ResponseEntity<byte[]> exportHtml(@PathVariable String reportId) {
     InsightReportResult result = insightReportService.getReport(reportId);
@@ -149,6 +166,11 @@ public class InsightReportController {
    * @return 报告列表
    */
   @Operation(summary = "列出用户近期报告")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/reports")
   public YdszResponse<List<InsightReportResult>> listRecentReports(
       @RequestParam String userId,
@@ -163,6 +185,11 @@ public class InsightReportController {
    * @return 删除结果（status=deleted）
    */
   @Operation(summary = "删除报告")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @DeleteMapping("/report/{reportId}")
   @AuthApiPermission(apiCodes = "agt:insight-report:delete")
   public YdszResponse<Map<String, String>> deleteReport(@PathVariable String reportId) {

@@ -4,6 +4,8 @@ import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
@@ -72,6 +74,11 @@ public class VariableVersionController {
    * @return 版本历史列表（可能为空）
    */
   @Operation(summary = "按变量键查询版本历史")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/{resourceKey}")
   public YdszResponse<List<EntityVersionVO>> listByResourceKey(@PathVariable String resourceKey) {
     return YdszResponse.success(
@@ -106,6 +113,11 @@ public class VariableVersionController {
       action = AuditAction.UPDATE,
       content = "'回滚变量: ' + #resourceKey + ' → ' + #targetVersion")
   @Operation(summary = "回滚变量到指定版本", description = "将变量回滚到历史版本，操作不可撤销")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "system.variable.rollback", threshold = 10)
   @Idempotent(
       key =

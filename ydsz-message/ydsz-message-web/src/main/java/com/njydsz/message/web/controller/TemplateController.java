@@ -3,6 +3,8 @@ package com.njydsz.message.web.controller.template;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -95,6 +97,11 @@ public class TemplateController {
    * @return 模板详情 VO（含模板 ID、编码、名称、内容、状态、渠道）
    */
   @Operation(summary = "创建模板")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_TEMPLATE_CREATE)
   @Idempotent(key = "ydsz:message:TemplateController:create:lock", ttlSeconds = 5)
   @Audit(
@@ -118,6 +125,11 @@ public class TemplateController {
    * @return 更新后模板详情 VO
    */
   @Operation(summary = "更新模板")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_TEMPLATE_UPDATE)
   @Idempotent(key = "ydsz:message:TemplateController:update:lock", ttlSeconds = 5)
   @Audit(
@@ -141,6 +153,11 @@ public class TemplateController {
    * @return 无业务数据（仅返回操作成功标识）
    */
   @Operation(summary = "删除模板")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_TEMPLATE_DELETE)
   @Idempotent(key = "ydsz:message:TemplateController:delete:lock", ttlSeconds = 5)
   @Audit(
@@ -162,6 +179,11 @@ public class TemplateController {
    * @return 模板详情 VO（含模板 ID、编码、名称、内容、状态、渠道、变量定义、版本号等）
    */
   @Operation(summary = "模板详情")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_TEMPLATE_VIEW)
   @GetMapping("/{id}")
   public YdszResponse<MsgTemplateVO> getById(@PathVariable String id) {
@@ -177,6 +199,11 @@ public class TemplateController {
    * @return 模板分页结果（data 为 MsgTemplateVO 列表；无匹配时 data 为空列表）
    */
   @Operation(summary = "模板分页")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_TEMPLATE_LIST)
   @GetMapping("/page")
   public YdszResponse<PageResponse<List<MsgTemplateVO>>> page(TemplateQueryDTO query) {
@@ -193,6 +220,11 @@ public class TemplateController {
    * @return 无业务数据（仅返回操作成功标识）
    */
   @Operation(summary = "审核模板")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_TEMPLATE_APPROVE)
   @Idempotent(key = "ydsz:message:TemplateController:audit:lock", ttlSeconds = 5)
   @Audit(

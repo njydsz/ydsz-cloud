@@ -94,7 +94,12 @@ public class WechatWorkChannel implements MessageChannel {
     String webhookUrl = resolveUrl(request);
     if (!StringUtils.hasText(webhookUrl)) {
       log.warn(I18n.message("message.log.server.wecom.warn.not.configured"), request.getReceiver());
-      return MessageSendResultVO.fail(CHANNEL_TYPE, null, I18n.message("message.error.wecom.key.not.configured"), I18n.message("message.error.wecom.key.not.configured"), null);
+      return MessageSendResultVO.fail(
+          CHANNEL_TYPE,
+          null,
+          I18n.message("message.error.wecom.key.not.configured"),
+          I18n.message("message.error.wecom.key.not.configured"),
+          null);
     }
 
     Map<String, Object> payload = buildPayload(request);

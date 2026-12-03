@@ -4,6 +4,8 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
@@ -95,6 +97,11 @@ public class CasController {
    * @return 重定向到服务 URL（含 ST）或登录页面
    */
   @Operation(summary = "CAS登录页面")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping(value = "/login", produces = MediaType.TEXT_HTML_VALUE)
   public ResponseEntity<String> login(
       @RequestParam("service") String service,
@@ -131,6 +138,11 @@ public class CasController {
    * @return 重定向到服务 URL（含 ST）
    */
   @Operation(summary = "CAS登录提交")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping(value = "/login", produces = MediaType.TEXT_HTML_VALUE)
   public ResponseEntity<String> loginPost(
       @RequestParam("service") String service,
@@ -159,6 +171,11 @@ public class CasController {
    * @return CAS 2.0 XML 响应
    */
   @Operation(summary = "CAS服务验证")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping(value = "/serviceValidate", produces = MediaType.APPLICATION_XML_VALUE)
   public ResponseEntity<String> serviceValidate(
       @RequestParam("ticket") String ticket,
@@ -204,6 +221,11 @@ public class CasController {
    * @return JSON 响应
    */
   @Operation(summary = "CAS P3服务验证")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping(value = "/p3/serviceValidate", produces = MediaType.APPLICATION_JSON_VALUE)
   public ResponseEntity<YdszResponse<CasValidateResponse>> serviceValidateJson(
       @RequestParam("ticket") String ticket,
@@ -241,6 +263,11 @@ public class CasController {
    * @return 重定向到服务 URL 或登出成功页面
    */
   @Operation(summary = "CAS登出")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/logout")
   public ResponseEntity<Void> logout(
       @RequestParam(required = false) String service,

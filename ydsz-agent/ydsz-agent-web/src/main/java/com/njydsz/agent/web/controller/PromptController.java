@@ -3,6 +3,8 @@ package com.njydsz.agent.web.controller;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -62,6 +64,11 @@ public class PromptController {
   @RateLimit(resource = "agent.prompt.evaluate", threshold = 20)
   @PostMapping("/evaluate")
   @Operation(summary = "评估 Prompt 模板", description = "渲染模板并发送到 LLM，返回性能指标")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<PromptEvaluationResult> evaluate(@Valid @RequestBody EvaluateRequest request) {
     log.info("[Prompt-API] 评估请求: template={}", request.templateCode());
     PromptEvaluationResult result =
@@ -90,6 +97,11 @@ public class PromptController {
   @RateLimit(resource = "agent.prompt.evaluate", threshold = 10)
   @PostMapping("/compare")
   @Operation(summary = "对比评估两个 Prompt 模板", description = "相同输入下对比两个模板的性能指标")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<PromptComparisonResult> compare(@Valid @RequestBody CompareRequest request) {
     log.info("[Prompt-API] 对比请求: A={}, B={}", request.templateCodeA(), request.templateCodeB());
     PromptComparisonResult result =

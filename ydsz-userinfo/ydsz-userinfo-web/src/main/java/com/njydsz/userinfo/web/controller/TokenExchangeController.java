@@ -1,6 +1,8 @@
 package com.njydsz.userinfo.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -81,6 +83,11 @@ public class TokenExchangeController {
    */
   @PostMapping("/token-exchange")
   @Operation(summary = "令牌交换", description = "用父域 Token 换取子域可用 Token")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<TokenExchangeVO> tokenExchange(
       HttpServletRequest request, @Valid @RequestBody TokenExchangeRequest body) {
     // 校验请求来源 Origin 白名单
@@ -135,6 +142,11 @@ public class TokenExchangeController {
    */
   @GetMapping("/validate")
   @Operation(summary = "验证 Token 有效性", description = "子应用调用检查当前登录态")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<TokenValidateVO> validate(
       HttpServletRequest request,
       @RequestParam(value = "token", required = false) String token,
@@ -187,6 +199,11 @@ public class TokenExchangeController {
    */
   @PostMapping("/logout-notify")
   @Operation(summary = "登出通知", description = "父域登出通知子域清除状态")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<LogoutNotifyVO> logoutNotify(
       HttpServletRequest request, @Valid @RequestBody LogoutNotifyRequest body) {
     // 校验请求来源 Origin 白名单

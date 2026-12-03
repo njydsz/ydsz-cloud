@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -105,6 +107,11 @@ public class RuleDslController {
   @RateLimit(resource = "literule.rule_dsl.validate", threshold = 50)
   @PostMapping("/validate")
   @Operation(summary = "校验DSL", description = "校验 YAML/JSON 格式的 DSL 内容合法性")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> validate(@RequestBody Map<String, Object> request) {
     String content = (String) request.get("content");
     String format = (String) request.getOrDefault("format", "yaml");
@@ -176,6 +183,11 @@ public class RuleDslController {
   @RateLimit(resource = "literule.rule_dsl.parse", threshold = 50)
   @PostMapping("/parse")
   @Operation(summary = "解析DSL", description = "将 YAML/JSON DSL 文本解析为结构化模型")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<RuleDslVO> parse(@RequestBody Map<String, Object> request) {
     String content = (String) request.get("content");
     String format = (String) request.getOrDefault("format", "yaml");
@@ -212,6 +224,11 @@ public class RuleDslController {
   @RateLimit(resource = "literule.rule_dsl.preview", threshold = 50)
   @PostMapping("/preview")
   @Operation(summary = "预览DSL评估", description = "解析 DSL 并用提供的事实数据试运行，不持久化")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<Map<String, Object>>> preview(@RequestBody Map<String, Object> request) {
     String content = (String) request.get("content");
     String format = (String) request.getOrDefault("format", "yaml");

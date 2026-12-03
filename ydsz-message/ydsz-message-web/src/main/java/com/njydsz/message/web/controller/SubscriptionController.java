@@ -3,6 +3,8 @@ package com.njydsz.message.web.controller.config;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -89,6 +91,11 @@ public class SubscriptionController {
    * @return 订阅记录 VO（含订阅 ID、用户 ID、主题编码、通道）
    */
   @Operation(summary = "新增/更新订阅")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_SUBSCRIPTION_UPDATE)
   @Idempotent(key = "ydsz:message:SubscriptionController:upsert:lock", ttlSeconds = 5)
   @Audit(
@@ -111,6 +118,11 @@ public class SubscriptionController {
    * @return 订阅列表（无订阅时返回空列表）
    */
   @Operation(summary = "查询用户所有订阅")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_SUBSCRIPTION_LIST)
   @GetMapping("/user/{userId}")
   public YdszResponse<List<MsgSubscriptionVO>> listByUser(@PathVariable String userId) {
@@ -127,6 +139,11 @@ public class SubscriptionController {
    * @return 订阅列表（无订阅时返回空列表）
    */
   @Operation(summary = "按主题+通道查询订阅")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_SUBSCRIPTION_LIST)
   @GetMapping("/topic/{topicCode}/{channel}")
   public YdszResponse<List<MsgSubscriptionVO>> listByTopic(
@@ -146,6 +163,11 @@ public class SubscriptionController {
    * @return 无业务数据（仅返回操作成功标识）
    */
   @Operation(summary = "退订")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_SUBSCRIPTION_DELETE)
   @Idempotent(key = "ydsz:message:SubscriptionController:unsubscribe:lock", ttlSeconds = 5)
   @Audit(

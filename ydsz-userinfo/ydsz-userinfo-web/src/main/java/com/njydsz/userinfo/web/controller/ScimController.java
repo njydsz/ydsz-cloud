@@ -3,6 +3,8 @@ package com.njydsz.userinfo.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -92,6 +94,11 @@ public class ScimController {
    * @return SCIM 标准列表响应
    */
   @Operation(summary = "查询SCIM用户列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/Users")
   public ResponseEntity<String> listUsers(
       @RequestParam(defaultValue = "1") int startIndex,
@@ -140,6 +147,11 @@ public class ScimController {
    * @return SCIM User 资源
    */
   @Operation(summary = "查询单个SCIM用户")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/Users/{id}")
   public ResponseEntity<String> getUser(@PathVariable String id) {
     UserAccountVO user = userAccountService.getById(id);
@@ -164,6 +176,11 @@ public class ScimController {
    * @return 创建的 SCIM User 资源（含分配的 ID）
    */
   @Operation(summary = "创建SCIM用户")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/Users")
   public ResponseEntity<String> createUser(@Valid @RequestBody ScimUser scimUser) {
     if (!scimProperties.isAllowCreate()) {
@@ -198,6 +215,11 @@ public class ScimController {
    * @return 更新后的 SCIM User 资源
    */
   @Operation(summary = "更新SCIM用户")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PutMapping("/Users/{id}")
   public ResponseEntity<String> updateUser(
       @PathVariable String id, @Valid @RequestBody ScimUser scimUser) {
@@ -294,6 +316,11 @@ public class ScimController {
    * @return 204 No Content
    */
   @Operation(summary = "删除SCIM用户")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @DeleteMapping("/Users/{id}")
   public ResponseEntity<Void> deleteUser(@PathVariable String id) {
     if (!scimProperties.isAllowDelete()) {
@@ -312,6 +339,11 @@ public class ScimController {
    * @return SCIM 标准列表响应
    */
   @Operation(summary = "查询SCIM组列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/Groups")
   public ResponseEntity<String> listGroups(
       @RequestParam(defaultValue = "1") int startIndex,
@@ -336,6 +368,11 @@ public class ScimController {
    * @return ServiceProviderConfig
    */
   @Operation(summary = "查询服务提供商配置")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/ServiceProviderConfig")
   public ResponseEntity<String> getServiceProviderConfig() {
     // 简化实现：返回基本配置
@@ -368,6 +405,11 @@ public class ScimController {
    * @return ResourceType 列表
    */
   @Operation(summary = "查询资源类型")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/ResourceTypes")
   public ResponseEntity<String> getResourceTypes() {
     String result = """
@@ -404,6 +446,11 @@ public class ScimController {
    * @return Schema 列表
    */
   @Operation(summary = "查询Schema定义")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/Schemas")
   public ResponseEntity<String> getSchemas() {
     String result = """

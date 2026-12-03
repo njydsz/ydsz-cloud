@@ -13,10 +13,11 @@ import lombok.Data;
  *
  * <p>封装消息发送所需的全部信息，支持多通道路由。
  *
+ * <p><b>说明：</b>消息 DTO 原有职责在 Feign 层定义，目前已扩展为项目全局使用的消息发送请求 DTO；
+ *     后续计划将其迁移至 ydsz-common-core 或 ydsz-message，在此之前继续在此处定义以兼容全量调用方。
+ *
  * @author ydsz-team
  * @since 26.10.01
- * @apiNote 消息 DTO 原有职责在 Feign 层定义，目前已扩展为项目全局使用的消息发送请求 DTO；
- *     后续计划将其迁移至 ydsz-common-core 或 ydsz-message，在此之前继续在此处定义以兼容全量调用方。
  */
 @Data
 public class MessageRequest implements Serializable {

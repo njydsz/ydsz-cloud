@@ -3,6 +3,8 @@ package com.njydsz.message.web.controller.receipt;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -97,6 +99,11 @@ public class ReceiptController {
    * @return 无业务数据（处理成功返回 success；签名校验失败返回错误）
    */
   @Operation(summary = "回执回调")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_RECEIPT_CALLBACK)
   @Idempotent(key = "ydsz:message:ReceiptController:callback:lock", ttlSeconds = 5)
   @Audit(
@@ -120,6 +127,11 @@ public class ReceiptController {
    * @return 回执列表（按时间正序；无回执记录时返回空列表）
    */
   @Operation(summary = "按日志 ID 查询回执列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.MESSAGE_RECEIPT_VIEW)
   @GetMapping("/{logId}")
   public YdszResponse<List<MsgReceiptVO>> listByLogId(@PathVariable String logId) {

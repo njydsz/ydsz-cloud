@@ -103,7 +103,9 @@ public class SheetXmlReader {
     /** 单 shard 缓冲区最大限制 — 超出则不再缓存（避免大分片长期占内存） */
     private static final int SHARD_BUFFER_MAX_BYTES = 8 * 1024;
 
+    // CHECKSTYLE.OFF: RegexpSinglelineJava — 字节缓冲区池，容量有上限且随线程复用，不做 remove（避免反复分配）
     private final ThreadLocal<byte[]> slot = ThreadLocal.withInitial(() -> new byte[512]);
+    // CHECKSTYLE.ON: RegexpSinglelineJava
 
     /**
      * 获取不少于 minLen 字节的缓冲区（复用或重建）。

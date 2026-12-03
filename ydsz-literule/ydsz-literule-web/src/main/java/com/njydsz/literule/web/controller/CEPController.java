@@ -10,6 +10,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedDeque;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.PostConstruct;
 import jakarta.validation.Valid;
@@ -161,6 +163,11 @@ public class CEPController {
    */
   @GetMapping("/patterns")
   @Operation(summary = "列出已注册的 CEP 模式")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<CEPPatternVO>> listPatterns() {
     CEPEngine engine = cepEngineProvider.getIfAvailable();
     if (engine == null) {
@@ -184,6 +191,11 @@ public class CEPController {
   @RateLimit(resource = "literule.c_e_p.registerPattern", threshold = 50)
   @PostMapping("/patterns")
   @Operation(summary = "注册 CEP 模式")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Void> registerPattern(@Valid @RequestBody CEPPattern pattern) {
     CEPEngine engine = cepEngineProvider.getIfAvailable();
     if (engine == null) {
@@ -208,6 +220,11 @@ public class CEPController {
   @RateLimit(resource = "literule.c_e_p.unregisterPattern", threshold = 50)
   @DeleteMapping("/patterns/{pattern-id}")
   @Operation(summary = "注销 CEP 模式")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Void> unregisterPattern(@PathVariable String patternId) {
     CEPEngine engine = cepEngineProvider.getIfAvailable();
     if (engine == null) {
@@ -243,6 +260,11 @@ public class CEPController {
   @RateLimit(resource = "literule.c_e_p.feedEvent", threshold = 50)
   @PostMapping("/events")
   @Operation(summary = "投递单条事件", description = "投递单条事件到 CEP 引擎，返回触发的命中数")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> feedEvent(@RequestBody Map<String, Object> body) {
     CEPEngine engine = cepEngineProvider.getIfAvailable();
     if (engine == null) {
@@ -274,6 +296,11 @@ public class CEPController {
   @RateLimit(resource = "literule.c_e_p.feedEvents", threshold = 50)
   @PostMapping("/events/batch")
   @Operation(summary = "批量投递事件", description = "批量投递事件到 CEP 引擎，返回触发的命中数")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> feedEvents(
       @RequestBody List<Map<String, Object>> events) {
     CEPEngine engine = cepEngineProvider.getIfAvailable();
@@ -300,6 +327,11 @@ public class CEPController {
    */
   @GetMapping("/hits")
   @Operation(summary = "查询最近命中记录", description = "返回最近 200 条 CEP 命中记录（内存暂存）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<CEPHitVO>> recentHits() {
     // P0-X2：ConcurrentLinkedDeque 无需显式同步
     return YdszResponse.success(new ArrayList<>(recentHits).stream().map(this::toHitVO).toList());
@@ -312,6 +344,11 @@ public class CEPController {
    */
   @GetMapping("/stats")
   @Operation(summary = "CEP 引擎状态", description = "返回当前模式数和累计命中数")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> stats() {
     CEPEngine engine = cepEngineProvider.getIfAvailable();
     if (engine == null) {

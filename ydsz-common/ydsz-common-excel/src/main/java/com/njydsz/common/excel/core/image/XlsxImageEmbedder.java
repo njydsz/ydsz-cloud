@@ -49,14 +49,22 @@ public final class XlsxImageEmbedder {
 
   /** 图片类型 */
   public enum ImageType {
+    /** PNG 图片 */
     PNG("image/png", "png"),
+    /** JPEG 图片 */
     JPEG("image/jpeg", "jpg"),
+    /** GIF 图片 */
     GIF("image/gif", "gif"),
+    /** BMP 图片 */
     BMP("image/bmp", "bmp"),
+    /** WMF 矢量图 */
     WMF("image/x-wmf", "wmf"),
+    /** EMF 矢量图 */
     EMF("image/x-emf", "emf");
 
+    /** MIME 内容类型 */
     public final String contentType;
+    /** 文件扩展名（不含点） */
     public final String extension;
 
     ImageType(String contentType, String extension) {

@@ -71,7 +71,12 @@ public class AlipayMiniChannel implements MessageChannel {
   @Override
   public MessageSendResultVO send(MessageItemRequestDTO request) {
     if (request.getReceiver() == null || request.getReceiver().isBlank()) {
-      return MessageSendResultVO.fail(CHANNEL_TYPE, null, I18n.message("message.error.receiver.alipay.required"), I18n.message("message.error.receiver.alipay.required"), null);
+      return MessageSendResultVO.fail(
+          CHANNEL_TYPE,
+          null,
+          I18n.message("message.error.receiver.alipay.required"),
+          I18n.message("message.error.receiver.alipay.required"),
+          null);
     }
 
     MessageProperties.AlipayMiniConfig config = messageProperties.getAlipayMini();
@@ -153,10 +158,20 @@ public class AlipayMiniChannel implements MessageChannel {
               request.getReceiver(),
               errCode,
               errMsg);
-          return MessageSendResultVO.fail(CHANNEL_TYPE, null, I18n.message("message.error.alipay.send.failed", new Object[]{errMsg}), I18n.message("message.error.alipay.send.failed", new Object[]{errMsg}), null);
+          return MessageSendResultVO.fail(
+              CHANNEL_TYPE,
+              null,
+              I18n.message("message.error.alipay.send.failed", new Object[]{errMsg}),
+              I18n.message("message.error.alipay.send.failed", new Object[]{errMsg}),
+              null);
         }
       }
-      return MessageSendResultVO.fail(CHANNEL_TYPE, null, I18n.message("message.error.alipay.empty.response"), I18n.message("message.error.alipay.empty.response"), null);
+      return MessageSendResultVO.fail(
+          CHANNEL_TYPE,
+          null,
+          I18n.message("message.error.alipay.empty.response"),
+          I18n.message("message.error.alipay.empty.response"),
+          null);
     } catch (Exception e) {
       log.error(
           "[AlipayMiniChannel] 发送异常: receiver={} err={}", request.getReceiver(), e.getMessage(), e);

@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -69,6 +71,11 @@ public class JobHistoryController {
    */
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_VIEW)
   @Operation(summary = "获取任务版本列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/versions")
   public YdszResponse<List<JobHistoryVO>> versions(@RequestParam String jobId) {
     return YdszResponse.success(jobHistoryService.listVersions(jobId));
@@ -85,6 +92,11 @@ public class JobHistoryController {
    */
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_VIEW)
   @Operation(summary = "获取指定版本详情")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/detail")
   public YdszResponse<JobHistoryVO> detail(
       @RequestParam String jobId, @RequestParam Integer version) {
@@ -102,6 +114,11 @@ public class JobHistoryController {
    */
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_UPDATE)
   @Operation(summary = "回滚到指定版本")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @Idempotent(key = "ydsz:cronjob:JobHistoryController:rollback:lock", ttlSeconds = 5)
   @RateLimit(resource = "cronjob.jobhistory.rollback", threshold = 50)
   @PostMapping("/rollback")
@@ -127,6 +144,11 @@ public class JobHistoryController {
    */
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_VIEW)
   @Operation(summary = "对比两个版本差异")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/compare")
   public YdszResponse<List<Map<String, Object>>> compare(
       @RequestParam String jobId,

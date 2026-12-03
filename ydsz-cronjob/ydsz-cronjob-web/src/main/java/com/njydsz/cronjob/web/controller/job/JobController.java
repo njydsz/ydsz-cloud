@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -128,6 +130,11 @@ public class JobController {
    * @return 新任务 ID（用于后续查询 / 更新）
    */
   @Operation(summary = "新增任务")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_CREATE)
   @Idempotent(key = "ydsz:cronjob:JobController:create:lock", ttlSeconds = 5)
   @Audit(
@@ -150,6 +157,11 @@ public class JobController {
    * @return 统一响应结果
    */
   @Operation(summary = "更新任务")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_UPDATE)
   @Idempotent(key = "ydsz:cronjob:JobController:update:lock", ttlSeconds = 5)
   @Audit(
@@ -177,6 +189,11 @@ public class JobController {
    * @return 统一响应结果，包含 {@code valid} / {@code nextFireTimes} / {@code error}
    */
   @Operation(summary = "Cron 表达式校验 + 触发时间预览")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/cron/validate")
   public YdszResponse<Map<String, Object>> validateCron(
       @RequestParam String expr, @RequestParam(defaultValue = "5") int count) {
@@ -213,6 +230,11 @@ public class JobController {
    * @return 成功处理数量
    */
   @Operation(summary = "批量删除任务")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_DELETE)
   @Idempotent(key = "ydsz:cronjob:JobController:batchDelete:lock", ttlSeconds = 5)
   @Audit(
@@ -236,6 +258,11 @@ public class JobController {
    * @return 统一响应结果
    */
   @Operation(summary = "删除任务")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_DELETE)
   @Idempotent(key = "ydsz:cronjob:JobController:delete:lock", ttlSeconds = 5)
   @Audit(
@@ -259,6 +286,11 @@ public class JobController {
    * @return 统一响应结果
    */
   @Operation(summary = "暂停任务")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_PAUSE)
   @Idempotent(key = "ydsz:cronjob:JobController:pause:lock", ttlSeconds = 5)
   @Audit(
@@ -282,6 +314,11 @@ public class JobController {
    * @return 统一响应结果
    */
   @Operation(summary = "恢复任务")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_PAUSE)
   @Idempotent(key = "ydsz:cronjob:JobController:resume:lock", ttlSeconds = 5)
   @Audit(
@@ -314,6 +351,11 @@ public class JobController {
    * @return 执行日志 ID（用于追踪本次触发）
    */
   @Operation(summary = "立即执行一次")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_TRIGGER)
   @RateLimit(
       resource = "cronjob.job.trigger",
@@ -342,6 +384,11 @@ public class JobController {
    * @return 成功处理数量
    */
   @Operation(summary = "批量暂停任务")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_UPDATE)
   @Idempotent(key = "ydsz:cronjob:JobController:batchPause:lock", ttlSeconds = 5)
   @Audit(
@@ -364,6 +411,11 @@ public class JobController {
    * @return 成功处理数量
    */
   @Operation(summary = "批量恢复任务")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_UPDATE)
   @Idempotent(key = "ydsz:cronjob:JobController:batchResume:lock", ttlSeconds = 5)
   @Audit(
@@ -387,6 +439,11 @@ public class JobController {
    * @return 成功处理数量
    */
   @Operation(summary = "批量触发任务")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_TRIGGER)
   @IdempotentExempt("定时触发接口，无需幂等")
   @Audit(
@@ -409,6 +466,11 @@ public class JobController {
    * @return 批量操作结果
    */
   @Operation(summary = "批量修改任务分组")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_UPDATE)
   @Idempotent(key = "ydsz:cronjob:JobController:batchUpdateGroup:lock", ttlSeconds = 5)
   @Audit(
@@ -432,6 +494,11 @@ public class JobController {
    * @return 批量操作结果
    */
   @Operation(summary = "批量修改 Cron 表达式")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_UPDATE)
   @Idempotent(key = "ydsz:cronjob:JobController:batchUpdateCron:lock", ttlSeconds = 5)
   @Audit(
@@ -454,6 +521,11 @@ public class JobController {
    * @return 任务详情 VO
    */
   @Operation(summary = "任务详情")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/{id}")
   public YdszResponse<JobVO> getById(@PathVariable String id) {
     return YdszResponse.success(jobService.getById(id));
@@ -468,6 +540,11 @@ public class JobController {
    * @return 任务分页数据
    */
   @Operation(summary = "分页查询任务")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/page")
   public YdszResponse<PageResponse<List<JobVO>>> page(@Valid JobQuery query) {
     return YdszResponse.success(jobService.page(query));
@@ -482,6 +559,11 @@ public class JobController {
    * @return 执行日志分页数据
    */
   @Operation(summary = "分页查询任务执行日志")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/log/page")
   public YdszResponse<PageResponse<List<JobLogVO>>> pageLog(@Valid JobLogQuery query) {
     return YdszResponse.success(jobService.pageLog(query));
@@ -499,8 +581,14 @@ public class JobController {
    * @param keyword 关键字过滤（同 {@link #page}）
    * @param status 状态过滤（同 {@link #page}）
    * @param group 分组过滤（同 {@link #page}）
+   * @param response HTTP 响应对象（用于写出 Excel 流）
    */
   @Operation(summary = "导出任务列表（Excel）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/export")
   public void exportJobs(@RequestParam(required = false) String keyword,
       @RequestParam(required = false) String status, @RequestParam(required = false) String group,
@@ -551,8 +639,14 @@ public class JobController {
    *
    * @param jobKey 任务 JOB_KEY 过滤（同 {@link #pageLog}）
    * @param status 状态过滤（同 {@link #pageLog}）
+   * @param response HTTP 响应对象（用于写出 Excel 流）
    */
   @Operation(summary = "导出执行日志（Excel）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/log/export")
   public void exportJobLogs(@RequestParam(required = false) String jobKey,
       @RequestParam(required = false) String status,
@@ -689,6 +783,11 @@ public class JobController {
    * @return 统一响应结果，含 {@code message: ok}
    */
   @Operation(summary = "重新加载所有任务")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_JOB_RELOAD)
   @Idempotent(key = "ydsz:cronjob:JobController:reload:lock", ttlSeconds = 5)
   @Audit(

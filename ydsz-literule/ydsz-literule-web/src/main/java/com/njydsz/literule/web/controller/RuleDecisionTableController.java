@@ -6,6 +6,8 @@ import java.util.Map;
 import java.util.Optional;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
@@ -98,6 +100,11 @@ public class RuleDecisionTableController {
    * @return 决策表列表
    */
   @Operation(summary = "查询全部决策表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/decision-tables")
   public YdszResponse<List<DecisionTableVO>> listDecisionTables() {
     return YdszResponse.success(decisionTableQueryService.findAll());
@@ -110,6 +117,11 @@ public class RuleDecisionTableController {
    * @return 决策表信息，不存在返回 null
    */
   @Operation(summary = "按编码查询决策表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/decision-tables/{tableCode}")
   public YdszResponse<DecisionTableVO> getDecisionTable(@PathVariable String tableCode) {
     Optional<DecisionTableVO> result = decisionTableQueryService.findByTableCode(tableCode);
@@ -132,6 +144,11 @@ public class RuleDecisionTableController {
       content = "'saveDecisionTable'")
   @RateLimit(resource = "literule.rule_decision_table.saveDecisionTable", threshold = 50)
   @Operation(summary = "保存决策表（新增或更新）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/decision-tables")
   public YdszResponse<DecisionTableVO> saveDecisionTable(
       @Valid @RequestBody DecisionTableDTO dto) {
@@ -154,6 +171,11 @@ public class RuleDecisionTableController {
       content = "'deleteDecisionTable'")
   @RateLimit(resource = "literule.rule_decision_table.deleteDecisionTable", threshold = 50)
   @Operation(summary = "删除决策表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @DeleteMapping("/decision-tables/{id}")
   public YdszResponse<Void> deleteDecisionTable(@PathVariable String id) {
     decisionTableQueryService.deleteById(id);
@@ -177,6 +199,11 @@ public class RuleDecisionTableController {
       content = "'postmapping'")
   @RateLimit(resource = "literule.rule_decision_table.evaluateDecisionTable", threshold = 50)
   @Operation(summary = "评估决策表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/decision-tables/{tableCode}/evaluate")
   public YdszResponse<List<Map<String, Object>>> evaluateDecisionTable(
       @PathVariable String tableCode, @RequestBody Map<String, Object> facts) {
@@ -196,6 +223,11 @@ public class RuleDecisionTableController {
    * @param response HTTP 响应（写出 Excel 文件流）
    */
   @Operation(summary = "导出决策表为Excel")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/decision-tables/{tableCode}/export-excel")
   @AuthApiPermission(apiCodes = "execution:rule:view")
   public void exportDecisionTableExcel(
@@ -230,6 +262,11 @@ public class RuleDecisionTableController {
       content = "'importDecisionTableExcel'")
   @RateLimit(resource = "literule.rule_decision_table.importDecisionTableExcel", threshold = 50)
   @Operation(summary = "导入决策表Excel")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping(value = "/decision-tables/import-excel", consumes = "multipart/form-data")
   @AuthApiPermission(apiCodes = "execution:rule:save")
   public YdszResponse<DecisionTableDefinitionVO> importDecisionTableExcel(
@@ -263,6 +300,11 @@ public class RuleDecisionTableController {
    * @param response HTTP 响应（写出模板文件流）
    */
   @Operation(summary = "下载决策表Excel模板")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/decision-tables/excel-template")
   @AuthApiPermission(apiCodes = "execution:rule:view")
   public void downloadDecisionTableExcelTemplate(HttpServletResponse response) {

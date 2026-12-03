@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
@@ -146,6 +148,11 @@ public class RagController {
       content = "'ingest'")
   @Idempotent(key = "ydsz:agent:RagController:ingest:lock", ttlSeconds = 5)
   @Operation(summary = "摄入文档到知识库")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/ingest")
   public YdszResponse<Map<String, Object>> ingest(@Valid @RequestBody DocumentIngestDTO request) {
     log.info(
@@ -183,6 +190,11 @@ public class RagController {
       action = AuditAction.QUERY,
       content = "'search'")
   @Operation(summary = "向量相似度检索")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/search")
   public YdszResponse<Map<String, Object>> search(@Valid @RequestBody RagQueryDTO request) {
     // 参数默认值兜底：topK=5 / minScore=0.7 / includeContext=true
@@ -228,6 +240,11 @@ public class RagController {
   @Idempotent(key = "ydsz:agent:RagController:deleteDocument:lock", ttlSeconds = 5)
   @RateLimit(resource = "agent.rag.deleteDocument", threshold = 50)
   @Operation(summary = "删除文档索引")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @DeleteMapping("/documents/{documentId}")
   public YdszResponse<Void> deleteDocument(@PathVariable String documentId) {
     log.info("[RAG-API] 删除文档索引: documentId={}", documentId);
@@ -249,6 +266,11 @@ public class RagController {
       action = AuditAction.QUERY,
       content = "'stats'")
   @Operation(summary = "获取向量存储统计")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/stats")
   public YdszResponse<DocumentIngestionService.VectorStoreStats> stats() {
     return YdszResponse.success(ingestionService.getStats());
@@ -279,6 +301,11 @@ public class RagController {
       content = "'ingestScannedPdf'")
   @Idempotent(key = "ydsz:agent:RagController:ingestScannedPdf:lock", ttlSeconds = 10)
   @Operation(summary = "摄入扫描版PDF")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/ingest-scanned-pdf")
   public YdszResponse<Map<String, Object>> ingestScannedPdf(
       @Valid @RequestBody ScannedPdfIngestDTO request) {
@@ -324,6 +351,11 @@ public class RagController {
       content = "'ingestImage'")
   @Idempotent(key = "ydsz:agent:RagController:ingestImage:lock", ttlSeconds = 5)
   @Operation(summary = "摄入图片OCR")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/ingest-image")
   public YdszResponse<Map<String, Object>> ingestImage(
       @Valid @RequestBody ImageIngestDTO request) {
@@ -371,6 +403,11 @@ public class RagController {
       action = AuditAction.QUERY,
       content = "'hybridSearch'")
   @Operation(summary = "混合搜索")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @PostMapping("/hybrid-search")
   public YdszResponse<Map<String, Object>> hybridSearch(
       @Valid @RequestBody HybridSearchDTO request) {

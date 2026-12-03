@@ -1,6 +1,8 @@
 package com.njydsz.cronjob.web.controller.designer;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
@@ -27,6 +29,11 @@ public class DagDesignerViewController {
    * @return 页面转发路径
    */
   @Operation(summary = "DAG设计器页面")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @GetMapping("/cronjob/dag-designer.html")
   public String index() {
     return DAG_DESIGNER_PAGE;

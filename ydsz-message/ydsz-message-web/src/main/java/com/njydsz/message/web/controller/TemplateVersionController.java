@@ -3,6 +3,8 @@ package com.njydsz.message.web.controller.template;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -101,6 +103,11 @@ public class TemplateVersionController {
    * @return 版本列表（按版本号倒序；无版本记录时返回空列表）
    */
   @Operation(summary = "查询模板版本历史")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NOTIF_TEMPLATE_VIEW)
   @GetMapping("/list/{templateCode}")
   public YdszResponse<List<MsgTemplateVersionVO>> listVersions(@PathVariable String templateCode) {
@@ -118,6 +125,11 @@ public class TemplateVersionController {
    * @return 新版本 ID（UUID）
    */
   @Operation(summary = "回滚到指定版本")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NOTIF_TEMPLATE_AUDIT)
   @Idempotent(key = "ydsz:message:TemplateVersionController:rollback:lock", ttlSeconds = 5)
   @Audit(
@@ -141,6 +153,11 @@ public class TemplateVersionController {
    * @return 渲染后的完整模板内容字符串
    */
   @Operation(summary = "预览模板渲染结果")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NOTIF_TEMPLATE_VIEW)
   @IdempotentExempt("查询/导出/预览/模拟语义接口，无需幂等")
   @RateLimit(resource = "message.templateversion.preview", threshold = 50)
@@ -163,6 +180,11 @@ public class TemplateVersionController {
    * @return 发送结果（含 traceId；发送失败时 success=false 并携带错误信息）
    */
   @Operation(summary = "试发模板（向测试接收人发送）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NOTIF_TEMPLATE_AUDIT)
   @Idempotent(key = "ydsz:message:TemplateVersionController:testSend:lock", ttlSeconds = 5)
   @Audit(

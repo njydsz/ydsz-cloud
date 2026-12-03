@@ -1,6 +1,8 @@
 package com.njydsz.userinfo.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -63,6 +65,11 @@ public class UserProfileController {
    */
   @GetMapping("/me")
   @Operation(summary = "获取当前用户资料")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<UserAccountVO> getCurrentUserProfile() {
     String userId = RequestContext.getUserId();
     UserAccountVO user = userAccountService.getById(userId);
@@ -79,6 +86,11 @@ public class UserProfileController {
    */
   @PutMapping("/me")
   @Operation(summary = "更新当前用户资料")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> updateCurrentUserProfile(@Valid @RequestBody UserProfileUpdateDTO dto) {
     String userId = RequestContext.getUserId();
     boolean result = userAccountService.updateProfile(userId, dto);
@@ -111,6 +123,11 @@ public class UserProfileController {
       excludeParams = {"oldPassword", "newPassword"})
   @PutMapping("/password")
   @Operation(summary = "修改密码", description = "当前登录用户修改密码（需验证旧密码）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "userinfo.profile.changePassword", threshold = 3)
   public YdszResponse<Boolean> changePassword(@Valid @RequestBody ChangePasswordDTO dto) {
     String userId = RequestContext.getUserId();
@@ -131,6 +148,11 @@ public class UserProfileController {
    */
   @PutMapping("/avatar")
   @Operation(summary = "上传头像")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<String> uploadAvatar(
       @RequestParam("file") MultipartFile file) {
     if (file == null || file.isEmpty()) {
@@ -161,6 +183,11 @@ public class UserProfileController {
    */
   @GetMapping("/mfa/status")
   @Operation(summary = "查询 MFA 启用状态")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> getMfaStatus() {
     return YdszResponse.success(mfaService.isMfaEnabled(RequestContext.getUserId()));
   }
@@ -175,6 +202,11 @@ public class UserProfileController {
    */
   @PostMapping("/mfa/setup")
   @Operation(summary = "发起 MFA 绑定", description = "返回 TOTP 密钥与 otpauth URI（二维码）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<MfaSetupVO> setupMfa() {
     String userId = RequestContext.getUserId();
     UserAccountVO user = userAccountService.getById(userId);
@@ -189,6 +221,11 @@ public class UserProfileController {
    */
   @PostMapping("/mfa/activate")
   @Operation(summary = "激活 MFA 绑定")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> activateMfa(@Valid @RequestBody MfaOperationDTO dto) {
     mfaService.activate(RequestContext.getUserId(), dto.getCode());
     return YdszResponse.success(true);
@@ -202,6 +239,11 @@ public class UserProfileController {
    */
   @PostMapping("/mfa/disable")
   @Operation(summary = "解除 MFA 绑定")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> disableMfa(@Valid @RequestBody MfaOperationDTO dto) {
     mfaService.disable(RequestContext.getUserId(), dto.getCode());
     return YdszResponse.success(true);

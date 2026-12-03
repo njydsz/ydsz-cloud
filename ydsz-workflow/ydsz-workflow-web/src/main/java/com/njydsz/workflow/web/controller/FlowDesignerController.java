@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -102,6 +104,11 @@ public class FlowDesignerController {
   @GetMapping("/definition/{id}/designer")
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_DEFINITION_DESIGN)
   @Operation(summary = "获取设计器数据（完整流程图：节点+边+坐标）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> getDesignerData(@PathVariable String id) {
     return YdszResponse.success(definitionService.getDesignerData(id));
   }
@@ -126,6 +133,11 @@ public class FlowDesignerController {
       content = "'saveDesignerData'")
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_DEFINITION_DESIGN)
   @Operation(summary = "批量保存设计器数据（节点坐标+属性）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Void> saveDesignerData(
       @PathVariable String id, @Valid @RequestBody FlowDesignerDataDTO dto) {
     Map<String, Object> designerData = YdszJson.parseMap(dto.getDesignerData());
@@ -161,6 +173,11 @@ public class FlowDesignerController {
       action = AuditAction.LOCK,
       content = "'lockDefinition'")
   @Operation(summary = "加锁流程定义（设计器协同编辑）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_DEFINITION_DESIGN)
   public YdszResponse<Boolean> lockDefinition(@PathVariable String id) {
     String userId = AuthContextUtils.getUserId();
@@ -184,6 +201,11 @@ public class FlowDesignerController {
       action = AuditAction.LOCK,
       content = "'unlockDefinition'")
   @Operation(summary = "解锁流程定义（设计器协同编辑）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_DEFINITION_DESIGN)
   public YdszResponse<Boolean> unlockDefinition(@PathVariable String id) {
     String userId = AuthContextUtils.getUserId();
@@ -207,6 +229,11 @@ public class FlowDesignerController {
    */
   @GetMapping("/definition/{id}/lockStatus")
   @Operation(summary = "查询流程定义锁定状态")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_DEFINITION_DESIGN)
   public YdszResponse<Map<String, Object>> getLockStatus(@PathVariable String id) {
     return YdszResponse.success(definitionService.getLockStatus(id));
@@ -224,6 +251,11 @@ public class FlowDesignerController {
   @GetMapping("/definition/{id}/formConfig/{nodeCode}")
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_DEFINITION_DESIGN)
   @Operation(summary = "获取节点表单字段配置")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<String> getFormConfig(
       @PathVariable String id, @PathVariable String nodeCode) {
     return YdszResponse.success(definitionService.getFormConfig(id, nodeCode));
@@ -247,6 +279,11 @@ public class FlowDesignerController {
       content = "'saveFormConfig'")
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_DEFINITION_DESIGN)
   @Operation(summary = "保存节点表单字段配置")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Void> saveFormConfig(
       @PathVariable String id,
       @PathVariable String nodeCode,
@@ -267,6 +304,11 @@ public class FlowDesignerController {
   @GetMapping("/definition/{id}/slaConfig/{nodeCode}")
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_SLA_CONFIG)
   @Operation(summary = "获取节点 SLA 配置")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<String> getSlaConfig(@PathVariable String id, @PathVariable String nodeCode) {
     return YdszResponse.success(definitionService.getSlaConfig(id, nodeCode));
   }
@@ -289,6 +331,11 @@ public class FlowDesignerController {
       content = "'saveSlaConfig'")
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_SLA_CONFIG)
   @Operation(summary = "保存节点 SLA 配置")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Void> saveSlaConfig(
       @PathVariable String id,
       @PathVariable String nodeCode,
@@ -308,6 +355,11 @@ public class FlowDesignerController {
    */
   @GetMapping("/assignee/types")
   @Operation(summary = "获取办理人类型列表（设计器下拉选择）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_DEFINITION_DESIGN)
   public YdszResponse<List<Map<String, String>>> listAssigneeTypes() {
     List<Map<String, String>> result = new ArrayList<>(COLLECTION_CAPACITY);
@@ -329,6 +381,11 @@ public class FlowDesignerController {
    */
   @GetMapping("/listener/plugins")
   @Operation(summary = "获取可用的监听器插件列表（设计器下拉选择）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_DEFINITION_DESIGN)
   public YdszResponse<List<String>> listListenerPlugins() {
     return YdszResponse.success(listenerPluginExecutor.getAvailablePluginNames());
@@ -341,6 +398,11 @@ public class FlowDesignerController {
    */
   @GetMapping("/listener/eventTypes")
   @Operation(summary = "获取所有监听器事件类型")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_DEFINITION_DESIGN)
   public YdszResponse<List<Map<String, String>>> listListenerEventTypes() {
     List<Map<String, String>> result = new ArrayList<>(COLLECTION_CAPACITY);
@@ -360,6 +422,11 @@ public class FlowDesignerController {
    */
   @GetMapping("/template/list")
   @Operation(summary = "列出所有可用模板")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<Map<String, Object>>> listTemplates(
       @RequestParam(required = false) String category) {
     return YdszResponse.success(templateService.listTemplates(category));
@@ -381,6 +448,11 @@ public class FlowDesignerController {
       content = "'importTemplate'")
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_TEMPLATE_IMPORT)
   @Operation(summary = "一键导入模板")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<String> importTemplate(
       @PathVariable String templateCode, @RequestParam(required = false) String flowName) {
     return YdszResponse.success(templateService.importTemplate(templateCode, flowName));
@@ -394,6 +466,11 @@ public class FlowDesignerController {
    */
   @GetMapping("/template/{templateCode}")
   @Operation(summary = "获取模板详情（含 BPMN XML）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Map<String, Object>> getTemplate(@PathVariable String templateCode) {
     return YdszResponse.success(templateService.getTemplate(templateCode));
   }

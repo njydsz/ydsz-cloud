@@ -63,6 +63,11 @@ public class SocialAuthService {
    * <p>第一个参数使用 {@link ObjectProvider} 包装：SocialAuthProperties 作为 domain 配置 VO，
    * 在某些环境下可能尚未注册（如部分自动化测试或 Bean 加载顺序变更），通过 {@link ObjectProvider#getIfAvailable()}
    * 实现 null 保护，避免启动时因找不到该 Bean 而崩溃。
+   *
+   * @param socialAuthPropertiesProvider 社交认证配置提供者（可为 null）
+   * @param socialAccountRepository 社交账号仓库
+   * @param socialAuthProviderMap 各平台社交认证提供者映射
+   * @param redisStringOps Redis 字符串操作封装（用于 state / 授权数据缓存）
    */
   public SocialAuthService(
       ObjectProvider<SocialAuthProperties> socialAuthPropertiesProvider,

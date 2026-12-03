@@ -3,6 +3,8 @@ package com.njydsz.cronjob.web.controller.dag;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -76,6 +78,11 @@ public class JobDagInstanceController {
    * @return DAG 实例详情 VO
    */
   @Operation(summary = "查询 DAG 实例详情")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_DAG_VIEW)
   @GetMapping("/{instanceId}")
   public YdszResponse<JobDagInstanceVO> getInstanceById(@PathVariable String instanceId) {
@@ -93,6 +100,11 @@ public class JobDagInstanceController {
    * @return DAG 实例列表
    */
   @Operation(summary = "查询 DAG 的实例列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_DAG_VIEW)
   @GetMapping("/dag/{dagId}")
   public YdszResponse<List<JobDagInstanceVO>> listByDagId(
@@ -110,6 +122,11 @@ public class JobDagInstanceController {
    * @return DAG 实例列表
    */
   @Operation(summary = "按状态查询 DAG 实例")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_DAG_VIEW)
   @GetMapping("/status/{status}")
   public YdszResponse<List<JobDagInstanceVO>> listByStatus(@PathVariable String status) {
@@ -126,6 +143,11 @@ public class JobDagInstanceController {
    * @return 节点实例列表
    */
   @Operation(summary = "查询 DAG 实例的节点列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_DAG_VIEW)
   @GetMapping("/{instanceId}/nodes")
   public YdszResponse<List<JobDagNodeInstanceVO>> listNodes(@PathVariable String instanceId) {
@@ -142,6 +164,11 @@ public class JobDagInstanceController {
    * @return 可视化数据 VO
    */
   @Operation(summary = "获取 DAG 实例可视化数据（P4-1）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_DAG_VIEW)
   @GetMapping("/{instanceId}/visualization")
   public YdszResponse<DagInstanceVisualizationVO> getVisualization(
@@ -159,6 +186,11 @@ public class JobDagInstanceController {
    * @return Mermaid 图表文本（包含在 ```mermaid 代码块中）
    */
   @Operation(summary = "获取 DAG 实例 Mermaid 图表文本（P2-2）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_DAG_VIEW)
   @GetMapping("/{instanceId}/mermaid")
   public YdszResponse<String> getMermaidDiagram(@PathVariable String instanceId) {
@@ -175,6 +207,11 @@ public class JobDagInstanceController {
    * @return 统一响应结果
    */
   @Operation(summary = "暂停 DAG 实例")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_DAG_UPDATE)
   @Idempotent(key = "ydsz:cronjob:JobDagInstanceController:pauseInstance:lock", ttlSeconds = 5)
   @RateLimit(resource = "cronjob.jobdaginstance.pauseInstance", threshold = 50)
@@ -198,6 +235,11 @@ public class JobDagInstanceController {
    * @return 统一响应结果
    */
   @Operation(summary = "恢复 DAG 实例")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_DAG_UPDATE)
   @Idempotent(key = "ydsz:cronjob:JobDagInstanceController:resumeInstance:lock", ttlSeconds = 5)
   @RateLimit(resource = "cronjob.jobdaginstance.resumeInstance", threshold = 50)
@@ -221,6 +263,11 @@ public class JobDagInstanceController {
    * @return 统一响应结果
    */
   @Operation(summary = "取消 DAG 实例")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_DAG_UPDATE)
   @Idempotent(key = "ydsz:cronjob:JobDagInstanceController:cancelInstance:lock", ttlSeconds = 5)
   @RateLimit(resource = "cronjob.jobdaginstance.cancelInstance", threshold = 50)
@@ -245,6 +292,11 @@ public class JobDagInstanceController {
    * @return 统一响应结果
    */
   @Operation(summary = "更新 DAG 实例上下文")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.CRONJOB_DAG_UPDATE)
   @Idempotent(key = "ydsz:cronjob:JobDagInstanceController:updateContext:lock", ttlSeconds = 5)
   @RateLimit(resource = "cronjob.jobdaginstance.updateContext", threshold = 50)

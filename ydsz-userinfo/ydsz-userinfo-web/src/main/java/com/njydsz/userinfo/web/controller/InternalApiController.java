@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
@@ -108,6 +110,11 @@ public class InternalApiController {
   @Idempotent(key = "'ydsz:userinfo:internal-api:register-api-permission:' + #dto.apiCode", ttlSeconds = 30)
   @PostMapping("/api-permissions/register")
   @Operation(summary = "注册 API 权限项（内部调用）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<String> registerApiPermission(
       @Valid @RequestBody ApiPermissionRegistrationDTO dto) {
     return YdszResponse.success(menuService.registerApiPermission(dto));
@@ -128,6 +135,11 @@ public class InternalApiController {
   @Idempotent(key = "'ydsz:userinfo:internal-api:get-user-info:' + #userId", ttlSeconds = 5)
   @GetMapping("/user/info")
   @Operation(summary = "根据 userId 查询用户信息（内部调用）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<UserAccountVO> getUserInfo(@RequestParam String userId) {
     return YdszResponse.success(userAccountService.getById(userId));
   }
@@ -145,6 +157,11 @@ public class InternalApiController {
   @Idempotent(key = "'ydsz:userinfo:internal-api:get-dept-tree'", ttlSeconds = 5)
   @GetMapping("/dept/tree")
   @Operation(summary = "查询部门树形结构（内部调用）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<DepartmentTreeVO>> getDeptTree() {
     return YdszResponse.success(departmentService.tree());
   }
@@ -160,6 +177,11 @@ public class InternalApiController {
   @Idempotent(key = "'ydsz:userinfo:internal-api:get-dept-list'", ttlSeconds = 5)
   @GetMapping("/dept/list")
   @Operation(summary = "查询部门列表（内部调用）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<DepartmentVO>> getDeptList() {
     return YdszResponse.success(departmentService.list());
   }
@@ -178,6 +200,11 @@ public class InternalApiController {
   @Idempotent(key = "'ydsz:userinfo:internal-api:list-user-ids-by-role:' + #roleCode", ttlSeconds = 5)
   @GetMapping("/user/list-by-role")
   @Operation(summary = "按角色编码查询用户 ID 列表（工作流 role:xxx 展开，带缓存）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<String>> listUserIdsByRole(@RequestParam String roleCode) {
     return YdszResponse.success(workflowCacheService.listUserIdsByRoleCode(roleCode));
   }
@@ -194,6 +221,11 @@ public class InternalApiController {
   @Idempotent(key = "'ydsz:userinfo:internal-api:list-role-codes-by-user:' + #userId", ttlSeconds = 5)
   @GetMapping("/user/role-codes")
   @Operation(summary = "查询用户拥有的角色编码列表（工作流待办反查）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<String>> listRoleCodesByUserId(@RequestParam String userId) {
     return YdszResponse.success(userAccountService.listRoleCodesByUserId(userId));
   }
@@ -212,6 +244,11 @@ public class InternalApiController {
   @Idempotent(key = "'ydsz:userinfo:internal-api:list-dept-ids-by-user:' + #userId", ttlSeconds = 5)
   @GetMapping("/user/dept-ids")
   @Operation(summary = "查询用户所属部门 ID 列表（工作流待办反查）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<String>> listDeptIdsByUserId(@RequestParam String userId) {
     return YdszResponse.success(userAccountService.listDeptIdsByUserId(userId));
   }
@@ -230,6 +267,11 @@ public class InternalApiController {
   @Idempotent(key = "'ydsz:userinfo:internal-api:get-leader-by-user:' + #userId", ttlSeconds = 5)
   @GetMapping("/user/leader")
   @Operation(summary = "查询用户直属上级 ID（工作流 leader:xxx 展开，带缓存）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<String> getLeaderByUserId(@RequestParam String userId) {
     return YdszResponse.success(workflowCacheService.getLeaderByUserId(userId));
   }
@@ -248,6 +290,11 @@ public class InternalApiController {
   @Idempotent(key = "'ydsz:userinfo:internal-api:list-user-ids-by-position:' + #positionCode", ttlSeconds = 5)
   @GetMapping("/user/list-by-position")
   @Operation(summary = "按岗位编码查询用户 ID 列表（工作流 position:xxx 展开，带缓存）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<String>> listUserIdsByPosition(@RequestParam String positionCode) {
     return YdszResponse.success(workflowCacheService.listUserIdsByPositionCode(positionCode));
   }
@@ -266,6 +313,11 @@ public class InternalApiController {
   @Idempotent(key = "'ydsz:userinfo:internal-api:get-dept-leader-by-id:' + #deptId", ttlSeconds = 5)
   @GetMapping("/dept/leader-by-id")
   @Operation(summary = "按部门 ID 查询部门负责人（工作流 dept:数字 展开，带缓存）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<String> getDeptLeaderByDeptId(@RequestParam String deptId) {
     return YdszResponse.success(workflowCacheService.getDeptLeaderByDeptId(deptId));
   }
@@ -284,6 +336,11 @@ public class InternalApiController {
   @Idempotent(key = "'ydsz:userinfo:internal-api:get-dept-leader-by-code:' + #deptCode", ttlSeconds = 5)
   @GetMapping("/dept/leader-by-code")
   @Operation(summary = "按部门编码查询部门负责人（工作流 dept:非数字 展开，带缓存）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<String> getDeptLeaderByDeptCode(@RequestParam String deptCode) {
     return YdszResponse.success(workflowCacheService.getDeptLeaderByDeptCode(deptCode));
   }
@@ -302,6 +359,11 @@ public class InternalApiController {
    */
   @PostMapping("/user/batch-names")
   @Operation(summary = "批量查询用户 ID → 真实姓名映射（NameAssembler 富化用）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "userinfo.internal.batchUserNames", threshold = 200)
   public YdszResponse<Map<String, String>> batchUserNames(
       @RequestBody @Valid @Size(max = 500) List<String> userIds) {
@@ -318,6 +380,11 @@ public class InternalApiController {
    */
   @PostMapping("/dept/batch-names")
   @Operation(summary = "批量查询部门 ID → 部门名映射（NameAssembler 富化用）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "userinfo.internal.batchDeptNames", threshold = 200)
   public YdszResponse<Map<String, String>> batchDeptNames(
       @RequestBody @Valid @Size(max = 500) List<String> deptIds) {
@@ -332,6 +399,11 @@ public class InternalApiController {
    */
   @PostMapping("/role/batch-names")
   @Operation(summary = "批量查询角色 ID → 角色名映射（NameAssembler 富化用）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "userinfo.internal.batchRoleNames", threshold = 200)
   public YdszResponse<Map<String, String>> batchRoleNames(
       @RequestBody @Valid @Size(max = 500) List<String> roleIds) {
@@ -346,6 +418,11 @@ public class InternalApiController {
    */
   @PostMapping("/post/batch-names")
   @Operation(summary = "批量查询岗位 ID → 岗位名映射（NameAssembler 富化用）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "userinfo.internal.batchPostNames", threshold = 200)
   public YdszResponse<Map<String, String>> batchPostNames(
       @RequestBody @Valid @Size(max = 500) List<String> postIds) {
@@ -360,6 +437,11 @@ public class InternalApiController {
    */
   @PostMapping("/company/batch-names")
   @Operation(summary = "批量查询公司 ID → 公司名映射（NameAssembler 富化用）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @RateLimit(resource = "userinfo.internal.batchCompanyNames", threshold = 200)
   public YdszResponse<Map<String, String>> batchCompanyNames(
       @RequestBody @Valid @Size(max = 500) List<String> companyIds) {
@@ -380,6 +462,11 @@ public class InternalApiController {
   @Idempotent(key = "'ydsz:userinfo:internal-api:verify-password:' + #userId", ttlSeconds = 3)
   @GetMapping("/user/verify-password")
   @Operation(summary = "校验用户明文密码（供系统管理模块二次认证使用）")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> verifyPassword(@RequestParam String userId, @RequestParam String password) {
     return YdszResponse.success(userAccountService.verifyPassword(userId, password));
   }

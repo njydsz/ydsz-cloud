@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -92,6 +94,11 @@ public class ReadStatusController {
    * @return true 表示标记成功；false 表示消息不存在或无权限
    */
   @Operation(summary = "标记消息已读")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NOTIF_MESSAGE_VIEW)
   @Idempotent(key = "ydsz:message:ReadStatusController:markRead:lock", ttlSeconds = 5)
   @Audit(
@@ -115,6 +122,11 @@ public class ReadStatusController {
    * @return 本次成功标记的条数（≤ msgIds.size()）
    */
   @Operation(summary = "批量标记消息已读")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NOTIF_MESSAGE_VIEW)
   @Idempotent(key = "ydsz:message:ReadStatusController:markReadBatch:lock", ttlSeconds = 5)
   @Audit(
@@ -139,6 +151,11 @@ public class ReadStatusController {
    * @return true 表示标记成功；false 表示通知不存在或无权限
    */
   @Operation(summary = "标记站内通知已读")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NOTIF_MESSAGE_VIEW)
   @Idempotent(key = "ydsz:message:ReadStatusController:markNotificationRead:lock", ttlSeconds = 5)
   @Audit(
@@ -163,6 +180,11 @@ public class ReadStatusController {
    * @return 本次成功标记的条数（≥ 0）
    */
   @Operation(summary = "全部通知标记已读")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NOTIF_MESSAGE_VIEW)
   @Idempotent(
       key = "ydsz:message:ReadStatusController:markAllNotificationsRead:lock",
@@ -188,6 +210,11 @@ public class ReadStatusController {
    * @return Map，key = "total" 表示总未读数，key = "byChannel" 表示该通道未读数（channel 为空时等于 total）
    */
   @Operation(summary = "查询用户未读消息数量")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   @AuthApiPermission(apiCodes = PermissionCodes.NOTIF_MESSAGE_VIEW)
   @GetMapping("/unreadCount")
   public YdszResponse<Map<String, Long>> getUnreadCount(

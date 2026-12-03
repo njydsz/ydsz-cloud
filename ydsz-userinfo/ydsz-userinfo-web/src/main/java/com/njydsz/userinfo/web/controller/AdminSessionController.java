@@ -3,6 +3,8 @@ package com.njydsz.userinfo.web.controller;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -98,6 +100,11 @@ public class AdminSessionController {
     @AuthApiPermission(apiCodes = PermissionCodes.USERINFO_ADMIN_BAN)
   @PostMapping("/users/{userId}/ban")
   @Operation(summary = "封禁用户", description = "封禁指定用户，支持临时封禁和永久封禁")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> banUser(
       @PathVariable String userId, @Valid @RequestBody UserBanRequestDTO dto) {
     userBanService.ban(
@@ -127,6 +134,11 @@ public class AdminSessionController {
     @AuthApiPermission(apiCodes = PermissionCodes.USERINFO_ADMIN_BAN)
   @PostMapping("/users/{userId}/unban")
   @Operation(summary = "解封用户", description = "解除用户的封禁状态")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> unbanUser(@PathVariable String userId) {
     userBanService.unban(userId);
     return YdszResponse.success(true);
@@ -141,6 +153,11 @@ public class AdminSessionController {
     @AuthApiPermission(apiCodes = PermissionCodes.USERINFO_ADMIN_BAN)
   @GetMapping("/users/{userId}/ban-info")
   @Operation(summary = "查询封禁信息", description = "查询指定用户的封禁状态详情")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<BanInfoVO> getBanInfo(@PathVariable String userId) {
     return YdszResponse.success(userBanService.getBanInfo(userId));
   }
@@ -154,6 +171,11 @@ public class AdminSessionController {
     @AuthApiPermission(apiCodes = PermissionCodes.USERINFO_ADMIN_SESSION)
   @GetMapping("/users/{userId}/sessions")
   @Operation(summary = "查询用户会话", description = "查询指定用户的活跃会话列表")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<UserSessionVO>> getUserSessions(@PathVariable String userId) {
     return YdszResponse.success(userSessionAdminService.listUserSessions(userId));
   }
@@ -176,6 +198,11 @@ public class AdminSessionController {
     @AuthApiPermission(apiCodes = PermissionCodes.USERINFO_ADMIN_SESSION)
   @DeleteMapping("/users/{userId}/sessions/{accessToken}")
   @Operation(summary = "强制下线指定会话", description = "吊销用户的指定会话 Token")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<Boolean> forceLogout(
       @PathVariable String userId, @PathVariable String accessToken) {
     userSessionAdminService.forceLogout(userId, accessToken);
@@ -194,6 +221,11 @@ public class AdminSessionController {
     @AuthApiPermission(apiCodes = PermissionCodes.USERINFO_ADMIN_SESSION)
   @GetMapping("/sessions")
   @Operation(summary = "查询所有在线会话", description = "查询全平台活跃会话（分页），当前需全局会话索引支持")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<UserSessionVO>> getAllActiveSessions(
       @RequestParam(defaultValue = "1") int page,
       @RequestParam(defaultValue = "20") int size) {
@@ -208,6 +240,11 @@ public class AdminSessionController {
     @AuthApiPermission(apiCodes = PermissionCodes.USERINFO_ADMIN_SESSION_STATS)
   @GetMapping("/sessions/statistics")
   @Operation(summary = "查询会话统计", description = "查询全会话统计：总数/活跃用户数/分端分布")
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "成功"),
+      @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
+      @ApiResponse(responseCode = "403", description = "无权限访问"),
+      @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<UserSessionStatisticsVO> getSessionStatistics() {
     return YdszResponse.success(userSessionAdminService.getSessionStatistics());
   }
