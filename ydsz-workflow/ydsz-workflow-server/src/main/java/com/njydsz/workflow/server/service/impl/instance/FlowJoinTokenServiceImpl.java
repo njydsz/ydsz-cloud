@@ -371,6 +371,88 @@ public class FlowJoinTokenServiceImpl implements FlowJoinTokenService {
     }
   }
 
+  /**
+   * 判断 join 是否可聚合，DB 未完成时用 Redis 计数兜底。
+   *
+   * <p>26.11.06 新增：{@code FlowJoinTokenRepositoryImpl.isComplete} 沿用 infra 层惯例，
+   * 查询异常时返回 {@code false}（哨兵值）。这会让「最后一次分支到达恰好遇到 DB 瞬时故障」时
+   * 并行网关<b>永不聚合</b>，流程卡死且无告警。这里在 DB 判定未完成后增加 Redis 校验：
+   * 由于 {@code syncRedisArrive} 已在到达成功后同步过计数，Redis 结论可信；两者都不可用时
+   * 保持原行为并打 error 日志，便于运维发现。
+   *
+   * @param instanceId 流程实例 ID
+   * @param joinNodeCode join 节点编码
+   * @return true=可聚合
+   */
+  private boolean isCompleteWithFallback(String instanceId, String joinNodeCode) {
+    boolean dbComplete;
+    try {
+      dbComplete = joinTokenRepository.isComplete(instanceId, joinNodeCode);
+    } catch (Exception e) {
+      log.error(
+          "[FlowJoinToken] 查询聚合状态异常 instanceId={} node={} err={}",
+          instanceId,
+          joinNodeCode,
+          e.getMessage(),
+          e);
+      return isCompleteInRedis(instanceId, joinNodeCode);
+    }
+    if (dbComplete) {
+      return true;
+    }
+    Boolean redisComplete = isCompleteInRedis(instanceId, joinNodeCode);
+    if (redisComplete == null) {
+      // Redis 不可用：维持 DB 结论
+      return false;
+    }
+    if (redisComplete) {
+      log.warn(
+          "[FlowJoinToken] DB 判定未完成但 Redis 已满足聚合条件，可能存在 DB 查询异常或数据不一致 "
+              + "instanceId={} node={}",
+          instanceId,
+          joinNodeCode);
+    }
+    return redisComplete;
+  }
+
+  /**
+   * 基于 Redis 计数判断 join 是否可聚合。
+   *
+   * <p>N/M 语义下比较 arrived 与 required，否则比较 arrived 与 total。
+   *
+   * @param instanceId 流程实例 ID
+   * @param joinNodeCode join 节点编码
+   * @return true=可聚合；{@code null}=Redis 不可用或数据缺失（无法判定）
+   */
+  private Boolean isCompleteInRedis(String instanceId, String joinNodeCode) {
+    try {
+      String arrivedStr =
+          redisStringOps.get(buildArrivedKey(instanceId, joinNodeCode), String.class);
+      if (arrivedStr == null) {
+        return null;
+      }
+      long arrived = Long.parseLong(arrivedStr);
+      String requiredStr =
+          redisStringOps.get(buildRequiredKey(instanceId, joinNodeCode), String.class);
+      if (requiredStr != null) {
+        return arrived >= Long.parseLong(requiredStr);
+      }
+      String totalStr =
+          redisStringOps.get(buildTotalKey(instanceId, joinNodeCode), String.class);
+      if (totalStr == null) {
+        return null;
+      }
+      return arrived >= Long.parseLong(totalStr);
+    } catch (Exception e) {
+      log.warn(
+          "[FlowJoinToken] Redis 聚合状态兜底判定失败 instanceId={} node={} err={}",
+          instanceId,
+          joinNodeCode,
+          e.getMessage());
+      return null;
+    }
+  }
+
   // ============================== 私有辅助 ==============================
 
   /**
