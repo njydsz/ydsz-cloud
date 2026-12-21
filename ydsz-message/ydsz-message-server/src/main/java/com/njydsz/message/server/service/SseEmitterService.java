@@ -3,6 +3,7 @@ package com.njydsz.message.server.service;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -75,6 +76,17 @@ public class SseEmitterService {
 
   /** 批次事件 ID 生成器（batchId → 递增计数器） */
   private final Map<String, AtomicLong> eventIdGenerators = new ConcurrentHashMap<>();
+
+  /**
+   * 批次最后活动时间（batchId → 毫秒时间戳）。
+   *
+   * <p>26.11.06 新增：历史实现 {@code eventLogs}/{@code eventIdGenerators} 以 batchId 为键只增不减，
+   * 订阅清空后键仍永久保留，长期运行会缓慢泄漏内存。心跳时据此清理过期批次。
+   */
+  private final Map<String, Long> batchLastActivity = new ConcurrentHashMap<>();
+
+  /** 批次无活动保留时长（分钟），超过则由心跳清理事件日志与 ID 生成器 */
+  private static final long BATCH_TTL_MINUTES = 10L;
 
   /** 心跳调度器（单线程，定期向所有活跃连接发送心跳）。统一走 ydsz-common-thread（YDIZ-CONC-001）。 */
   private final ScheduledExecutorService heartbeatScheduler =
@@ -279,6 +291,7 @@ public class SseEmitterService {
    * @return 事件 ID
    */
   private long nextEventId(String batchId) {
+    batchLastActivity.put(batchId, System.currentTimeMillis());
     return eventIdGenerators.computeIfAbsent(batchId, k -> new AtomicLong(0)).incrementAndGet();
   }
 
@@ -291,6 +304,7 @@ public class SseEmitterService {
    * @param eventData 事件数据
    */
   private void recordEvent(String batchId, String eventIdStr, String eventType, Object eventData) {
+    batchLastActivity.put(batchId, System.currentTimeMillis());
     long eventId = Long.parseLong(eventIdStr);
     SseEventEntry entry = new SseEventEntry(eventId, batchId, eventType, eventData);
     List<SseEventEntry> log = eventLogs.computeIfAbsent(batchId, k -> new CopyOnWriteArrayList<>());
@@ -397,12 +411,45 @@ public class SseEmitterService {
   }
 
   /**
+   * 清理超过 {@link #BATCH_TTL_MINUTES} 无活动的批次数据。
+   *
+   * <p>26.11.06 新增：{@code eventLogs}/{@code eventIdGenerators}/{@code batchLastActivity}
+   * 以 batchId 为键累积，订阅清空后若无清理会永久驻留。这里在心跳中按 TTL 统一回收；
+   * 同时清理 {@code subscriptions} 中的空列表，避免同类泄漏。
+   */
+  private void evictExpiredBatches() {
+    long ttlMillis = BATCH_TTL_MINUTES * 60L * 1000L;
+    long now = System.currentTimeMillis();
+    Iterator<Map.Entry<String, Long>> it = batchLastActivity.entrySet().iterator();
+    while (it.hasNext()) {
+      Map.Entry<String, Long> entry = it.next();
+      Long last = entry.getValue();
+      if (last != null && now - last > ttlMillis) {
+        String batchId = entry.getKey();
+        // 仍有活跃订阅的批次不得清理（异常路径下 batchLastActivity 可能缺失更新）
+        List<SseEmitterSubscription> subs = subscriptions.get(batchId);
+        if (subs != null && !subs.isEmpty()) {
+          continue;
+        }
+        it.remove();
+        eventLogs.remove(batchId);
+        eventIdGenerators.remove(batchId);
+        subscriptions.remove(batchId);
+        log.debug("[SseEmitterService] 已清理过期批次: batchId={}", batchId);
+      }
+    }
+    // 顺手清掉没有对应活动记录的空气_subscription 列表
+    subscriptions.values().removeIf(List::isEmpty);
+  }
+
+  /**
    * 向所有活跃连接发送心跳事件（注释类型，不占用事件 ID）。
    *
    * <p> nginx 默认 60 秒无数据则关闭连接，30 秒心跳可确保连接持续。 心跳使用 SSE comment 格式（冒号开头），不影响业务事件。
    */
   private void sendHeartbeat() {
     try {
+      evictExpiredBatches();
       for (Map.Entry<String, List<SseEmitterSubscription>> entry : subscriptions.entrySet()) {
         List<SseEmitterSubscription> subs = entry.getValue();
         if (subs == null || subs.isEmpty()) {

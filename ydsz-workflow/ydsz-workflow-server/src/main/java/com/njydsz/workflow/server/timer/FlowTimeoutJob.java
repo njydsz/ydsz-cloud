@@ -41,6 +41,14 @@ public class FlowTimeoutJob {
   /** 单次扫描最大处理数量，防止单次处理过多任务 */
   private static final int MAX_BATCH_SIZE = 100;
 
+  /**
+   * 超时定时器最大重试窗口（小时）。
+   *
+   * <p>26.11.06 新增：失败后保持 PENDING 等下轮重试，但超过该窗口仍失败则放弃并标记 FIRED，
+   * 避免坏定时器（如任务已被删除、节点配置损坏）无限重试阻塞扫描。
+   */
+  private static final long MAX_RETRY_WINDOW_HOURS = 24L;
+
   @Autowired
   private FlowTimerRepository timerRepository;
 
@@ -101,6 +109,9 @@ public class FlowTimeoutJob {
       try {
         processSingleTimer(timer);
         successCount++;
+        // 26.11.06：仅在成功后标记已触发（历史实现在 finally 中无条件标记，
+        // 导致失败的超时动作被永久消费、流程卡死）。
+        safeMarkFired(timer.getId());
       } catch (Exception e) {
         failCount++;
         log.error(
@@ -109,12 +120,14 @@ public class FlowTimeoutJob {
             timer.getTaskId(),
             e.getMessage(),
             e);
-      } finally {
-        // 无论成功失败，标记定时器为已触发，避免重复处理
-        try {
-          timerRepository.markFired(timer.getId());
-        } catch (Exception e) {
-          log.warn(I18n.message("workflow.timeout.job.mark.failed", new Object[]{timer.getId()}));
+        // 失败保持 PENDING，下一轮扫描会重新拾起重试；但超过最大重试窗口仍失败则
+        // 标记 FIRED 并告警，避免无限重试。
+        if (isRetryWindowExceeded(timer)) {
+          log.error(
+              "[Flow-TimeoutJob] 定时器已超过最大重试窗口 {}h，放弃重试并标记已触发: timerId={}",
+              MAX_RETRY_WINDOW_HOURS,
+              timer.getId());
+          safeMarkFired(timer.getId());
         }
       }
     }
@@ -123,10 +136,34 @@ public class FlowTimeoutJob {
   }
 
   /**
-   * 处理单个超时定时器
+   * 安全标记定时器为已触发（吞掉持久化异常，避免影响其他定时器处理）。
    *
-   * @param timer 超时定时器
+   * @param timerId 定时器 ID
    */
+  private void safeMarkFired(String timerId) {
+    try {
+      timerRepository.markFired(timerId);
+    } catch (Exception e) {
+      log.warn(I18n.message("workflow.timeout.job.mark.failed", new Object[]{timerId}));
+    }
+  }
+
+  /**
+   * 判断定时器是否已超过最大重试窗口。
+   *
+   * <p>以 {@code fireAt} 与当前时间之差为准；{@code fireAt} 为空时视为未超时（保守重试）。
+   *
+   * @param timer 定时器
+   * @return true 表示已超过窗口，应放弃重试
+   */
+  private boolean isRetryWindowExceeded(FlowTimerVO timer) {
+    LocalDateTime fireAt = timer.getFireAt();
+    if (fireAt == null) {
+      return false;
+    }
+    return fireAt.plusHours(MAX_RETRY_WINDOW_HOURS).isBefore(LocalDateTime.now());
+  }
+
   private void processSingleTimer(FlowTimerVO timer) {
     String taskId = timer.getTaskId();
     if (taskId == null || taskId.isBlank()) {

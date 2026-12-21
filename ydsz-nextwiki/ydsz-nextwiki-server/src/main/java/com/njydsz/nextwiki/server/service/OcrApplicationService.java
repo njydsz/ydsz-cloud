@@ -2,10 +2,13 @@ package com.njydsz.nextwiki.server.service;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import lombok.Builder;
 import lombok.Data;
@@ -28,6 +31,13 @@ import com.njydsz.nextwiki.server.config.NextwikiProperties;
 @Service
 @RequiredArgsConstructor
 public class OcrApplicationService {
+
+  /**
+   * Tesseract 子进程执行超时（秒）。
+   *
+   * <p>26.11.06 新增：历史实现 {@code process.waitFor()} 无超时，tesseract 挂起会永久阻塞请求线程。
+   */
+  private static final long TESSERACT_TIMEOUT_SECONDS = 30L;
 
   private final NextwikiProperties properties;
 
@@ -78,18 +88,32 @@ public class OcrApplicationService {
 
     Path tempFile = Files.createTempFile("nextwiki-ocr-", ".tmp");
     try {
-      imageStream.transferTo(Files.newOutputStream(tempFile));
+      // 26.11.06：改用 try-with-resources，历史实现直接 newOutputStream 未关闭，
+      // 每次识别泄漏一个文件描述符。
+      try (OutputStream output = Files.newOutputStream(tempFile)) {
+        imageStream.transferTo(output);
+      }
 
       ProcessBuilder pb =
           new ProcessBuilder(tesseractPath, tempFile.toString(), "-", "-l", language);
       pb.redirectErrorStream(true);
       Process process = pb.start();
 
-      String result = new String(process.getInputStream().readAllBytes());
-      int exitCode = process.waitFor();
+      String result = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+      // 26.11.06：waitFor() 无超时会因子进程挂起而永久阻塞请求线程；
+      // 加超时后强制结束进程。
+      boolean finished = process.waitFor(TESSERACT_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+      if (!finished) {
+        process.destroyForcibly();
+        log.error("[OcrApplicationService] Tesseract 执行超时（{}s），已强制结束", TESSERACT_TIMEOUT_SECONDS);
+        return OcrResult.error("OCR 执行超时");
+      }
+      int exitCode = process.exitValue();
       if (exitCode != 0) {
+        // 26.11.06：非零退出码表示 OCR 流程失败（如图片损坏 / 语言包缺失），
+        // 历史实现返回 success("") 导致「识别失败」被当成「无文字」，语义错误。
         log.warn("[OcrApplicationService] Tesseract 退出码: {}", exitCode);
-        return OcrResult.success("", List.of());
+        return OcrResult.error("OCR 执行失败，退出码 " + exitCode);
       }
 
       return OcrResult.success(result.trim(), List.of());

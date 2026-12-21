@@ -292,10 +292,18 @@ public class McpSseServerTransport {
     try {
       String resultText = dispatchToolExecution(toolName, arguments);
       return successResponse(id, buildToolResult(resultText, false));
-    } catch (Exception e) {
-      log.error("[MCP-Server] 工具执行失败: toolName={}, err={}", toolName, e.getMessage(), e);
+    } catch (BusinessException e) {
+      // MCP 约定：工具级失败用 result.isError=true 表达（JSON-RPC 层仍为 success），
+      // 以便客户端区分「调用成功但业务失败」与「协议失败」。消息使用固定文案，不回显内部细节。
+      log.warn("[MCP-Server] 工具执行业务失败: toolName={}, err={}", toolName, e.getMessage());
       return successResponse(id, buildToolResult(
-          i18nMessages.resolve("agent.tool.execution.failed", new Object[] {e.getMessage()}), true));
+          i18nMessages.resolve("agent.tool.execution.failed"), true));
+    } catch (Exception e) {
+      // 26.11.06：系统异常不得包装成 JSON-RPC 成功——否则只判 error 字段的客户端会把失败当成功；
+      // 且不得回显 e.getMessage()（可能含 SQL/路径/堆栈）。改用标准 error 响应 + 固定文案。
+      log.error("[MCP-Server] 工具执行异常: toolName={}, err={}", toolName, e.getMessage(), e);
+      return errorResponse(id, McpJsonRpcMessage.ERROR_INTERNAL,
+          i18nMessages.resolve("agent.tool.system.error"));
     }
   }
 

@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.njydsz.common.core.response.YdszResponse;
+import com.njydsz.common.exception.custom.BusinessException;
 import com.njydsz.common.json.YdszJson;
 import com.njydsz.common.locales.util.I18n;
 import com.njydsz.userinfo.domain.enums.UserInfoExceptionCode;
@@ -97,9 +98,16 @@ public class ApiKeyAuthFilter extends OncePerRequestFilter {
         try {
           ApiKeyVO apiKey = apiKeyService.validateKey(token);
           request.setAttribute(API_KEY_ATTRIBUTE, apiKey);
+        } catch (BusinessException e) {
+          // 鉴权类失败（无效 / 已禁用 / 已过期）：回 401，使用固定文案，不回显内部细节
+          log.warn("API Key 认证失败: {}", e.getMessage());
+          writeUnauthorizedResponse(response);
+          return;
         } catch (Exception e) {
-          log.warn(I18n.message("userinfo.API.Key.认证失败", new Object[]{e.getMessage()}));
-          writeUnauthorizedResponse(response, e.getMessage());
+          // 基础设施故障（Redis / DB 不可用等）不得报为认证失败：
+          // 否则会掩盖根因并把内部异常消息泄露给客户端。回 503，交运维告警。
+          log.error("API Key 校验服务异常，暂无法完成认证", e);
+          writeServiceUnavailableResponse(response);
           return;
         }
       }
@@ -114,12 +122,38 @@ public class ApiKeyAuthFilter extends OncePerRequestFilter {
     return EXCLUDE_PATHS.stream().anyMatch(path::startsWith);
   }
 
-  private void writeUnauthorizedResponse(HttpServletResponse response, String message) throws IOException {
+  /**
+   * 写入 401 响应（API Key 鉴权失败）。
+   *
+   * <p>26.11.06 安全修正：不再回显底层异常消息（{@code e.getMessage()} 可能含 SQL、
+   * Redis key、堆栈片段等内部信息），统一使用 i18n 固定文案。
+   *
+   * @param response HTTP 响应
+   * @throws IOException 写响应失败
+   */
+  private void writeUnauthorizedResponse(HttpServletResponse response) throws IOException {
     response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
     response.setContentType("application/json;charset=UTF-8");
-    YdszResponse<Void> errorResponse = YdszResponse.error(
-        UserInfoExceptionCode.API_KEY_INVALID.getCode(),
-        message != null ? message : "API Key 认证失败");
+    YdszResponse<Void> errorResponse =
+        YdszResponse.error(
+            UserInfoExceptionCode.API_KEY_INVALID.getCode(),
+            I18n.message("userinfo.apikey.invalid"));
+    response.getWriter().write(YdszJson.toJson(errorResponse));
+  }
+
+  /**
+   * 写入 503 响应（认证依赖的基础设施故障）。
+   *
+   * @param response HTTP 响应
+   * @throws IOException 写响应失败
+   */
+  private void writeServiceUnavailableResponse(HttpServletResponse response) throws IOException {
+    response.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
+    response.setContentType("application/json;charset=UTF-8");
+    YdszResponse<Void> errorResponse =
+        YdszResponse.error(
+            UserInfoExceptionCode.API_KEY_INVALID.getCode(),
+            I18n.message("userinfo.apikey.service.unavailable"));
     response.getWriter().write(YdszJson.toJson(errorResponse));
   }
 }

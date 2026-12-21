@@ -1,6 +1,5 @@
 package com.njydsz.literule.server.replay;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -23,7 +22,6 @@ import com.njydsz.literule.domain.enums.RuleSeverity;
 import com.njydsz.literule.domain.expression.ExpressionEngine;
 import com.njydsz.literule.domain.repository.RuleVersionRepository;
 import com.njydsz.literule.domain.vo.RuleContextVO;
-import com.njydsz.literule.domain.vo.RuleDefinitionVO;
 import com.njydsz.literule.domain.vo.RuleExecutionTraceVO;
 import com.njydsz.literule.domain.vo.RuleResultVO;
 import com.njydsz.literule.server.config.RuleAdminService;
@@ -280,46 +278,19 @@ public class ExecutionReplayService {
       return ReplayResult.error(traceId, I18n.message("literule.error.replay.snapshot.empty"));
     }
 
-    // 加载指定版本的规则定义
-    Optional<RuleDefinitionVO> versionOpt = versionRepository.rollback(ruleCode, version, "REPLAY");
+    // 加载指定版本的规则定义（只读）
+    //
+    // 26.11.06 修复：历史实现误用 versionRepository.rollback(...)，该方法是**写操作**
+    // （插入回滚前快照 + 更新主表 + 记录版本历史），导致「回放」这一只读语义的接口
+    // 实际变更了生产规则且多写非原子（类上无 @Transactional）。现改用只读的
+    // findVersionDefinition(...)，直接返回反序列化后的 DTO，同时去掉原先 VO→DTO 的冗余手工拷贝。
+    Optional<RuleDefinitionDTO> versionOpt =
+        versionRepository.findVersionDefinition(ruleCode, version);
     if (versionOpt.isEmpty()) {
-      return ReplayResult.error(traceId, I18n.message("literule.error.replay.rule.not.found") + ruleCode + " 的版本 " + version);
+      return ReplayResult.error(
+          traceId, I18n.message("literule.error.replay.rule.not.found") + ruleCode + " 的版本 " + version);
     }
-
-    // 将 VO 转换回 RuleDefinitionDTO 用于评估
-    RuleDefinitionVO versionVO = versionOpt.get();
-    RuleDefinitionDTO versionDef = new RuleDefinitionDTO();
-    versionDef.setCode(versionVO.getRuleCode());
-    versionDef.setName(versionVO.getRuleName());
-    versionDef.setConditionExpression(versionVO.getConditionExpression());
-    versionDef.setSeverityExpression(versionVO.getSeverityExpression());
-    versionDef.setDefaultSeverity(RuleSeverity.fromCode(versionVO.getDefaultSeverity()));
-    versionDef.setTitleTemplate(versionVO.getTitleTemplate());
-    versionDef.setDescriptionTemplate(versionVO.getDescriptionTemplate());
-    versionDef.setPriority(versionVO.getPriority());
-    versionDef.setEnabled(versionVO.getIsEnabled());
-    versionDef.setScope(versionVO.getScope());
-    versionDef.setMutexGroup(versionVO.getMutexGroup());
-    versionDef.setDrilldownAvailable(versionVO.getIsDrilldownAvailable());
-    versionDef.setVersion(versionVO.getVersion());
-    versionDef.setStatus(versionVO.getStatus());
-    versionDef.setEffectiveFrom(versionVO.getEffectiveFrom());
-    versionDef.setEffectiveTo(versionVO.getEffectiveTo());
-    versionDef.setCategory(versionVO.getCategory());
-    versionDef.setCategoryPath(versionVO.getCategoryPath());
-    versionDef.setOwner(versionVO.getOwner());
-    versionDef.setDescription(versionVO.getDescription());
-    versionDef.setReviewedBy(versionVO.getReviewedBy());
-    versionDef.setReviewedAt(versionVO.getReviewedAt());
-    versionDef.setReviewComment(versionVO.getReviewComment());
-    versionDef.setCanaryRatio(versionVO.getCanaryRatio() != null ? BigDecimal.valueOf(versionVO.getCanaryRatio()) : null);
-    versionDef.setCanaryConditions(
-        versionVO.getCanaryConditions() == null || versionVO.getCanaryConditions().isEmpty()
-            ? Collections.emptyList()
-            : List.of(versionVO.getCanaryConditions()));
-    versionDef.setCanaryConditionExpression(versionVO.getCanaryConditionExpression());
-    versionDef.setCanarySeverityExpression(versionVO.getCanarySeverityExpression());
-
+    RuleDefinitionDTO versionDef = versionOpt.get();
     // 用目标版本重新评估
     ExpressionRule versionRule = new ExpressionRule(versionDef, evaluator);
     RuleContextVO context = RuleContextVO.of(facts, "REPLAY", "MANUAL");

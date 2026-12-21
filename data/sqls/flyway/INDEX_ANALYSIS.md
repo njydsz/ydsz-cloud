@@ -340,15 +340,15 @@
 | ydsz_rule_def | category | 按分类查询规则 | idx_rule_def_category | `idx_ydsz_rule_def_category` | P2 | ✅ V26.11.03 |
 | ydsz_comm_outbox | event_type | 事件类型筛选 | idx_comm_outbox_event_type | `idx_ydsz_comm_outbox_event_type` | P2 | ✅ V26.11.03 |
 | ydsz_comm_audit_log | cost_time | 慢请求筛选 | idx_comm_audit_log_cost_time | `idx_ydsz_comm_audit_log_cost_time` | P2 | ✅ V26.11.03 |
-| ydsz_agt_async_task | worker_id | Worker 节点维度任务监控 | idx_agt_async_task_worker_id | — | P2 | ⏳ 待排期 |
+| ydsz_agt_async_task | worker_id | Worker 节点维度任务监控 | idx_agt_async_task_worker_id | `idx_agt_async_task_worker_id` | P2 | ✅ V26.11.06 |
 | ydsz_agt_trace_step | session_id | 会话完整调用链 | — | — | — | ✅ 已在 V26.10.10 补建 |
-| ydsz_agt_document_chunk | document_id, chunk_index | 按文档+分块序号排序 | idx_chunk_doc_chunk_idx | — | P2 | ⏳ 待排期 |
-| ydsz_file_file_node | updated_at | 最近修改排序 | idx_filenode_updated_at | — | P2 | ⏳ 待排期 |
-| ydsz_job_main | dag_id | DAG 任务关联查询 | idx_job_main_dag_id | — | P2 | ⏳ 待排期 |
-| ydsz_job_task | task_type | 任务类型筛选 | idx_job_task_type | — | P2 | ⏳ 待排期 |
-| ydsz_sys_dict_item | tenant_id | 租户级字典查询 | idx_dict_item_tenant | — | P2 | ⏳ 待排期 |
+| ydsz_agt_document_chunk | document_id, chunk_index | 按文档+分块序号排序 | idx_chunk_doc_chunk_idx | `idx_chunk_doc_chunk_idx` | P2 | ✅ V26.11.06 |
+| ydsz_file_file_node | updated_at | 最近修改排序 | idx_filenode_updated_at | `idx_filenode_updated_at` | P2 | ✅ V26.11.06 |
+| ydsz_job_main | dag_id | DAG 任务关联查询 | idx_job_main_dag_id | — | P2 | ⛔ 不创建（该表无 dag_id 列，见下方修正说明） |
+| ydsz_job_task | task_type | 任务类型筛选 | idx_job_task_type | `idx_job_task_type` | P2 | ✅ V26.11.06 |
+| ydsz_sys_dict_item | tenant_id | 租户级字典查询 | idx_dict_item_tenant | `idx_dict_item_tenant` (tenant_id, is_deleted) | P2 | ✅ V26.11.06 |
 | ydsz_agt_chat_message | session_id | 消息历史查询 | idx_chat_msg_session | — | — | ✅ 已在 V26.10.10 补建 |
-| ydsz_flow_join_token | created_at | 过期令牌清理 | idx_join_token_created_at | — | P2 | ⏳ 待排期 |
+| ydsz_flow_join_token | created_at | 过期令牌清理 | idx_join_token_created_at | `idx_join_token_created_at` | P2 | ✅ V26.11.06 |
 
 ### 落地时的列名修正说明（2026-11-03）
 

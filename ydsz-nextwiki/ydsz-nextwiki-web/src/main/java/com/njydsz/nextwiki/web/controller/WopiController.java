@@ -250,13 +250,23 @@ public class WopiController {
         fallbackSupport.orNull(
             () -> {
               String storageKey = node.getStorageKey();
-              MultipartFile multipartFile =
-                  FileOps.toMultipartFile(
-                      writeTempFile(content), node.getName(), node.getMimeType());
-              storage.upload(null, storageKey, multipartFile);
+              // 26.11.06：临时文件必须在上传后删除——历史实现把 Path 直接传给
+              // FileOps.toMultipartFile 且全程无 deleteIfExists，每次 PutFile 泄漏一个临时文件。
+              Path tempFile = writeTempFile(content);
+              try {
+                MultipartFile multipartFile =
+                    FileOps.toMultipartFile(tempFile, node.getName(), node.getMimeType());
+                storage.upload(null, storageKey, multipartFile);
 
-              // 委托 WopiFileService 更新文件元数据（含事务）
-              wopiFileService.updateFileMeta(fileId, userId, content.length);
+                // 委托 WopiFileService 更新文件元数据（含事务）
+                wopiFileService.updateFileMeta(fileId, userId, content.length);
+              } finally {
+                try {
+                  Files.deleteIfExists(tempFile);
+                } catch (IOException e) {
+                  log.warn("[WopiController] 临时文件删除失败: path={}", tempFile, e);
+                }
+              }
 
               log.info("[WopiController] PutFile 成功: fileId={}, size={}", fileId, content.length);
               return WopiPutFileResponse.ok();

@@ -95,8 +95,9 @@ public class HttpAgentServiceClient implements AgentServiceClient {
       throw e;
     } catch (Exception e) {
       log.error("[Workflow-Agent] Agent 调用异常: agentCode={}, error={}", agentCode, e.getMessage(), e);
-      throw new WorkflowException(WorkflowExceptionCode.AI_AGENT_EXECUTION_ERROR,
-          I18n.message("workflow.agent.invocation_failed", new Object[]{e.getMessage()}));
+      // 26.11.06：传入 cause，保留底层堆栈（历史实现走 (code, message) 构造器只 setMessage，
+      // 丢失 cause，线上排障时无法定位根因）。消息由异常码对应的 i18n key 统一提供（EXCEPT-002）。
+      throw new WorkflowException(WorkflowExceptionCode.AI_AGENT_EXECUTION_ERROR, e);
     }
   }
 
