@@ -7,7 +7,6 @@ import java.util.Map;
 import java.util.Optional;
 
 import com.njydsz.workflow.domain.dto.FlowRunTaskDTO;
-import com.njydsz.workflow.domain.query.FlowTaskQuery;
 import com.njydsz.workflow.domain.vo.FlowRunTaskVO;
 
 /**
@@ -154,20 +153,6 @@ public interface FlowRunTaskRepository {
    * @return 运行时任务 VO 列表
    */
   List<FlowRunTaskVO> findTodoByAssignee(String userId, String tenantId, int limit);
-
-  /**
-   * 根据复杂条件查询运行时任务列表。
-   *
-   * <p>支持多条件组合过滤：流程编码、实例 ID、节点编码、办理人、任务状态、业务类型、
-   * 优先级、创建时间范围、截止时间范围等。所有条件均为可选，为空时忽略。
-   *
-   * <p><b>命名合规说明（26.10.01 DDD 分层规范）：</b>查询参数使用 {@link FlowTaskQuery}（query/ 包），
-   * 符合 §34.2.1 表格规定（query/ 查询请求参数 以 Query 结尾）。
-   *
-   * @param query 查询条件
-   * @return 运行时任务 VO 列表
-   */
-  List<FlowRunTaskVO> findByCondition(FlowTaskQuery query);
 
   /**
    * 根据条件批量更新任务状态。

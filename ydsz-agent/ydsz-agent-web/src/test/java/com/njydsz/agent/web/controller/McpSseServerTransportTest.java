@@ -318,8 +318,8 @@ class McpSseServerTransportTest extends BaseControllerMockTest {
     }
 
     @Test
-    @DisplayName("工具执行抛异常时应返回 isError=true 的 MCP 结果（HTTP 仍 200）")
-    void should_return_is_error_result_when_tool_fails() throws Exception {
+    @DisplayName("工具执行抛系统异常时应返回 JSON-RPC error（-32603），不包装成 result 成功")
+    void should_return_json_rpc_error_when_tool_raises_system_exception() throws Exception {
       when(agentFacade.chat(any(), anyString(), any()))
           .thenThrow(new IllegalStateException("LLM unavailable"));
 
@@ -328,9 +328,8 @@ class McpSseServerTransportTest extends BaseControllerMockTest {
               .content("{\"jsonrpc\":\"2.0\",\"id\":15,\"method\":\"tools/call\","
                   + "\"params\":{\"name\":\"chat\",\"arguments\":{\"message\":\"hi\"}}}"))
           .andExpect(status().isOk())
-          .andExpect(jsonPath("$.result.isError").value(true))
-          .andExpect(jsonPath("$.result.content[0].text").exists())
-          .andExpect(jsonPath("$.error").doesNotExist());
+          .andExpect(jsonPath("$.error.code").value(McpJsonRpcMessage.ERROR_INTERNAL))
+          .andExpect(jsonPath("$.result").doesNotExist());
     }
 
     @Test

@@ -116,7 +116,8 @@ public class OAuth2ApplicationController {
       // 忽略无效的状态值
       statusEnum = fallbackSupport.orNull(
           () -> OAuth2Application.ApplicationStatus.valueOf(status.toUpperCase()),
-          I18n.message("userinfo.OAuth2.忽略无效的应用状态值.status=", new Object[]{status}));
+          I18n.message(
+              "userinfo.OAuth2.忽略无效的应用状态值.status=", new Object[]{status}));
     }
     return YdszResponse.success(applicationService.page(statusEnum, keyword, pageNum, pageSize));
   }
@@ -162,7 +163,8 @@ public class OAuth2ApplicationController {
       // 忽略无效的状态值
       statusEnum = fallbackSupport.orNull(
           () -> OAuth2Application.ApplicationStatus.valueOf(dto.status().toUpperCase()),
-          I18n.message("userinfo.OAuth2.忽略无效的应用状态值.status=", new Object[]{dto.status()}));
+          I18n.message(
+              "userinfo.OAuth2.忽略无效的应用状态值.status=", new Object[]{dto.status()}));
     }
     return YdszResponse.success(applicationService.updateApplication(
         new OAuth2ApplicationCommand(

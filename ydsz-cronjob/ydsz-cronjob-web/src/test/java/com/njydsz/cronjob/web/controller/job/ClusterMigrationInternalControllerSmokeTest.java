@@ -5,6 +5,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Spy;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.MediaType;
 import org.springframework.mock.env.MockEnvironment;
@@ -12,6 +15,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.njydsz.common.exception.handler.MvcExceptionHandler;
 import com.njydsz.common.test.BaseControllerMockTest;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.cronjob.domain.dto.post.JobPostDTO;
 import com.njydsz.cronjob.domain.vo.JobVO;
 import com.njydsz.cronjob.server.service.job.JobService;
@@ -41,11 +45,12 @@ class ClusterMigrationInternalControllerSmokeTest extends BaseControllerMockTest
   private MockMvc mockMvc;
   private MockMvc adviceMockMvc;
 
-  @org.mockito.Mock
-  private JobService jobService;
+  @Mock private JobService jobService;
 
-  @org.mockito.InjectMocks
-  private ClusterMigrationInternalController controller;
+  /** 使用真实降级支持，保证「异常被 orNull 吞掉后转 SysException」的生产语义被覆盖 */
+  @Spy private final ControllerFallbackSupport fallbackSupport = new ControllerFallbackSupport();
+
+  @InjectMocks private ClusterMigrationInternalController controller;
 
   @BeforeEach
   void setUp() {

@@ -8,10 +8,12 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.njydsz.common.test.BaseControllerMockTest;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.workflow.domain.vo.FlowAnalyticsOverviewVO;
 import com.njydsz.workflow.server.service.FlowAnalyticsService;
 import com.njydsz.workflow.server.service.FlowHistoryArchiveService;
@@ -48,6 +50,8 @@ class FlowAnalyticsControllerSmokeTest extends BaseControllerMockTest {
 
   @Mock
   private FlowI18nService i18nService;
+
+  @Spy private final ControllerFallbackSupport fallbackSupport = new ControllerFallbackSupport();
 
   @InjectMocks
   private FlowAnalyticsController controller;

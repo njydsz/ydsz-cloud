@@ -551,6 +551,7 @@ public class FlowAdvancedController {
       type = AuditType.OPERATION,
       action = AuditAction.GRANT,
       content = "'autoForward'")
+  @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_TASK_OPERATE)
     @Operation(summary = "按代理授权规则自动转发已有待办")
   @ApiResponses({
       @ApiResponse(responseCode = "200", description = "成功"),
@@ -580,6 +581,7 @@ public class FlowAdvancedController {
       type = AuditType.OPERATION,
       action = AuditAction.GRANT,
       content = "'manualForward'")
+  @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_TASK_OPERATE)
   @Operation(summary = "手动触发离线转发")
   @ApiResponses({
       @ApiResponse(responseCode = "200", description = "成功"),

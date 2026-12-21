@@ -402,7 +402,8 @@ public class UserAccountController {
       throw new BusinessException(UserInfoExceptionCode.IMPORT_FILE_EMPTY);
     }
     InputStream inputStream =
-        fallbackSupport.orNull(file::getInputStream, I18n.message("userinfo.导入用户文件读取失败"));
+        fallbackSupport.orNull(file::getInputStream, I18n.message(
+            "userinfo.导入用户文件读取失败"));
     if (inputStream == null) {
       throw new BusinessException(UserInfoExceptionCode.IMPORT_READ_FAILED);
     }

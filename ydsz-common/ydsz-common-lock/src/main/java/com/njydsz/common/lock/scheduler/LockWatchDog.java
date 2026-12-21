@@ -361,6 +361,7 @@ public class LockWatchDog {
    * 周期扫描活跃续期任务，检测锁泄漏
    *
    * <p>当某把锁的续期次数超过最大续期限制的 80% 时，记录 WARN 日志； 达到最大续期限制时，记录 ERROR 日志。
+   * <p><b>YDIZ-CONC-006 豁免说明</b>：节点本地探针：仅扫描本节点续期任务表，结果用于本节点告警
    */
   @Scheduled(fixedDelay = LEAK_DETECT_INTERVAL_MS, initialDelay = LEAK_DETECT_INTERVAL_MS)
   public void detectLockLeak() {

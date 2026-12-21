@@ -1,7 +1,10 @@
 package com.njydsz.system.web.controller;
 
 import java.lang.reflect.Method;
+import java.util.stream.Collectors;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Validator;
 import org.aopalliance.intercept.MethodInterceptor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -22,6 +25,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import org.springframework.validation.beanvalidation.MethodValidationAdapter;
+import org.springframework.validation.method.MethodValidationException;
 import org.springframework.validation.method.MethodValidationResult;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -35,8 +39,11 @@ import com.njydsz.common.exception.handler.ValidationExceptionHandler;
 import com.njydsz.common.file.storage.IFileStorageProvider;
 import com.njydsz.common.test.BaseControllerMockTest;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -87,7 +94,7 @@ class FileMultipartControllerTest extends BaseControllerMockTest {
   private static MockMvc buildMethodValidationMockMvc(
       FileMultipartController target, LocalValidatorFactoryBean validator) {
     MethodValidationAdapter adapter =
-        new MethodValidationAdapter((jakarta.validation.Validator) validator);
+        new MethodValidationAdapter((Validator) validator);
     Advisor validationAdvisor =
         new DefaultPointcutAdvisor(
             new StaticMethodMatcherPointcut() {
@@ -112,7 +119,7 @@ class FileMultipartControllerTest extends BaseControllerMockTest {
                           adapter.determineValidationGroups(
                               invocation.getThis(), invocation.getMethod()));
                   if (result.hasErrors()) {
-                    throw new org.springframework.validation.method.MethodValidationException(result);
+                    throw new MethodValidationException(result);
                   }
                   return invocation.proceed();
                 });
@@ -166,15 +173,15 @@ class FileMultipartControllerTest extends BaseControllerMockTest {
   @RestControllerAdvice
   private static class MethodValidationAdvice {
 
-    @ExceptionHandler(org.springframework.validation.method.MethodValidationException.class)
+    @ExceptionHandler(MethodValidationException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public YdszResponse<?> handleMethodValidation(
-        org.springframework.validation.method.MethodValidationException e,
-        jakarta.servlet.http.HttpServletRequest request) {
+        MethodValidationException e,
+        HttpServletRequest request) {
       String message =
           e.getAllErrors().stream()
               .map(resolvable -> resolvable.getDefaultMessage())
-              .collect(java.util.stream.Collectors.joining(", "));
+              .collect(Collectors.joining(", "));
       return YdszResponse.error(CoreExceptionCode.ILLEGAL_ARGUMENT.getCode(), message);
     }
   }
@@ -354,8 +361,7 @@ class FileMultipartControllerTest extends BaseControllerMockTest {
                 .header(AuthHeaderConstants.X_USER_ID, "user-1"))
         .andExpect(status().isInternalServerError());
 
-    verify(fileStorageProvider, org.mockito.Mockito.never())
-        .uploadPart(isNull(), org.mockito.ArgumentMatchers.anyString(), eq("missing"), eq(1),
-            org.mockito.ArgumentMatchers.any());
+    verify(fileStorageProvider, never())
+        .uploadPart(isNull(), anyString(), eq("missing"), eq(1), any());
   }
 }

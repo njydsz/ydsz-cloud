@@ -146,6 +146,7 @@ public class RuleDecisionTableController {
       action = AuditAction.CREATE,
       content = "'saveDecisionTable'")
   @RateLimit(resource = "literule.rule_decision_table.saveDecisionTable", threshold = 50)
+  @AuthApiPermission(apiCodes = "execution:rule:save")
   @Operation(summary = "保存决策表（新增或更新）")
   @ApiResponses({
       @ApiResponse(responseCode = "200", description = "成功"),
@@ -201,6 +202,7 @@ public class RuleDecisionTableController {
       action = AuditAction.CREATE,
       content = "'postmapping'")
   @RateLimit(resource = "literule.rule_decision_table.evaluateDecisionTable", threshold = 50)
+  @AuthApiPermission(apiCodes = "execution:rule:view")
   @Operation(summary = "评估决策表")
   @ApiResponses({
       @ApiResponse(responseCode = "200", description = "成功"),

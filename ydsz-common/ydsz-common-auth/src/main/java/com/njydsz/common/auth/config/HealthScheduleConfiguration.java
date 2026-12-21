@@ -56,6 +56,7 @@ public class HealthScheduleConfiguration {
    * 定时健康检查 Redis 连通性。
    *
    * <p>每分钟检查一次 Redis 连通状态，Redis 不可用时自动降级， 并通知 RbacPermissionEvaluator 切换降级策略（ALLOW/DENY）。
+   * <p><b>YDIZ-CONC-006 豁免说明</b>：节点本地探针：Redis 连通性仅用于本节点 RBAC 降级决策，加锁会破坏局部可用性
    */
   @Scheduled(fixedRateString = "${ydsz.auth.health-check-interval:60000}")
   public void checkRedisHealth() {

@@ -21,6 +21,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.njydsz.common.auth.context.AuthContextUtils;
 import com.njydsz.common.auth.model.LoginUser;
+import com.njydsz.common.auth.model.UserInfo;
 import com.njydsz.common.auth.token.TokenService;
 import com.njydsz.common.core.context.RequestContext;
 import com.njydsz.common.exception.handler.MvcExceptionHandler;
@@ -142,9 +143,9 @@ class WebAuthnControllerTest extends BaseControllerMockTest {
   }
 
   private void givenTokenPair() {
-    when(tokenService.issueAccessToken(any(com.njydsz.common.auth.model.UserInfo.class)))
+    when(tokenService.issueAccessToken(any(UserInfo.class)))
         .thenReturn("access-token");
-    when(tokenService.issueRefreshToken(any(com.njydsz.common.auth.model.UserInfo.class)))
+    when(tokenService.issueRefreshToken(any(UserInfo.class)))
         .thenReturn("refresh-token");
   }
 

@@ -72,7 +72,7 @@ class McpJsonRpcMessageTest {
     assertThat(McpJsonRpcMessage.ERROR_INVALID_PARAMS).isEqualTo(-32602);
     assertThat(McpJsonRpcMessage.ERROR_INTERNAL).isEqualTo(-32603);
     assertThat(McpJsonRpcMessage.JSONRPC_VERSION)
-        .isEqualTo(com.njydsz.agent.domain.mcp.McpJsonRpcMessage.JSONRPC_VERSION);
+        .isEqualTo(McpJsonRpcMessage.JSONRPC_VERSION);
   }
 
   @Test

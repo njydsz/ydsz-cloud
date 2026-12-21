@@ -15,6 +15,7 @@ import com.njydsz.agent.server.chat.AgentRequestGuard;
 import com.njydsz.agent.web.controller.AgentController;
 import com.njydsz.common.json.spring.JsonHttpMessageConverter;
 import com.njydsz.common.socket.push.SsePushChannelFactory;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.nullable;
@@ -67,7 +68,10 @@ public abstract class BaseContractTest {
 
     AgentController controller =
         new AgentController(
-            mock(SsePushChannelFactory.class), agentFacade, guardProvider(mock(AgentRequestGuard.class)));
+            mock(SsePushChannelFactory.class),
+            agentFacade,
+            guardProvider(mock(AgentRequestGuard.class)),
+            new ControllerFallbackSupport());
 
     MockMvc mockMvc =
         MockMvcBuilders.standaloneSetup(controller)

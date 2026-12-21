@@ -9,10 +9,12 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.njydsz.common.test.BaseControllerMockTest;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.cronjob.domain.service.JobDiagnosisService;
 import com.njydsz.cronjob.server.config.CronjobProperties;
 import com.njydsz.cronjob.server.config.ExecutorConfig;
@@ -48,6 +50,8 @@ class JobDiagnosisControllerSmokeTest extends BaseControllerMockTest {
 
   @Mock
   private ObjectProvider<RunningTaskCounter> runningTaskCounterProvider;
+
+  @Spy private final ControllerFallbackSupport fallbackSupport = new ControllerFallbackSupport();
 
   @InjectMocks
   private JobDiagnosisController controller;

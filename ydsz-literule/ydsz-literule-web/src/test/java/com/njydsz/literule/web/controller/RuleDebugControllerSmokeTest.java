@@ -6,11 +6,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.njydsz.common.test.BaseControllerMockTest;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.literule.server.debug.RuleDebugger;
 
 import static org.mockito.Mockito.when;
@@ -30,7 +32,7 @@ class RuleDebugControllerSmokeTest extends BaseControllerMockTest {
 
   private MockMvc mockMvc;
 
-  @org.mockito.Mock
+  @Mock
   private RuleDebugger ruleDebugger;
 
   private RuleDebugController controller;
@@ -39,7 +41,7 @@ class RuleDebugControllerSmokeTest extends BaseControllerMockTest {
   void setUp() {
     ObjectProvider<RuleDebugger> debuggerProvider = Mockito.mock(ObjectProvider.class);
     Mockito.when(debuggerProvider.getIfAvailable()).thenReturn(ruleDebugger);
-    controller = new RuleDebugController(debuggerProvider);
+    controller = new RuleDebugController(debuggerProvider, new ControllerFallbackSupport());
     mockMvc = standaloneSetup(controller);
   }
 

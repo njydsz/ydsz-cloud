@@ -72,4 +72,14 @@ public final class GatewayConstants {
 
   /** 设备类型透传给下游的内部头 */
   public static final String HEADER_X_DEVICE_TYPE = "X-User-Device-Type";
+
+  /**
+   * 内部调用标记请求头（委托 {@link HeaderConstants#X_INTERNAL_CALL}）。
+   *
+   * <p>必须纳入 {@link PathGuard#internalHeaders()} 剥离集合： 否则外部客户端可自带该头绕过下游
+   * {@code @RequireInternal} 校验。
+   *
+   * @since 26.11.07
+   */
+  public static final String HEADER_INTERNAL_CALL = HeaderConstants.X_INTERNAL_CALL;
 }

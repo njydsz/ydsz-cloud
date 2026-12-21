@@ -89,6 +89,7 @@ public class SlowTaskDetector {
    * 定时扫描慢任务日志（默认 30s 一次）。
    *
    * <p>使用 {@code fixedDelayString} 而非 {@code fixedRateString}， 避免上次扫描耗时较长时任务堆积。
+   * <p><b>YDIZ-CONC-006 豁免说明</b>：由 Leader 选举保证单点：方法体内 isLeader 守卫，非 Leader 直接返回
    */
   @Scheduled(fixedDelayString = "${ydsz.cronjob.slow-task-detector.interval-ms:30000}")
   public void scan() {

@@ -278,6 +278,7 @@ public class RuleAdminController {
    */
     @AuthApiPermission(apiCodes = PermissionCodes.LITERULE_RULE_VIEW)
   @GetMapping("/{ruleCode}/version-diff")
+  @Operation(summary = "查询规则版本差异", description = "对比指定规则两个版本之间的定义差异")
   public YdszResponse<RuleVersionDiffVO> versionDiff(
       @PathVariable String ruleCode, @RequestParam int oldVersion, @RequestParam int newVersion) {
     // P0-X3：使用按需查询 Repository，避免加载所有版本到内存
@@ -317,6 +318,7 @@ public class RuleAdminController {
   @RateLimit(resource = "literule.rule_admin.rollback", threshold = 50)
     @AuthApiPermission(apiCodes = PermissionCodes.LITERULE_RULE_EDIT)
   @PostMapping("/{ruleCode}/rollback")
+  @Operation(summary = "回滚规则版本", description = "将规则回滚到指定的历史版本")
   public YdszResponse<RuleDefinitionVO> rollback(
       @PathVariable String ruleCode,
       @RequestParam int version,
@@ -347,6 +349,7 @@ public class RuleAdminController {
   @RateLimit(resource = "literule.rule_admin.dryRun", threshold = 50)
     @AuthApiPermission(apiCodes = PermissionCodes.LITERULE_RULE_EDIT)
   @PostMapping("/dry-run")
+  @Operation(summary = "规则试跑（Dry-run）", description = "以干跑模式评估规则，只计算不产生副作用")
   public YdszResponse<List<RuleResultVO>> dryRun(
       @RequestParam(required = false) String ruleCode, @RequestBody Map<String, Object> facts) {
     return YdszResponse.success(
@@ -363,6 +366,7 @@ public class RuleAdminController {
    */
     @AuthApiPermission(apiCodes = PermissionCodes.LITERULE_RULE_VIEW)
   @GetMapping("/validate")
+  @Operation(summary = "校验规则定义", description = "校验规则条件表达式与元数据的合法性")
   public YdszResponse<Boolean> validate(@RequestParam String expression) {
     return YdszResponse.success(ruleAdminService.validateExpression(expression));
   }
@@ -446,6 +450,7 @@ public class RuleAdminController {
   @RateLimit(resource = "literule.rule_admin.traceExpression", threshold = 50)
     @AuthApiPermission(apiCodes = PermissionCodes.LITERULE_RULE_EDIT)
   @PostMapping("/expr-trace")
+  @Operation(summary = "表达式执行轨迹", description = "返回规则表达式的逐步求值轨迹，用于排查")
   public YdszResponse<ExpressionEngine.TraceResult> traceExpression(
       @RequestBody Map<String, Object> request) {
     String expression = (String) request.get("expression");
@@ -474,6 +479,7 @@ public class RuleAdminController {
   @RateLimit(resource = "literule.rule_admin.validateExpression", threshold = 50)
     @AuthApiPermission(apiCodes = PermissionCodes.LITERULE_RULE_VIEW)
   @PostMapping("/validate-expression")
+  @Operation(summary = "校验表达式语法", description = "单独校验规则表达式字符串的语法与引用完整性")
   public YdszResponse<ExpressionValidationResultVO> validateExpression(
       @Valid @RequestBody ExpressionValidateDTO dto) {
     String expression = dto.getExpression();
@@ -509,6 +515,7 @@ public class RuleAdminController {
   @RateLimit(resource = "literule.rule_admin.validateBatch", threshold = 50)
     @AuthApiPermission(apiCodes = PermissionCodes.LITERULE_RULE_VIEW)
   @PostMapping("/validate-batch")
+  @Operation(summary = "批量校验规则", description = "一次性校验多条规则定义并返回逐条结果")
   public YdszResponse<Map<String, ExpressionValidationResult>> validateBatch(
       @RequestBody Map<String, String> request) {
     return YdszResponse.success(expressionValidationService.validateBatch(request));
@@ -531,6 +538,7 @@ public class RuleAdminController {
   @RateLimit(resource = "literule.rule_admin.abTest", threshold = 50)
     @AuthApiPermission(apiCodes = PermissionCodes.LITERULE_RULE_EDIT)
   @PostMapping("/{ruleCode}/ab-test")
+  @Operation(summary = "规则 AB 测试", description = "对同一输入并行执行 A/B 两套规则并对比结果")
   public YdszResponse<ABTestService.ABTestReport> abTest(
       @PathVariable String ruleCode, @Valid @RequestBody RuleABTestDTO dto) {
     RuleDefinitionDTO currentDef = ruleAdminService.getByCode(ruleCode);
@@ -552,6 +560,7 @@ public class RuleAdminController {
    */
     @AuthApiPermission(apiCodes = PermissionCodes.LITERULE_RULE_VIEW)
   @GetMapping("/stats")
+  @Operation(summary = "规则引擎统计", description = "返回规则数量、启用率、执行次数等统计数据")
   public YdszResponse<RuleEngineStatsVO> stats() {
     return YdszResponse.success(literuleWebConverter.entityToVO(ruleEngine.getStats()));
   }

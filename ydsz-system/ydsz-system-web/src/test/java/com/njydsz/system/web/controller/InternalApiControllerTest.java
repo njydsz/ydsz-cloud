@@ -9,12 +9,13 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.support.StaticMessageSource;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.mock.env.MockEnvironment;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
-import org.springframework.web.bind.annotation.RequestMethod;
 
 import com.njydsz.common.exception.handler.MvcExceptionHandler;
 import com.njydsz.common.test.BaseControllerMockTest;
@@ -205,8 +206,7 @@ class InternalApiControllerTest extends BaseControllerMockTest {
   void should_reject_unsupported_method() throws Exception {
     mockMvc
         .perform(
-            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
-                    "/internal/config/get")
+            MockMvcRequestBuilders.get("/internal/config/get")
                 .contentType(MediaType.APPLICATION_JSON))
         .andExpect(status().isMethodNotAllowed());
   }
@@ -230,8 +230,7 @@ class InternalApiControllerTest extends BaseControllerMockTest {
   void should_reject_request_method_without_service_call() throws Exception {
     mockMvc
         .perform(
-            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request(
-                    org.springframework.http.HttpMethod.PATCH, "/internal/dict/list")
+            MockMvcRequestBuilders.request(HttpMethod.PATCH, "/internal/dict/list")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"typeCode\":\"status\"}"))
         .andExpect(status().isMethodNotAllowed());

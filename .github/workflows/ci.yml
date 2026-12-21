@@ -211,6 +211,16 @@ jobs:
           python3 data/scripts/check-api-permission-coverage.py --self-test
           python3 data/scripts/check-api-permission-coverage.py
 
+      # Step 3m: YDIZ-CONC-006 门禁（@Scheduled 必须集群单点执行）
+      # 此前该规则只存在于规范文本，无任何脚本/CI 拦截；裸任务多节点重复执行无人拦。
+      # 2026-12-21 已对全仓 66 处 @Scheduled 逐一核验：业务模块用 @DistributedScheduled，
+      # common-* 与 cronjob-server 的 27 处按豁免条款补写 Javadoc 说明。本步骤防回归。
+      - name: 定时任务集群单点执行门禁
+        working-directory: ydsz-cloud
+        run: |
+          python3 data/scripts/check-distributed-scheduled.py --self-test
+          python3 data/scripts/check-distributed-scheduled.py
+
       # Step 4: Checkstyle 增量红线 + 存量棘轮（B1-2）
       # 原步骤 `mvn checkstyle:check -B` 断言"全仓 0 违规"，实测存量 4155 条 error → 该步恒红，
       # 把后面的 mvn verify（单测 + 覆盖率）整段遮断，等于全仓从未有过任何静态检查。

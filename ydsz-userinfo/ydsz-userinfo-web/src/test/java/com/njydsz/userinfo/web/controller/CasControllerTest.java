@@ -2,6 +2,8 @@ package com.njydsz.userinfo.web.controller;
 
 import java.time.Duration;
 
+import jakarta.servlet.http.Cookie;
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -12,6 +14,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.njydsz.common.test.BaseControllerMockTest;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.userinfo.domain.vo.LoginVO;
 import com.njydsz.userinfo.domain.vo.UserAccountVO;
 import com.njydsz.userinfo.server.auth.AuthService;
@@ -26,6 +29,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -57,7 +61,8 @@ class CasControllerTest extends BaseControllerMockTest {
     casProperties = new CasProperties();
     casProperties.setTicketGrantingTicketTtl(Duration.ofHours(8));
     casProperties.setServiceTicketTtl(Duration.ofMinutes(5));
-    controller = new CasController(casService, authService, casProperties);
+    controller =
+        new CasController(casService, authService, casProperties, new ControllerFallbackSupport());
     mockMvc = standaloneSetup(controller);
   }
 
@@ -82,8 +87,8 @@ class CasControllerTest extends BaseControllerMockTest {
       mockMvc.perform(get(BASE + "/login").param("service", "https://app.example.com"))
           .andExpect(status().isOk())
           .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_HTML_VALUE))
-          .andExpect(content().string(org.hamcrest.Matchers.containsString("CAS Login")))
-          .andExpect(content().string(org.hamcrest.Matchers.containsString("https://app.example.com")));
+          .andExpect(content().string(Matchers.containsString("CAS Login")))
+          .andExpect(content().string(Matchers.containsString("https://app.example.com")));
 
       verify(casService, never()).issueServiceTicket(anyString(), anyString());
     }
@@ -95,7 +100,7 @@ class CasControllerTest extends BaseControllerMockTest {
 
       mockMvc.perform(get(BASE + "/login")
               .param("service", "https://app.example.com")
-              .cookie(new jakarta.servlet.http.Cookie("TGC", "tgt-1")))
+              .cookie(new Cookie("TGC", "tgt-1")))
           .andExpect(status().isFound())
           .andExpect(header().string("Location", "https://app.example.com?ticket=ST-1"));
     }
@@ -111,8 +116,8 @@ class CasControllerTest extends BaseControllerMockTest {
               .param("username", "admin")
               .param("password", "wrong"))
           .andExpect(status().isUnauthorized())
-          .andExpect(content().string(org.hamcrest.Matchers.containsString("CAS Login")))
-          .andExpect(content().string(org.hamcrest.Matchers.containsString("https://app.example.com")));
+          .andExpect(content().string(Matchers.containsString("CAS Login")))
+          .andExpect(content().string(Matchers.containsString("https://app.example.com")));
     }
   }
 
@@ -133,8 +138,7 @@ class CasControllerTest extends BaseControllerMockTest {
               .param("password", "S3cret!"))
           .andExpect(status().isFound())
           .andExpect(header().string("Location", "https://app.example.com?ticket=ST-2"))
-          .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
-              .cookie().exists("TGC"));
+          .andExpect(cookie().exists("TGC"));
 
       verify(casService).issueTicketGrantingTicket(any(UserAccountVO.class));
     }
@@ -172,8 +176,8 @@ class CasControllerTest extends BaseControllerMockTest {
               .param("service", "https://app.example.com"))
           .andExpect(status().isOk())
           .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_XML_VALUE))
-          .andExpect(content().string(org.hamcrest.Matchers.containsString("authenticationSuccess")))
-          .andExpect(content().string(org.hamcrest.Matchers.containsString("<cas:user>admin</cas:user>")));
+          .andExpect(content().string(Matchers.containsString("authenticationSuccess")))
+          .andExpect(content().string(Matchers.containsString("<cas:user>admin</cas:user>")));
     }
 
     @Test
@@ -186,7 +190,7 @@ class CasControllerTest extends BaseControllerMockTest {
               .param("ticket", "ST-bad")
               .param("service", "https://app.example.com"))
           .andExpect(status().isForbidden())
-          .andExpect(content().string(org.hamcrest.Matchers.containsString("INVALID_TICKET")));
+          .andExpect(content().string(Matchers.containsString("INVALID_TICKET")));
     }
   }
 
@@ -237,7 +241,7 @@ class CasControllerTest extends BaseControllerMockTest {
     void should_logout_and_redirect() throws Exception {
       mockMvc.perform(get(BASE + "/logout")
               .param("service", "https://app.example.com")
-              .cookie(new jakarta.servlet.http.Cookie("TGC", "tgt-1")))
+              .cookie(new Cookie("TGC", "tgt-1")))
           .andExpect(status().isFound())
           .andExpect(header().string("Location", "https://app.example.com"));
 

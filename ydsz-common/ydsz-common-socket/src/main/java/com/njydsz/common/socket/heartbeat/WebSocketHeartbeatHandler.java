@@ -131,6 +131,7 @@ public class WebSocketHeartbeatHandler {
    *
    * <p>超过 {@code staleSessionTimeout} 未收到心跳的 Session，调用 {@link
    * OnlineUserService#markOffline(String, String)} 清理。
+   * <p><b>YDIZ-CONC-006 豁免说明</b>：幂等状态标记：多节点重复将同一 Session 标记离线，无副作用
    */
   @Scheduled(fixedDelayString = "${ydsz.websocket.heartbeat.stale-session-timeout:60000}")
   public void cleanStaleSessions() {

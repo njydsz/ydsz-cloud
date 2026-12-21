@@ -3,10 +3,14 @@ package com.njydsz.literule.web.controller.internal;
 import java.util.List;
 import java.util.Map;
 
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mockito;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.mock.env.MockEnvironment;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
@@ -43,9 +47,9 @@ class InternalLiteruleApiControllerTest extends BaseControllerMockTest {
 
   @BeforeEach
   void setUp() {
-    ruleAdminService = org.mockito.Mockito.mock(RuleAdminService.class);
-    ruleEngine = org.mockito.Mockito.mock(RuleEngine.class);
-    literuleWebConverter = org.mockito.Mockito.mock(LiteruleWebConverter.class);
+    ruleAdminService = Mockito.mock(RuleAdminService.class);
+    ruleEngine = Mockito.mock(RuleEngine.class);
+    literuleWebConverter = Mockito.mock(LiteruleWebConverter.class);
     InternalLiteruleApiController controller =
         new InternalLiteruleApiController(ruleAdminService, ruleEngine);
     ReflectionTestUtils.setField(controller, "literuleWebConverter", literuleWebConverter);
@@ -56,8 +60,8 @@ class InternalLiteruleApiControllerTest extends BaseControllerMockTest {
         .build();
   }
 
-  private static <T> org.springframework.beans.factory.ObjectProvider<T> absentProvider() {
-    return new org.springframework.beans.factory.ObjectProvider<>() {
+  private static <T> ObjectProvider<T> absentProvider() {
+    return new ObjectProvider<>() {
       @Override
       public T getIfAvailable() {
         return null;
@@ -133,14 +137,14 @@ class InternalLiteruleApiControllerTest extends BaseControllerMockTest {
           .andExpect(jsonPath("$.data.length()").value(1))
           .andExpect(jsonPath("$.data[0].ruleCode").value("R001"));
 
-      org.mockito.ArgumentCaptor<RuleContextVO> contextCaptor =
-          org.mockito.ArgumentCaptor.forClass(RuleContextVO.class);
+      ArgumentCaptor<RuleContextVO> contextCaptor =
+          ArgumentCaptor.forClass(RuleContextVO.class);
       verify(ruleEngine).evaluate(contextCaptor.capture());
-      org.assertj.core.api.Assertions.assertThat(contextCaptor.getValue().getFacts())
+      Assertions.assertThat(contextCaptor.getValue().getFacts())
           .containsEntry("amount", 1200);
-      org.assertj.core.api.Assertions.assertThat(contextCaptor.getValue().getScenario())
+      Assertions.assertThat(contextCaptor.getValue().getScenario())
           .isEqualTo("DEFAULT");
-      org.assertj.core.api.Assertions.assertThat(contextCaptor.getValue().getSource())
+      Assertions.assertThat(contextCaptor.getValue().getSource())
           .isEqualTo("feign-internal");
       verify(literuleWebConverter).entityToVO(matched);
       verify(literuleWebConverter, never()).entityToVO(other);
@@ -163,10 +167,10 @@ class InternalLiteruleApiControllerTest extends BaseControllerMockTest {
           .andExpect(jsonPath("$.code").value(SUCCESS_CODE))
           .andExpect(jsonPath("$.data.length()").value(2));
 
-      org.mockito.ArgumentCaptor<RuleContextVO> contextCaptor =
-          org.mockito.ArgumentCaptor.forClass(RuleContextVO.class);
+      ArgumentCaptor<RuleContextVO> contextCaptor =
+          ArgumentCaptor.forClass(RuleContextVO.class);
       verify(ruleEngine).evaluate(contextCaptor.capture());
-      org.assertj.core.api.Assertions.assertThat(contextCaptor.getValue().getScenario())
+      Assertions.assertThat(contextCaptor.getValue().getScenario())
           .isEqualTo("BUDGET_CHECK");
     }
 

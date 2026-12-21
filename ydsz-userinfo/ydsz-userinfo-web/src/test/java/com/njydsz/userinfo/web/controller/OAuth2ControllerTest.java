@@ -13,7 +13,9 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.mock.env.MockEnvironment;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -25,6 +27,7 @@ import com.njydsz.common.json.spring.JsonHttpMessageConverter;
 import com.njydsz.common.redis.service.ops.RedisStringOps;
 import com.njydsz.common.test.BaseControllerMockTest;
 import com.njydsz.common.util.security.DigestUtils;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.userinfo.domain.enums.UserInfoExceptionCode;
 import com.njydsz.userinfo.server.config.UserInfoProperties;
 import com.njydsz.userinfo.server.oauth2.OAuthCodeContext;
@@ -78,14 +81,17 @@ class OAuth2ControllerTest extends BaseControllerMockTest {
     properties.setOauth2Clients(new HashMap<>(Map.of(CLIENT_ID, client)));
 
     ObjectProvider<TokenBlacklistService> blacklistProvider = provider(null);
-    controller = new OAuth2Controller(redisStringOps, tokenService, blacklistProvider, properties);
+    controller =
+        new OAuth2Controller(
+            redisStringOps, tokenService, blacklistProvider, properties,
+            new ControllerFallbackSupport());
     mockMvc = standaloneSetup(controller);
     // 错误信封需要 advice + 项目统一 converter
     adviceMockMvc =
         MockMvcBuilders.standaloneSetup(controller)
             .setControllerAdvice(
                 new MvcExceptionHandler(
-                    new org.springframework.mock.env.MockEnvironment(),
+                    new MockEnvironment(),
                     null,
                     provider(null),
                     provider(null),
@@ -153,7 +159,7 @@ class OAuth2ControllerTest extends BaseControllerMockTest {
           .andExpect(jsonPath("$.code").value(UserInfoExceptionCode.TOKEN_INVALID.getCode()));
 
       // 缺陷可观测证据：token 解析从未被调用
-      verify(tokenService, org.mockito.Mockito.never()).parseAccessToken(anyString());
+      verify(tokenService, Mockito.never()).parseAccessToken(anyString());
     }
 
     @Test
@@ -345,9 +351,11 @@ class OAuth2ControllerTest extends BaseControllerMockTest {
     @Test
     @DisplayName("refresh_token 轮换：旧 refresh_token 加入黑名单")
     void should_rotate_refresh_token() throws Exception {
-      TokenBlacklistService blacklist = org.mockito.Mockito.mock(TokenBlacklistService.class);
-      controller = new OAuth2Controller(
-          redisStringOps, tokenService, provider(blacklist), properties);
+      TokenBlacklistService blacklist = Mockito.mock(TokenBlacklistService.class);
+      controller =
+          new OAuth2Controller(
+              redisStringOps, tokenService, provider(blacklist), properties,
+              new ControllerFallbackSupport());
       MockMvc withBlacklist = standaloneSetup(controller);
 
       when(tokenService.validateRefreshToken("old-refresh")).thenReturn(true);
@@ -488,7 +496,7 @@ class OAuth2ControllerTest extends BaseControllerMockTest {
    */
   private String codeFromResponse() {
     ArgumentCaptor<String> keyCaptor = ArgumentCaptor.forClass(String.class);
-    verify(redisStringOps, org.mockito.Mockito.atLeastOnce())
+    verify(redisStringOps, Mockito.atLeastOnce())
         .set(keyCaptor.capture(), any(), anyLong());
     String key = keyCaptor.getValue();
     return key.substring("oauth2:code:".length());

@@ -8,6 +8,7 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.njydsz.common.test.BaseControllerMockTest;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.generator.service.TemplateImportExportService;
 import com.njydsz.generator.vo.TemplateZipVO;
 
@@ -35,7 +36,8 @@ class ImportExportControllerSmokeTest extends BaseControllerMockTest {
   @BeforeEach
   void setUp() {
     importExportService = mock(TemplateImportExportService.class);
-    ImportExportController controller = new ImportExportController(importExportService);
+    ImportExportController controller =
+        new ImportExportController(importExportService, new ControllerFallbackSupport());
     mockMvc = standaloneSetup(controller);
   }
 

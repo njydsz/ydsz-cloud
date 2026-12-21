@@ -6,13 +6,11 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-import com.njydsz.userinfo.server.auth.LdapOrgSyncService.SyncResult;
-
 /**
  * LDAP/AD 组织架构同步定时任务。
  *
- * <p>通过 {@link Scheduled} 注解按配置的 cron 表达式定期触发 {@link LdapOrgSyncService#syncAll()}，
- * 实现部门与用户的自动同步。
+ * <p>通过 {@link Scheduled} 注解按配置的 cron 表达式定期触发 {@link LdapSyncCoordinator#trigger()}，
+ * 实现部门与用户的自动同步，并复用协调器的状态机与审计（与手动触发共用同一套历史记录）。
  *
  * <p><b>启用条件：</b>{@code ydsz.userinfo.ldap.sync.enabled=true}。
  *
@@ -27,7 +25,7 @@ import com.njydsz.userinfo.server.auth.LdapOrgSyncService.SyncResult;
 @RequiredArgsConstructor
 public class LdapSyncTask {
 
-  private final LdapOrgSyncService ldapOrgSyncService;
+  private final LdapSyncCoordinator ldapSyncCoordinator;
 
   /**
    * 定时执行 LDAP 组织架构同步。
@@ -42,7 +40,7 @@ public class LdapSyncTask {
   public void syncLdapOrg() {
     log.info("Scheduled LDAP sync task started");
     try {
-      SyncResult result = ldapOrgSyncService.syncAll();
+      LdapSyncCoordinator.SyncResultVO result = ldapSyncCoordinator.trigger();
       log.info(
           "Scheduled LDAP sync task completed: total={}, created={}, updated={}, deactivated={}, failed={}",
           result.totalProcessed(),

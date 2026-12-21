@@ -1,5 +1,6 @@
 package com.njydsz.nextwiki.web.controller;
 
+import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 
 import jakarta.servlet.http.HttpServletResponse;
@@ -7,6 +8,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpHeaders;
 import org.springframework.mock.env.MockEnvironment;
 import org.springframework.test.web.servlet.MockMvc;
@@ -15,6 +17,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.njydsz.common.exception.handler.MvcExceptionHandler;
 import com.njydsz.common.file.storage.IFileStorage;
 import com.njydsz.common.test.BaseControllerMockTest;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.nextwiki.domain.vo.FileNodeVO;
 import com.njydsz.nextwiki.server.metrics.NextwikiMetrics;
 import com.njydsz.nextwiki.server.service.DownloadApplicationService;
@@ -30,6 +33,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -52,7 +56,8 @@ class DownloadControllerTest extends BaseControllerMockTest {
     nextwikiMetrics = mock(NextwikiMetrics.class);
     fileStorage = mock(IFileStorage.class);
     DownloadController controller =
-        new DownloadController(downloadApplicationService, nextwikiMetrics);
+        new DownloadController(
+            downloadApplicationService, nextwikiMetrics, new ControllerFallbackSupport());
     mockMvc = MockMvcBuilders.standaloneSetup(controller)
         .setControllerAdvice(
             new MvcExceptionHandler(
@@ -60,8 +65,8 @@ class DownloadControllerTest extends BaseControllerMockTest {
         .build();
   }
 
-  private static <T> org.springframework.beans.factory.ObjectProvider<T> absentProvider() {
-    return new org.springframework.beans.factory.ObjectProvider<>() {
+  private static <T> ObjectProvider<T> absentProvider() {
+    return new ObjectProvider<>() {
       @Override
       public T getIfAvailable() {
         return null;
@@ -102,7 +107,7 @@ class DownloadControllerTest extends BaseControllerMockTest {
           .andExpect(status().isOk())
           .andExpect(header().string(HttpHeaders.CONTENT_LENGTH, "15"))
           .andExpect(header().string(HttpHeaders.ACCEPT_RANGES, "bytes"))
-          .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+          .andExpect(content()
               .string("hello download"));
 
       ArgumentCaptor<HttpServletResponse> responseCaptor =
@@ -123,7 +128,7 @@ class DownloadControllerTest extends BaseControllerMockTest {
               .storage(fileStorage)
               .build());
       when(fileStorage.downloadAsStream("bucket-001", "key-001"))
-          .thenReturn(new java.io.ByteArrayInputStream(
+          .thenReturn(new ByteArrayInputStream(
               "0123456789abcdefghij".getBytes(StandardCharsets.UTF_8)));
 
       mockMvc.perform(post("/nextwiki/download/node-001")
@@ -137,7 +142,7 @@ class DownloadControllerTest extends BaseControllerMockTest {
           .andExpect(header().string(HttpHeaders.CONTENT_RANGE, "bytes 5-9/20"))
           .andExpect(header().string(HttpHeaders.CONTENT_LENGTH, "5"))
           .andExpect(header().string(HttpHeaders.ACCEPT_RANGES, "bytes"))
-          .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+          .andExpect(content()
               .string("56789"));
 
       verify(nextwikiMetrics).recordDownload();

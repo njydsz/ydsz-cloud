@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.njydsz.common.search.analytics.ClickFeedbackService;
@@ -19,6 +20,7 @@ import com.njydsz.common.search.api.SearchSuggestion;
 import com.njydsz.common.search.service.IndexRebuildService;
 import com.njydsz.common.search.service.UnifiedSearchService;
 import com.njydsz.common.test.BaseControllerMockTest;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -53,6 +55,8 @@ class GlobalSearchControllerSmokeTest extends BaseControllerMockTest {
 
   @Mock
   private IndexRebuildService indexRebuildService;
+
+  @Spy private final ControllerFallbackSupport fallbackSupport = new ControllerFallbackSupport();
 
   @InjectMocks
   private GlobalSearchController controller;

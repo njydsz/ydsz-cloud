@@ -114,11 +114,13 @@ public class SamlController {
         fallbackSupport.orNull(
             () -> {
               String redirectUrl = samlService.buildAuthnRequestUrl();
-              log.info(I18n.message("userinfo.SAML.SSO.发起.redirectUrl=", new Object[]{redirectUrl.substring(0, Math.min(100, redirectUrl.length()))}));
+              log.info(I18n.message(
+                  "userinfo.SAML.SSO.发起.redirectUrl=", new Object[]{redirectUrl.substring(0, Math.min(100, redirectUrl.length()))}));
               response.sendRedirect(redirectUrl);
               return Boolean.TRUE;
             },
-            I18n.message("userinfo.SAML.SSO.发起失败"));
+            I18n.message(
+                "userinfo.SAML.SSO.发起失败"));
     if (initiated == null) {
       throw new BusinessException(UserInfoExceptionCode.SAML_SSO_INIT_FAILED);
     }
@@ -183,14 +185,16 @@ public class SamlController {
     String decodedEntityId =
         fallbackSupport.orNull(
             () -> URLDecoder.decode(idpEntityId, StandardCharsets.UTF_8),
-            I18n.message("userinfo.多租户.SAML.SSO.发起失败.idpEntityId=", new Object[]{idpEntityId}));
+            I18n.message(
+                "userinfo.多租户.SAML.SSO.发起失败.idpEntityId=", new Object[]{idpEntityId}));
     if (decodedEntityId == null) {
       throw new BusinessException(UserInfoExceptionCode.SAML_SSO_INIT_FAILED);
     }
 
     // BusinessException（如 IdP 不存在/未启用）按原契约直接向外抛出，不做翻译
     String redirectUrl = samlService.buildAuthnRequestUrlByEntityId(decodedEntityId);
-    log.info(I18n.message("userinfo.多租户.SAML.SSO.发起.idpEntityId=", new Object[]{decodedEntityId}));
+    log.info(I18n.message(
+        "userinfo.多租户.SAML.SSO.发起.idpEntityId=", new Object[]{decodedEntityId}));
 
     Boolean redirected =
         fallbackSupport.orNull(
@@ -198,7 +202,8 @@ public class SamlController {
               response.sendRedirect(redirectUrl);
               return Boolean.TRUE;
             },
-            I18n.message("userinfo.多租户.SAML.SSO.发起失败.idpEntityId=", new Object[]{idpEntityId}));
+            I18n.message(
+                "userinfo.多租户.SAML.SSO.发起失败.idpEntityId=", new Object[]{idpEntityId}));
     if (redirected == null) {
       throw new BusinessException(UserInfoExceptionCode.SAML_SSO_INIT_FAILED);
     }

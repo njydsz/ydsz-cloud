@@ -80,7 +80,11 @@ public class JobNodeReaper {
         STALE_NODE_RETENTION_MINUTES);
   }
 
-  /** 定时清理僵尸节点（默认每 5 分钟一次）。 */
+  /**
+   * 定时清理僵尸节点（默认每 5 分钟一次）。
+   *
+  * <p><b>YDIZ-CONC-006 豁免说明</b>：由 Leader 选举保证单点：方法体内 isLeader 守卫，非 Leader 直接返回
+   */
   @Scheduled(fixedDelayString = "${ydsz.cronjob.node-reaper.interval-ms:300000}")
   public void reap() {
     if (!leaderElector.isLeader(leaderRole)) {

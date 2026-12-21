@@ -48,7 +48,11 @@ public class EmailSmtpHealthChecker {
     this.properties = properties;
   }
 
-  /** 定时 SMTP 探活（每 60 秒执行一次） */
+  /**
+   * 定时 SMTP 探活（每 60 秒执行一次）
+   *
+  * <p><b>YDIZ-CONC-006 豁免说明</b>：节点本地探针：仅探测本节点到 SMTP 的连通性
+   */
   @Scheduled(fixedDelay = 60_000, initialDelay = 5_000)
   public void healthCheck() {
     NotifyProperties.EmailConfig email = properties.getEmail();

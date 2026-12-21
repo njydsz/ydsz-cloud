@@ -11,6 +11,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.njydsz.common.test.BaseControllerMockTest;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.literule.domain.RuleEngine;
 import com.njydsz.literule.server.cep.CEPEngine;
 
@@ -44,7 +45,8 @@ class CEPControllerSmokeTest extends BaseControllerMockTest {
     // CEPController 仅在 @PostConstruct 注册的命中回调里解析 ruleEngineProvider，
     // standaloneSetup 不触发该回调 → 此处不打桩 getIfAvailable()，否则 STRICT_STUBS 判为 UnnecessaryStubbing
     ObjectProvider<RuleEngine> ruleEngineProvider = mock(ObjectProvider.class);
-    controller = new CEPController(cepEngineProvider, ruleEngineProvider);
+    controller =
+        new CEPController(cepEngineProvider, ruleEngineProvider, new ControllerFallbackSupport());
     mockMvc = standaloneSetup(controller);
   }
 

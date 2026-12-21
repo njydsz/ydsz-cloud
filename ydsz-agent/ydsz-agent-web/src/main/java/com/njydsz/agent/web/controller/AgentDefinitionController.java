@@ -108,6 +108,7 @@ public class AgentDefinitionController {
       action = AuditAction.QUERY,
       content = "'list'")
   @GetMapping
+  @Operation(summary = "查询全部 Agent 定义", description = "返回当前租户下所有 Agent 定义列表（不分页）")
   public YdszResponse<List<AgentDefinitionVO>> list() {
     return YdszResponse.success(agentDefinitionService.listActive());
   }
@@ -150,6 +151,7 @@ public class AgentDefinitionController {
       action = AuditAction.QUERY,
       content = "'getById: ' + #id")
   @GetMapping("/{id}")
+  @Operation(summary = "按 ID 查询 Agent 定义", description = "根据主键 ID 返回单个 Agent 定义详情")
   public YdszResponse<AgentDefinitionVO> getById(@PathVariable String id) {
     AgentDefinitionVO vo = agentDefinitionService.getById(id);
     if (vo == null) {
@@ -174,6 +176,7 @@ public class AgentDefinitionController {
       action = AuditAction.QUERY,
       content = "'getByCode: ' + #code")
   @GetMapping("/code/{code}")
+  @Operation(summary = "按编码查询 Agent 定义", description = "根据业务编码返回单个 Agent 定义详情")
   public YdszResponse<AgentDefinitionVO> getByCode(@PathVariable String code) {
     AgentDefinitionVO vo = agentDefinitionService.getByCode(code);
     if (vo == null) {
@@ -200,6 +203,7 @@ public class AgentDefinitionController {
   @Idempotent(key = "ydsz:agent:AgentDefinitionController:create:lock", ttlSeconds = 5)
   @RateLimit(resource = "agent.agentdefinition.create", threshold = 50)
   @PostMapping
+  @Operation(summary = "创建 Agent 定义", description = "新建 Agent 定义并返回持久化后的完整信息")
   public YdszResponse<AgentDefinitionVO> create(@Valid @RequestBody AgentDefinitionDTO dto) {
     return YdszResponse.success(agentDefinitionService.create(dto));
   }
@@ -221,6 +225,7 @@ public class AgentDefinitionController {
   @RateLimit(resource = "agent.agentdefinition.update", threshold = 50)
   @Idempotent(key = "ydsz:agent:AgentDefinitionController:update:lock", ttlSeconds = 5)
   @PutMapping
+  @Operation(summary = "更新 Agent 定义", description = "按 DTO 中的 ID 全量更新 Agent 定义")
   public YdszResponse<AgentDefinitionVO> update(@Valid @RequestBody AgentDefinitionDTO dto) {
     return YdszResponse.success(agentDefinitionService.update(dto));
   }
@@ -243,6 +248,7 @@ public class AgentDefinitionController {
   @Idempotent(key = "ydsz:agent:AgentDefinitionController:delete:lock", ttlSeconds = 5)
   @RateLimit(resource = "agent.agentdefinition.delete", threshold = 50)
   @DeleteMapping("/{id}")
+  @Operation(summary = "删除 Agent 定义", description = "按主键 ID 删除指定 Agent 定义")
   public YdszResponse<Boolean> delete(@PathVariable String id) {
     return YdszResponse.success(agentDefinitionService.removeById(id));
   }

@@ -100,11 +100,9 @@ public class SelfMonitorAutoConfiguration {
      * 每 15 秒上报一次 Sentry 各组件的自监控 Gauge 指标。
      *
      * <p>整个方法用 try-catch 兜底并只打 debug 日志：自监控失败绝不能影响业务， 也不能因为反复打印 error 日志形成新的噪音源。
+     * <p><b>YDIZ-CONC-006 豁免说明</b>：节点本地指标：仅上报本节点自监控 Gauge
      */
     @Scheduled(fixedRate = 15000)
-    /**
-     * report self metrics。
-     */
     public void reportSelfMetrics() {
       try {
         reportMetricsAvailability();

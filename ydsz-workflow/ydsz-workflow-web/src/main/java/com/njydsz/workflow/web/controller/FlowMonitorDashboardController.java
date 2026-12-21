@@ -223,7 +223,7 @@ public class FlowMonitorDashboardController {
   /**
    * P0-3 / P2-4: 审批人效率排名 — SQL GROUP BY 聚合。
    *
-   * @param topN 返回条数上限
+   * @param topN 返回条数上限（1~100）
    * @param startTime finish_at 下界（可空）
    * @param endTime finish_at 上界（可空）
    * @return 审批人排名列表
@@ -237,7 +237,7 @@ public class FlowMonitorDashboardController {
   @GetMapping("/monitor/approverEfficiency")
   @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_MONITOR_VIEW)
   public YdszResponse<List<Map<String, Object>>> monitorApproverEfficiency(
-      @RequestParam(defaultValue = "10") int topN,
+      @RequestParam(defaultValue = "10") @Min(1) @Max(100) int topN,
       @RequestParam(required = false) String startTime,
       @RequestParam(required = false) String endTime) {
     String tenantId = AuthContextUtils.getTenantIdOrDefault();

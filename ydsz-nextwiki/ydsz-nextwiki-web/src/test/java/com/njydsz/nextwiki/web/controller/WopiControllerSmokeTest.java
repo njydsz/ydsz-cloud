@@ -9,9 +9,11 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.njydsz.common.test.BaseControllerMockTest;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.nextwiki.domain.vo.FileNodeVO;
 import com.njydsz.nextwiki.server.config.NextwikiProperties;
 import com.njydsz.nextwiki.server.service.WopiFileService;
@@ -41,6 +43,8 @@ class WopiControllerSmokeTest extends BaseControllerMockTest {
 
   @Mock
   private NextwikiProperties properties;
+
+  @Spy private final ControllerFallbackSupport fallbackSupport = new ControllerFallbackSupport();
 
   @InjectMocks
   private WopiController controller;

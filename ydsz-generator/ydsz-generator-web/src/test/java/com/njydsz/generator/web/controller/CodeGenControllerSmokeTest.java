@@ -2,15 +2,18 @@ package com.njydsz.generator.web.controller;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.mock.env.MockEnvironment;
@@ -165,7 +168,7 @@ class CodeGenControllerSmokeTest extends BaseControllerMockTest {
               .param("tableName", "ydsz_user"))
           .andExpect(status().isOk())
           .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION,
-              org.hamcrest.Matchers.containsString("attachment")))
+              Matchers.containsString("attachment")))
           .andExpect(header().string(HttpHeaders.CONTENT_TYPE,
               MediaType.APPLICATION_OCTET_STREAM_VALUE));
     }
@@ -433,8 +436,8 @@ class CodeGenControllerSmokeTest extends BaseControllerMockTest {
    * @param <T> Provider 承载的 bean 类型
    * @return 取不到任何 bean 的 provider
    */
-  private static <T> org.springframework.beans.factory.ObjectProvider<T> absentProvider() {
-    return new org.springframework.beans.factory.ObjectProvider<>() {
+  private static <T> ObjectProvider<T> absentProvider() {
+    return new ObjectProvider<>() {
       @Override
       public T getIfAvailable() {
         return null;
@@ -449,7 +452,7 @@ class CodeGenControllerSmokeTest extends BaseControllerMockTest {
 
   /** 解析 ZIP 字节流，返回全部条目名（按出现顺序）。 */
   private static List<String> zipEntryNames(byte[] zipBytes) throws Exception {
-    List<String> names = new java.util.ArrayList<>();
+    List<String> names = new ArrayList<>();
     try (ZipInputStream zis = new ZipInputStream(new ByteArrayInputStream(zipBytes),
         StandardCharsets.UTF_8)) {
       ZipEntry entry;

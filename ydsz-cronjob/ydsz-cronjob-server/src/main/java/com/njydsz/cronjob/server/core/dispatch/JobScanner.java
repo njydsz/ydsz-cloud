@@ -529,6 +529,7 @@ public class JobScanner {
    * 定时清理过期的 cron 缓存条目（每 5 分钟执行一次）。
    *
    * <p>防止长期运行后缓存堆积不再使用的 cron 表达式。
+   * <p><b>YDIZ-CONC-006 豁免说明</b>：节点本地缓存：仅清理本节点 cron 表达式缓存
    */
   @Scheduled(fixedDelay = 300_000L)
   public void cleanupCronCache() {

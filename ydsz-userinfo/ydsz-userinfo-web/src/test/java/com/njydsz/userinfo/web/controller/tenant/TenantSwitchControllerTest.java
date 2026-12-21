@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.MediaType;
+import org.springframework.mock.env.MockEnvironment;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -19,6 +20,7 @@ import com.njydsz.common.exception.handler.MvcExceptionHandler;
 import com.njydsz.common.json.spring.JsonHttpMessageConverter;
 import com.njydsz.common.redis.service.ops.RedisStringOps;
 import com.njydsz.common.test.BaseControllerMockTest;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.userinfo.domain.enums.UserInfoExceptionCode;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -63,14 +65,14 @@ class TenantSwitchControllerTest extends BaseControllerMockTest {
 
   @BeforeEach
   void setUp() {
-    controller = new TenantSwitchController(tokenService, redisStringOps);
+    controller = new TenantSwitchController(tokenService, redisStringOps, new ControllerFallbackSupport());
     mockMvc = standaloneSetup(controller);
     // 错误信封需要 advice + 项目统一 converter
     adviceMockMvc =
         MockMvcBuilders.standaloneSetup(controller)
             .setControllerAdvice(
                 new MvcExceptionHandler(
-                    new org.springframework.mock.env.MockEnvironment(),
+                    new MockEnvironment(),
                     null,
                     absentProvider(),
                     absentProvider(),

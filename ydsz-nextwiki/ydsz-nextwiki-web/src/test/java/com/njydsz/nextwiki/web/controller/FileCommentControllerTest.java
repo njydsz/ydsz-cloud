@@ -8,6 +8,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.MediaType;
 import org.springframework.mock.env.MockEnvironment;
 import org.springframework.test.web.servlet.MockMvc;
@@ -61,8 +62,8 @@ class FileCommentControllerTest extends BaseControllerMockTest {
         .build();
   }
 
-  private static <T> org.springframework.beans.factory.ObjectProvider<T> absentProvider() {
-    return new org.springframework.beans.factory.ObjectProvider<>() {
+  private static <T> ObjectProvider<T> absentProvider() {
+    return new ObjectProvider<>() {
       @Override
       public T getIfAvailable() {
         return null;

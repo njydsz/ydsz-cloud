@@ -6,10 +6,12 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.njydsz.common.redis.service.ops.RedisStringOps;
 import com.njydsz.common.test.BaseControllerMockTest;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -30,6 +32,8 @@ class SsoMetricsControllerSmokeTest extends BaseControllerMockTest {
 
   @Mock
   private RedisStringOps redisStringOps;
+
+  @Spy private final ControllerFallbackSupport fallbackSupport = new ControllerFallbackSupport();
 
   @InjectMocks
   private SsoMetricsController controller;

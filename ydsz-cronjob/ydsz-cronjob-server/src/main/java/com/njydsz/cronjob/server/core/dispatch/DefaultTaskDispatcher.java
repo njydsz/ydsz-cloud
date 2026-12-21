@@ -1748,6 +1748,7 @@ public class DefaultTaskDispatcher implements TaskDispatcher {
    * 定时上报线程池活跃度指标（替代原 AdaptiveBatchScheduler 的 updatePoolActive 调用）。
    *
    * <p>每 10 秒采集一次任务执行线程池的活跃率，供系统负载评分计算使用。
+   * <p><b>YDIZ-CONC-006 豁免说明</b>：节点本地指标：仅采集本节点派发线程池活跃度
    */
   @Scheduled(fixedDelay = 10_000L)
   public void reportThreadPoolMetrics() {

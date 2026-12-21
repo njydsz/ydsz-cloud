@@ -861,6 +861,7 @@ public class WebSocketAutoConfiguration {
      *
      * <p>间隔由 {@code ydsz.websocket.retry.flushIntervalMs} 控制（默认 10000ms），驱动 {@link
      * RealtimePushTemplate#flushRetryMessages()}，保障延迟消息最终可达。
+     * <p><b>YDIZ-CONC-006 豁免说明</b>：幂等排空：dequeueExpired 原子出队，多节点重复执行仅竞争同一批消息
      */
     @Scheduled(fixedDelayString = "${ydsz.websocket.retry.flushIntervalMs:10000}")
     public void flush() {

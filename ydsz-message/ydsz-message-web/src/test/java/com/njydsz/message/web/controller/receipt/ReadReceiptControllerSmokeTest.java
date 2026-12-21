@@ -4,13 +4,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.njydsz.common.test.BaseControllerMockTest;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.message.server.service.receipt.ReadReceiptService;
 
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -41,10 +42,13 @@ class ReadReceiptControllerSmokeTest extends BaseControllerMockTest {
 
   @Mock private ReadReceiptService readReceiptService;
 
-  @InjectMocks private ReadReceiptController controller;
+  private ReadReceiptController controller;
 
   @BeforeEach
   void setUp() {
+    // 显式装配两个构造依赖：真实 ControllerFallbackSupport 保证 sendRedirect 分支可执行，
+    // 避免 @InjectMocks 仅注入已知 mock 导致 fallbackSupport 为 null 的 NPE。
+    controller = new ReadReceiptController(readReceiptService, new ControllerFallbackSupport());
     mockMvc = standaloneSetup(controller);
   }
 
@@ -123,7 +127,7 @@ class ReadReceiptControllerSmokeTest extends BaseControllerMockTest {
       mockMvc.perform(get("/message/read-receipt/unknown"))
           .andExpect(status().isNotFound());
 
-      verify(readReceiptService, never()).handleShortLinkClick(org.mockito.ArgumentMatchers.anyString());
+      verify(readReceiptService, never()).handleShortLinkClick(anyString());
     }
   }
 }

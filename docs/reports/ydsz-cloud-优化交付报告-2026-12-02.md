@@ -36,6 +36,7 @@
 |---|---|
 | GraphQL SPI（`GraphQLSchemaProvider`/`DataFetcher`/`DataFetchingEnvironment`/`package-info`）、`OptionalUtils`、`ValidationUtils` | 全仓零引用 |
 | infra 版 `McpJsonRpcMessage`、`AbstractMetricsHolder`、`RuleStatusEnum`(+其测试) | `@Deprecated` 且生产/测试零引用 |
+| workflow 死查询链：`FlowRunTaskRepository.findByCondition(FlowTaskQuery)` + `FlowTaskQuery` + `FlowTaskQueryDTO`（含随之失效的 `ORDER_DIRECTION_ASC/DESC` 常量） | 全仓零调用方（server/web 均无引用，已 grep 核实） |
 | 修复 common-core i18n 资源目录错位（嵌套 `i18n/core/` 不被通配扫描且 basename 指向根级） | 上移后 6 个核心 key 恢复可解析 |
 
 ### 2.4 正确性与安全
@@ -44,8 +45,11 @@
 | **MQ 跨租户修复**：发布侧显式透传 `tenantId` 入广播 JSON；订阅线程读取并 `TenantContextHolder.set(...)` 恢复上下文后再匹配，`finally` 还原。原实现订阅线程 `correlateMessage(null,...)` 会回落默认租户，导致跨租户漏触发/误触发 | `MessageEventServiceImpl.java`、`FlowMessageListener.java` | workflow-server compile ✅ |
 | **三方召回去伪成功**：钉钉/飞书/企微由 `platformSuccess()` 改为 `RecallResult.failed(...)`（本地仍标记，但不再谎报平台成功）；新增 i18n key `message.recall.platform.unsupported`（三语） | `DingTalk/Feishu/WeComRecallChannel.java`、`message-messages*.properties` | message-server compile ✅ |
 | **桩去伪成功**：`DocumentConversionApplicationService.convertHtmlToPdf` 不再输出冒充 PDF 的 HTML，改为显式抛不支持异常；`BatchChatTaskExecutor` 不再将未接线的 LLM 调用计入 `successCount`，并返回 `llmCallWired=false` | nextwiki-server / agent-server | 两模块 compile ✅ |
-| **权限注解（有依据部分）**：`FlowDefinitionController` 4 个设计器工具端点（→ `WORKFLOW_DEFINITION_DESIGN`/`WORKFLOW_TASK_OPERATE`）；`FlowInstanceController` 触发规则 创建/删除/启停（→ `WORKFLOW_INSTANCE_CONTROL`）；`FlowTaskController` 标记已阅（→ `WORKFLOW_TASK_VIEW`）。均复用同资源既有码 | workflow web Controller ×3 | 目标文件无编译错误；模块整体被并行 WIP（`FlowDefinitionController` 的 `fallbackSupport`/`BusinessException.builder`）阻塞，非本改动 |
+| **权限注解（有依据部分）**：`FlowDefinitionController` 4 个设计器工具端点（→ `WORKFLOW_DEFINITION_DESIGN`/`WORKFLOW_TASK_OPERATE`）；`FlowInstanceController` 触发规则 创建/删除/启停（→ `WORKFLOW_INSTANCE_CONTROL`）；`FlowTaskController` 标记已阅（→ `WORKFLOW_TASK_VIEW`）；`FlowAdvancedController` 离线转发 auto/manual（→ `WORKFLOW_TASK_OPERATE`）；`RuleDecisionTableController` 保存/评估决策表（沿用同文件 `execution:rule:save`/`view`）；`UserinfoSearchController` 重建用户索引（→ `USERINFO_SEARCH`）。均复用同资源既有码 | 上述 Controller ×6 | 目标文件无编译错误；各 web 模块整体被并行 WIP 其他文件阻塞，非本改动 |
 | 删除 `BytecodeInterpreter.CALL_FUNCTION` 过时 TODO（该函数已委托 `FunctionRegistry`，非桩） | `BytecodeInterpreter.java` | literule-server compile ✅ |
+| **无界分页入口加固（3 处，均为外部可控且无上限）**：`SecurityAlertController#getPendingAlerts` 的 `limit`、`FlowMonitorDashboardController#monitorApproverEfficiency` 的 `topN`、`ShareController#getAccessLogs` 的 `limit` —— 原来直接进 SQL `LIMIT`（可传 10^9），现补 `@Min(1) @Max(...)`（后者同时补 `@Validated`） | 三个 web Controller | 三模块 `-am compile` ✅；约束异常由 `ValidationExceptionHandler` 统一映射 400 |
+| **内部调用闭环（安全）**：① 网关把 `X-Internal-Call` 纳入 `PathGuard.internalHeaders()` 剥离集合（修复“客户端自带该头即可绕过 `@RequireInternal`”）；② 新增 `InternalCallHeaderInterceptor` + `InternalCallFeignAutoConfiguration`，在 `ydsz.internal-call.enabled=true` 时由 Feign 统一注入该头（修复“校验已开启但无调用方注入”的断链）；③ 头名称统一到 `HeaderConstants.X_INTERNAL_CALL` | common-core / common-safe / gateway | safe、gateway 单测通过（4+3），`:ydsz-gateway -am compile` ✅ |
+| 未使用 import 清理：`ExecutionReplayService` 的 `RuleDefinitionVO`、`BigDecimal`（IMPORT-003 门禁转绿） | `ExecutionReplayService.java` | 全仓门禁 EXIT=0；literule-server compile ✅ |
 
 ### 2.5 性能
 | 动作 | 文件 | 验证 |
@@ -88,7 +92,10 @@
 | ci.yml | YAML 有效 |
 | 新文件编码 | SQL/properties/java 均为 UTF-8 无 BOM |
 | 增量 checkstyle 门禁 | 本地未产出报告（需全仓 `mvn -o checkstyle:checkstyle`，CI 会跑） |
-| 全仓 `mvn -o compile` | **未通过**：阻塞于并行会话 WIP `ydsz-common-safe`（`SafeConfiguration.java:95` 找不到 `JsonAutoConfiguration`），`-rf :ydsz-common-safe`；非本次引入 |
+| 全仓 `mvn -o compile` | **未通过**：阻塞于并行会话 WIP `ydsz-common-safe`（`SafeConfiguration.java:95` 找不到 `JsonAutoConfiguration`）与 `ydsz-cronjob-domain`（`Xss` 找不到），非本次引入；本次改动模块均已单独 compile ✅ |
+| 未使用 import 门禁 | ✅ EXIT=0（4661 个主源码文件） |
+| 新增单测 | `InternalCallHeaderInterceptorTest` 4/4 ✅；`PathGuardInternalHeadersTest` 3/3 ✅ |
+| 内部调用标记头剥离行为 | gateway 单测验证客户端伪造头被实际移除 ✅ |
 
 ---
 
@@ -109,7 +116,7 @@
 |---|---|---|
 | 权限注解覆盖 | 有同资源依据的部分已落地（workflow 4 端点）；其余需产品定义权限码后再补 | 按模块逐个评估 |
 | ~~HTML→PDF / BatchChat 桩~~ **已收口** | — | §2.4 |
-| 内部接口签名收口 | 运行期 `internal-call.enabled` 开关；相关配置正被并行 WIP 修改 | WIP 稳定后统一实施 |
+| ~~内部接口签名收口~~ **主体已完成（26.12.21）** | 网关剥离集合 + Feign 注入已闭环；仅剩 RestTemplate/RestClient 通道未覆盖（该类调用需走签名校验） | §2.4 |
 | ~~逐方法 `@ApiResponse`~~ **已完成** | — | 全仓推广（§2.7） |
 | Controller try-catch / C 类吞异常 | 需逐处核对语义，部分降级/隔离属合理保留 | literule 先行专项 |
 | 其余 `.last("LIMIT")` / keyset | 模式已验证 | 分批 |
@@ -119,7 +126,7 @@
 
 ## 6. 工作区说明
 
-- 本报告对应的改动均为**本次会话**产生；
+- 本报告对应的改动均为**本次会话**产生（最近一轮：26.12.21，见 §2.3/§2.4 新增行）；
 - `git status` 中存在大量**并行会话未提交 WIP**（如 agent/common-{json,excel,cache,notify,auth,docs}/gateway/system/userinfo/workflow 的多文件修改，以及 web 层 SmokeTest 扩展），提交前需由对应负责人拆分，勿将两类改动混在一次提交；
 - 本次会话未执行任何 `git commit`/`push`。
 
@@ -128,7 +135,7 @@
 ## 7. 后续建议顺序
 
 1. 收敛并行 WIP → 全仓 `mvn compile` 转绿；
-2. 补 limit/keyset 长尾巴（低风险）；
-3. 产品确认后落地权限补丁与桩语义；
-4. 测试策略结构改造；
-5. 收尾低风险项（其余 LIMIT/keyset 防御、测试策略结构改造）。
+2. 复核已落地 13+5 处权限补丁的**角色-权限分配矩阵**（上线前必须）；
+3. 产品定码后补 literule / userinfo 剩余敏感端点权限；
+4. 测试策略结构改造（arch 副本合并、`BaseControllerMockTest` 下沉 test-jar）；
+5. 收尾低风险长尾（其余 LIMIT/keyset 防御）。

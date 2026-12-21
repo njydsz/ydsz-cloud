@@ -136,16 +136,36 @@ def scan_file(path: Path) -> list[dict]:
         m = HTTP_MAPPING_RE.search(line)
         if not m:
             continue
-        # 向下查找该方法的方法级注解块与方法声明
+        # 权限注解可能出现在 mapping 之前或之后（同一方法的注解块内），
+        # 且注解块可能跨越多行（如 @ApiResponses({...})）。
+        # 策略：向后扫到方法声明为止；若未命中再向前扫到注解块起点。
         method_perm = False
         method_name = None
-        for j in range(idx, min(idx + 12, len(lines))):
+        # 1) 向后：直到出现方法声明（注解块结束标志）
+        for j in range(idx + 1, len(lines)):
             if PERMISSION_ANN_RE.search(lines[j]):
                 method_perm = True
+                break
             mm = METHOD_DECL_RE.search(lines[j])
             if mm:
                 method_name = mm.group(1)
                 break
+        # 2) 向前：扫到空行 / 方法声明 / Javadoc 结束（注解常写在 mapping 之前）
+        if not method_perm:
+            for j in range(idx - 1, -1, -1):
+                s = lines[j].strip()
+                if not s or METHOD_DECL_RE.match(lines[j]) or s.startswith("*/"):
+                    break
+                if PERMISSION_ANN_RE.search(lines[j]):
+                    method_perm = True
+                    break
+        # 方法名兜底：向后找方法声明
+        if method_name is None:
+            for j in range(idx + 1, len(lines)):
+                mm = METHOD_DECL_RE.search(lines[j])
+                if mm:
+                    method_name = mm.group(1)
+                    break
         if method_perm or cls_has_perm:
             continue
         # 提取路径

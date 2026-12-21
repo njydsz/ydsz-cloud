@@ -1,9 +1,13 @@
 package com.njydsz.workflow.web.controller;
 
+import java.lang.reflect.Method;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Validator;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -27,6 +31,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import org.springframework.validation.beanvalidation.MethodValidationAdapter;
+import org.springframework.validation.method.MethodValidationException;
 import org.springframework.validation.method.MethodValidationResult;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -36,6 +41,7 @@ import com.njydsz.common.auth.context.AuthContextUtils;
 import com.njydsz.common.auth.model.LoginUser;
 import com.njydsz.common.core.context.RequestContext;
 import com.njydsz.common.core.response.PageResponse;
+import com.njydsz.common.core.response.YdszResponse;
 import com.njydsz.common.exception.code.CoreExceptionCode;
 import com.njydsz.common.exception.handler.ValidationExceptionHandler;
 import com.njydsz.common.test.BaseControllerMockTest;
@@ -138,12 +144,12 @@ class FlowInstanceControllerSmokeTest extends BaseControllerMockTest {
   private static MockMvc buildMethodValidationMockMvc(
       FlowInstanceController target, LocalValidatorFactoryBean validator) {
     MethodValidationAdapter adapter =
-        new MethodValidationAdapter((jakarta.validation.Validator) validator);
+        new MethodValidationAdapter((Validator) validator);
     Advisor validationAdvisor =
         new DefaultPointcutAdvisor(
             new StaticMethodMatcherPointcut() {
               @Override
-              public boolean matches(java.lang.reflect.Method method, Class<?> targetClass) {
+              public boolean matches(Method method, Class<?> targetClass) {
                 return true;
               }
             },
@@ -163,7 +169,7 @@ class FlowInstanceControllerSmokeTest extends BaseControllerMockTest {
                           adapter.determineValidationGroups(
                               invocation.getThis(), invocation.getMethod()));
                   if (result.hasErrors()) {
-                    throw new org.springframework.validation.method.MethodValidationException(result);
+                    throw new MethodValidationException(result);
                   }
                   return invocation.proceed();
                 });
@@ -217,16 +223,16 @@ class FlowInstanceControllerSmokeTest extends BaseControllerMockTest {
   @RestControllerAdvice
   private static class MethodValidationAdvice {
 
-    @ExceptionHandler(org.springframework.validation.method.MethodValidationException.class)
+    @ExceptionHandler(MethodValidationException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public com.njydsz.common.core.response.YdszResponse<?> handleMethodValidation(
-        org.springframework.validation.method.MethodValidationException e,
-        jakarta.servlet.http.HttpServletRequest request) {
+    public YdszResponse<?> handleMethodValidation(
+        MethodValidationException e,
+        HttpServletRequest request) {
       String message =
           e.getAllErrors().stream()
               .map(resolvable -> resolvable.getDefaultMessage())
-              .collect(java.util.stream.Collectors.joining(", "));
-      return com.njydsz.common.core.response.YdszResponse.error(
+              .collect(Collectors.joining(", "));
+      return YdszResponse.error(
           CoreExceptionCode.ILLEGAL_ARGUMENT.getCode(), message);
     }
   }

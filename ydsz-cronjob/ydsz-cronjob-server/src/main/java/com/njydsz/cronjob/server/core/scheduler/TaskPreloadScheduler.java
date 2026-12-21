@@ -113,6 +113,7 @@ public class TaskPreloadScheduler {
    * 定时预读窗口内到期的 CRON 任务并注册精准触发。
    *
    * <p>仅 Leader 执行；未启用或非 Leader 时直接返回。
+   * <p><b>YDIZ-CONC-006 豁免说明</b>：由 Leader 选举保证单点：方法体内 isLeader 守卫，非 Leader 直接返回
    */
   @Scheduled(fixedDelayString = "${ydsz.cronjob.preload.scan-interval-ms:3000}")
   public void preloadScan() {

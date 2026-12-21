@@ -69,6 +69,7 @@ public class DagCronScheduler {
    *
    * <p>使用 {@code fixedDelayString} 而非 fixedRate：上一轮耗时过长时自动跳过下一轮，
    * 避免任务堆积与重复触发。
+   * <p><b>YDIZ-CONC-006 豁免说明</b>：由 Leader 选举保证单点：方法体内 isLeader 守卫，非 Leader 直接返回
    */
   @Scheduled(fixedDelayString = "${ydsz.cronjob.dag-scan.interval-ms:5000}")
   public void scan() {

@@ -140,6 +140,7 @@ public class LogCleaner {
    *
    * <p>使用 cron 表达式 {@code 0 0 3 * * ?}（秒 分 时 日 月 周）， 可通过配置 {@code ydsz.cronjob.log-retention.cron}
    * 覆盖。
+   * <p><b>YDIZ-CONC-006 豁免说明</b>：由 Leader 选举保证单点：方法体内 isLeader 守卫，非 Leader 直接返回
    */
   @Scheduled(cron = "${ydsz.cronjob.log-retention.cron:0 0 3 * * ?}")
   public void clean() {

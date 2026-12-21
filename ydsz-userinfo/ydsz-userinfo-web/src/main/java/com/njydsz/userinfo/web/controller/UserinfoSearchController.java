@@ -165,6 +165,7 @@ public class UserinfoSearchController {
    * @return 成功响应（无业务数据）
    */
   @PostMapping("/rebuild")
+  @AuthApiPermission(apiCodes = PermissionCodes.USERINFO_SEARCH)
   @Operation(summary = "重建用户索引")
   @ApiResponses({
       @ApiResponse(responseCode = "200", description = "成功"),

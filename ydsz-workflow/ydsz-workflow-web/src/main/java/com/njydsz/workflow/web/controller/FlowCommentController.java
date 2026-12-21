@@ -230,6 +230,7 @@ public class FlowCommentController {
       @ApiResponse(responseCode = "400", description = "参数校验失败"),
       @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
       @ApiResponse(responseCode = "500", description = "服务端内部错误")})
+  @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_TASK_OPERATE)
   public YdszResponse<String> createQuickComment(@Valid @RequestBody FlowQuickCommentDTO dto) {
     String userId = AuthContextUtils.getUserId();
     String tenantId = TenantContextHolder.getTenantId();
@@ -256,6 +257,7 @@ public class FlowCommentController {
       @ApiResponse(responseCode = "400", description = "参数校验失败"),
       @ApiResponse(responseCode = "401", description = "未登录或 Token 过期"),
       @ApiResponse(responseCode = "500", description = "服务端内部错误")})
+  @AuthApiPermission(apiCodes = PermissionCodes.WORKFLOW_TASK_OPERATE)
   public YdszResponse<Void> updateQuickComment(@Valid @RequestBody FlowQuickCommentDTO dto) {
     String userId = AuthContextUtils.getUserId();
     commentService.updateQuickComment(dto, userId);

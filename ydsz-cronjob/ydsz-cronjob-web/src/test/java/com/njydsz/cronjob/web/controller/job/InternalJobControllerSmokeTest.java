@@ -7,6 +7,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Spy;
 import org.springframework.beans.factory.NoSuchBeanDefinitionException;
 import org.springframework.context.ApplicationContext;
 import org.springframework.http.MediaType;
@@ -15,6 +18,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.njydsz.common.json.spring.JsonHttpMessageConverter;
 import com.njydsz.common.test.BaseControllerMockTest;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.cronjob.domain.job.MapContext;
 import com.njydsz.cronjob.domain.job.MapProcessor;
 import com.njydsz.cronjob.domain.job.ProcessResult;
@@ -61,14 +65,14 @@ class InternalJobControllerSmokeTest extends BaseControllerMockTest {
 
   private MockMvc mockMvc;
 
-  @org.mockito.Mock
-  private TaskDispatcher taskDispatcher;
+  @Mock private TaskDispatcher taskDispatcher;
 
-  @org.mockito.Mock
-  private ApplicationContext applicationContext;
+  @Mock private ApplicationContext applicationContext;
 
-  @org.mockito.InjectMocks
-  private InternalJobController controller;
+  /** 使用真实降级支持，保证「执行异常吞掉返回兜底值」的生产语义被覆盖 */
+  @Spy private final ControllerFallbackSupport fallbackSupport = new ControllerFallbackSupport();
+
+  @InjectMocks private InternalJobController controller;
 
   @BeforeEach
   void setUp() {

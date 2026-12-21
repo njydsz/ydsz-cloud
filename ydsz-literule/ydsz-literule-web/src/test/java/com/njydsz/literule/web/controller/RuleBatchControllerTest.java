@@ -14,15 +14,18 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
 import com.njydsz.common.test.BaseControllerMockTest;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.literule.domain.dto.RuleDefinitionDTO;
 import com.njydsz.literule.server.config.RuleAdminService;
 import com.njydsz.literule.server.spi.RuleChainGraphProvider;
 import com.njydsz.literule.web.handler.LiteruleExceptionHandler;
 import com.njydsz.literule.web.handler.LiteruleExceptionHandlerAccessor;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -47,10 +50,11 @@ class RuleBatchControllerTest extends BaseControllerMockTest {
 
   @BeforeEach
   void setUp() {
-    ruleAdminService = org.mockito.Mockito.mock(RuleAdminService.class);
-    ruleChainGraphProvider = org.mockito.Mockito.mock(RuleChainGraphProvider.class);
+    ruleAdminService = mock(RuleAdminService.class);
+    ruleChainGraphProvider = mock(RuleChainGraphProvider.class);
     RuleBatchController controller =
-        new RuleBatchController(ruleAdminService, ruleChainGraphProvider);
+        new RuleBatchController(
+            ruleAdminService, ruleChainGraphProvider, new ControllerFallbackSupport());
     LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
     validator.afterPropertiesSet();
     mockMvc = MockMvcBuilders.standaloneSetup(controller)
@@ -76,8 +80,8 @@ class RuleBatchControllerTest extends BaseControllerMockTest {
           .andExpect(jsonPath("$.data").doesNotExist());
 
       verify(ruleAdminService).save(definition, OPERATOR, "[删除] 软删除规则 status=ARCHIVED");
-      org.assertj.core.api.Assertions.assertThat(definition.getStatus()).isEqualTo("ARCHIVED");
-      org.assertj.core.api.Assertions.assertThat(definition.isEnabled()).isFalse();
+      assertThat(definition.getStatus()).isEqualTo("ARCHIVED");
+      assertThat(definition.isEnabled()).isFalse();
       verify(ruleChainGraphProvider).delete("R001");
     }
 
@@ -155,11 +159,11 @@ class RuleBatchControllerTest extends BaseControllerMockTest {
 
       verify(ruleAdminService).save(published, "SYSTEM", "[批量] 启用");
       verify(ruleAdminService, never()).save(eq(draft), any(), any());
-      org.assertj.core.api.Assertions.assertThat(published.isEnabled()).isTrue();
+      assertThat(published.isEnabled()).isTrue();
     }
 
     @Test
-    @DisplayName("collects missing rules and service failures without failing the whole request")
+    @DisplayName("collects missing rules and degrades service failures to rule codes")
     void should_collect_partial_failures() throws Exception {
       RuleDefinitionDTO first = publishedRule("R001");
       RuleDefinitionDTO failing = publishedRule("R002");
@@ -179,10 +183,10 @@ class RuleBatchControllerTest extends BaseControllerMockTest {
           .andExpect(jsonPath("$.data.success").value(1))
           .andExpect(jsonPath("$.data.failed.length()").value(2))
           .andExpect(jsonPath("$.data.failed[0]").value("missing: 不存在"))
-          .andExpect(jsonPath("$.data.failed[1]").value("R002: storage unavailable"));
+          .andExpect(jsonPath("$.data.failed[1]").value("R002"));
 
       verify(ruleAdminService).save(first, OPERATOR, "[批量] 停用");
-      org.assertj.core.api.Assertions.assertThat(first.isEnabled()).isFalse();
+      assertThat(first.isEnabled()).isFalse();
     }
 
     @Test
@@ -219,7 +223,7 @@ class RuleBatchControllerTest extends BaseControllerMockTest {
           .andExpect(jsonPath("$.data.failed").isEmpty());
 
       verify(ruleAdminService).save(definition, OPERATOR, "[批量] 优先级调整 +10");
-      org.assertj.core.api.Assertions.assertThat(definition.getPriority()).isEqualTo(100);
+      assertThat(definition.getPriority()).isEqualTo(100);
     }
 
     @Test
@@ -272,8 +276,8 @@ class RuleBatchControllerTest extends BaseControllerMockTest {
 
       verify(ruleAdminService).save(first, OPERATOR, "[批量] 分类调整为 finance/credit");
       verify(ruleAdminService).save(second, OPERATOR, "[批量] 分类调整为 finance/credit");
-      org.assertj.core.api.Assertions.assertThat(first.getCategory()).isEqualTo("finance/credit");
-      org.assertj.core.api.Assertions.assertThat(second.getCategory()).isEqualTo("finance/credit");
+      assertThat(first.getCategory()).isEqualTo("finance/credit");
+      assertThat(second.getCategory()).isEqualTo("finance/credit");
     }
 
     @Test

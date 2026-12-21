@@ -30,6 +30,7 @@ import com.njydsz.common.socket.push.SsePushChannel;
 import com.njydsz.common.socket.push.SsePushChannelFactory;
 import com.njydsz.common.socket.push.SsePushChannelMvcAdapter;
 import com.njydsz.common.test.BaseControllerMockTest;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
@@ -40,6 +41,7 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -70,6 +72,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 class AgentControllerSmokeTest extends BaseControllerMockTest {
 
+  /** 流式端点异步执行下的 verify 等待上限（毫秒）。 */
+  private static final long STREAM_ASYNC_TIMEOUT_MS = 3000L;
+
   private MockMvc mockMvc;
 
   private SsePushChannelFactory ssePushChannelFactory;
@@ -87,7 +92,8 @@ class AgentControllerSmokeTest extends BaseControllerMockTest {
     requestGuard = mock(AgentRequestGuard.class);
 
     agentController =
-        new AgentController(ssePushChannelFactory, agentFacade, guardProvider(requestGuard));
+        new AgentController(
+            ssePushChannelFactory, agentFacade, guardProvider(requestGuard), new ControllerFallbackSupport());
     mockMvc = standaloneSetup(agentController);
   }
 
@@ -311,7 +317,8 @@ class AgentControllerSmokeTest extends BaseControllerMockTest {
           .andExpect(status().isOk())
           .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_EVENT_STREAM));
 
-      verify(agentFacade).stream(anyString(), any(MessageContent.class), any(), any());
+      verify(agentFacade, timeout(STREAM_ASYNC_TIMEOUT_MS))
+          .stream(anyString(), any(MessageContent.class), any(), any());
       verify(agentFacade, never()).stream(anyString(), anyString(), any(), any());
     }
 
@@ -334,7 +341,9 @@ class AgentControllerSmokeTest extends BaseControllerMockTest {
           .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_EVENT_STREAM));
 
       ArgumentCaptor<Consumer<ChatChunk>> captor = chunkConsumerCaptor();
-      verify(agentFacade).stream(anyString(), anyString(), any(), captor.capture());
+      // SseExecutor 异步执行：使用 timeout 等待交互到达，避免异步时序抖动误报
+      verify(agentFacade, timeout(STREAM_ASYNC_TIMEOUT_MS))
+          .stream(anyString(), anyString(), any(), captor.capture());
       assertThat(captor.getValue()).isNotNull();
     }
 

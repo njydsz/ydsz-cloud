@@ -1,6 +1,7 @@
 package com.njydsz.gateway.filter;
 
 import java.time.Duration;
+import java.util.List;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -12,6 +13,8 @@ import org.springframework.mock.http.server.reactive.MockServerHttpRequest;
 import org.springframework.mock.web.server.MockServerWebExchange;
 
 import reactor.core.publisher.Mono;
+
+import com.njydsz.gateway.config.SqlInjectionProperties;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -182,11 +185,11 @@ class GatewayFilterIntegrationTest {
   }
 
   private static SqlInjectionFilter buildSqlInjectionFilter() {
-    com.njydsz.gateway.config.SqlInjectionProperties properties =
-        new com.njydsz.gateway.config.SqlInjectionProperties();
+    SqlInjectionProperties properties =
+        new SqlInjectionProperties();
     properties.setEnabled(true);
     properties.setMode("STANDARD");
-    properties.setWhitelistParamNames(java.util.List.of("tenantId", "page", "size", "sort"));
+    properties.setWhitelistParamNames(List.of("tenantId", "page", "size", "sort"));
     return new SqlInjectionFilter(properties);
   }
 }

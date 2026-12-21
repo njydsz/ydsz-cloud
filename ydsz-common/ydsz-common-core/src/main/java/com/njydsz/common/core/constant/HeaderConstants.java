@@ -111,4 +111,19 @@ public final class HeaderConstants {
    * <p>区别于标准的 {@code X-Forwarded-For}（支持多段链路 IP）， 本系统约定使用单值，作为"客户端 IP"的透传载体。
    */
   public static final String X_FORWARDED_FOR = "X-Forwarded-For";
+
+  // ============================== 内部调用标记 ==============================
+
+  /**
+   * 内部调用标记请求头。
+   *
+   * <p>值为 {@code "X-Internal-Call"}，由服务间 Feign 调用注入，供下游标注了
+   * {@code @RequireInternal} 的内部接口做服务端二次校验。
+   *
+   * <p><b>安全约束：</b>该头属于网关必须剥离的“客户端可伪造内部头”集合
+   * （见 {@code PathGuard#internalHeaders()}）， 否则外部请求可自行携带该头绕过内部接口校验。
+   *
+   * @since 26.11.07
+   */
+  public static final String X_INTERNAL_CALL = "X-Internal-Call";
 }

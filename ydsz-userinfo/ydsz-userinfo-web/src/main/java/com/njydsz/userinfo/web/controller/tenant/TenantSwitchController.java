@@ -202,7 +202,8 @@ public class TenantSwitchController {
             }
           }
         },
-        I18n.message("userinfo.吊销旧.token.失败.error="));
+        I18n.message(
+            "userinfo.吊销旧.token.失败.error="));
   }
 
   /**
@@ -221,7 +222,8 @@ public class TenantSwitchController {
           }
           return null;
         },
-        I18n.message("userinfo.提取.jti.失败.error="));
+        I18n.message(
+            "userinfo.提取.jti.失败.error="));
   }
 
   /**

@@ -256,6 +256,7 @@ public class SecurityEventAggregator {
    *
    * <p>每 60 秒执行一次，清理超过滑动窗口的 IP 计数器，避免内存泄漏。
    * 清理操作本身无锁安全：ConcurrentHashMap 的 remove 和 entrySet 迭代本身就是线程安全的。
+   * <p><b>YDIZ-CONC-006 豁免说明</b>：节点本地计数：仅清理本节点 IP 计数器与封禁记录
    */
   @Scheduled(
       fixedRateString = "${ydsz.safe.auto-block.clean-interval:60000}",

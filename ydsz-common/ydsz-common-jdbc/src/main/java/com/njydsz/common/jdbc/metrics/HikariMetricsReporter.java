@@ -75,6 +75,7 @@ public class HikariMetricsReporter {
 
   /**
    * 每 60 秒执行一次指标采样（可通过 ydzs.jdbc.metrics.interval-seconds 配置周期）。
+   * <p><b>YDIZ-CONC-006 豁免说明</b>：节点本地指标采样：仅采集本节点 HikariCP 指标
    */
   @Scheduled(fixedDelayString = "${ydsz.jdbc.metrics.interval-seconds:60}000")
   public void reportMetrics() {

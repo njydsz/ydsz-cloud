@@ -237,6 +237,7 @@ public class NonceCache {
    *
    * <p>底层缓存的 TTL 多为懒清理（访问时触发），此定时任务主动触发清理，确保不占用内存。
    * 执行频率默认 60 秒，可通过 {@code ydsz.safe.nonce-clean-interval} 配置。
+   * <p><b>YDIZ-CONC-006 豁免说明</b>：节点本地缓存：仅触发本节点缓存的过期清理
    */
   @Scheduled(
       fixedRateString = "${ydsz.safe.nonce-clean-interval:60000}",

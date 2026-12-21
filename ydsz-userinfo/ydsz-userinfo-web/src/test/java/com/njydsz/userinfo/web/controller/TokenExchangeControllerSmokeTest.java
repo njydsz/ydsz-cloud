@@ -11,6 +11,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.njydsz.common.auth.token.TokenService;
 import com.njydsz.common.test.BaseControllerMockTest;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.userinfo.server.auth.CrossDomainTokenService;
 import com.njydsz.userinfo.server.auth.SessionManager;
 import com.njydsz.userinfo.server.config.CrossDomainSsoProperties;
@@ -51,7 +52,11 @@ class TokenExchangeControllerSmokeTest extends BaseControllerMockTest {
     ssoProperties = new CrossDomainSsoProperties();
     TokenExchangeController controller =
         new TokenExchangeController(
-            ssoProperties, crossDomainTokenService, tokenService, sessionManager);
+            ssoProperties,
+            crossDomainTokenService,
+            tokenService,
+            sessionManager,
+            new ControllerFallbackSupport());
     mockMvc = standaloneSetup(controller);
   }
 

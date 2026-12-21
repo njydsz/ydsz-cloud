@@ -848,6 +848,7 @@ public class NotifyConfiguration {
    * 定时消费重试队列。
    *
    * <p>调度周期由 {@code ydsz.notify.scheduler.retry-queue-fixed-delay-ms} 控制，默认 5000ms。
+   * <p><b>YDIZ-CONC-006 豁免说明</b>：节点本地队列：仅消费本节点内存重试队列
    */
   @Scheduled(fixedDelayString = "${ydsz.notify.scheduler.retry-queue-fixed-delay-ms:5000}")
   public void processRetryQueue() {
@@ -869,6 +870,7 @@ public class NotifyConfiguration {
    * 定时刷新聚合消息缓冲区。
    *
    * <p>调度周期由 {@code ydsz.notify.scheduler.aggregate-flush-fixed-delay-ms} 控制，默认 30000ms。
+   * <p><b>YDIZ-CONC-006 豁免说明</b>：节点本地缓冲区：仅刷新本节点聚合消息缓冲
    */
   @Scheduled(fixedDelayString = "${ydsz.notify.scheduler.aggregate-flush-fixed-delay-ms:30000}")
   public void flushAggregatedMessages() {

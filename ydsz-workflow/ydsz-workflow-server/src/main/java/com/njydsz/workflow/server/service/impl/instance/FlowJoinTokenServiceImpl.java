@@ -140,8 +140,8 @@ public class FlowJoinTokenServiceImpl implements FlowJoinTokenService {
           joinNodeCode);
       return arriveTokenInRedis(instanceId, joinNodeCode, false);
     }
-    // DB 判断聚合是否完成
-    boolean complete = joinTokenRepository.isComplete(instanceId, joinNodeCode);
+    // DB 判断聚合是否完成（含 Redis 兜底，见 isCompleteWithFallback）
+    boolean complete = isCompleteWithFallback(instanceId, joinNodeCode);
     // 异步更新 Redis 缓存（不影响主流程）
     syncRedisArrive(instanceId, joinNodeCode);
     log.debug(
@@ -174,8 +174,8 @@ public class FlowJoinTokenServiceImpl implements FlowJoinTokenService {
           joinNodeCode);
       return arriveTokenInRedis(instanceId, joinNodeCode, true);
     }
-    // DB 判断聚合是否完成
-    boolean complete = joinTokenRepository.isComplete(instanceId, joinNodeCode);
+    // DB 判断聚合是否完成（含 Redis 兜底，见 isCompleteWithFallback）
+    boolean complete = isCompleteWithFallback(instanceId, joinNodeCode);
     // 异步更新 Redis 缓存
     syncRedisArrive(instanceId, joinNodeCode);
     if (complete) {
@@ -202,8 +202,8 @@ public class FlowJoinTokenServiceImpl implements FlowJoinTokenService {
     if (!isValidParam(instanceId, joinNodeCode)) {
       return false;
     }
-    // 优先查 DB（DB 为主存储）
-    return joinTokenRepository.isComplete(instanceId, joinNodeCode);
+    // 优先查 DB（DB 为主存储），并带 Redis 兜底
+    return isCompleteWithFallback(instanceId, joinNodeCode);
   }
 
   /**
@@ -218,7 +218,7 @@ public class FlowJoinTokenServiceImpl implements FlowJoinTokenService {
     if (!isValidParam(instanceId, joinNodeCode)) {
       return false;
     }
-    return joinTokenRepository.isComplete(instanceId, joinNodeCode);
+    return isCompleteWithFallback(instanceId, joinNodeCode);
   }
 
   /**

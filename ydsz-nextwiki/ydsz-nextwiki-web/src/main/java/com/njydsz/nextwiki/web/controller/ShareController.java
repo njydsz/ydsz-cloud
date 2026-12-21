@@ -8,8 +8,11 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -27,6 +30,7 @@ import com.njydsz.common.auth.annotation.AuthApiPermission;
 import com.njydsz.common.auth.constant.AuthHeaderConstants;
 import com.njydsz.common.auth.constant.PermissionCodes;
 import com.njydsz.common.base.api.ApiVersion;
+import com.njydsz.common.core.constant.PageConstants;
 import com.njydsz.common.core.response.YdszResponse;
 import com.njydsz.common.safe.idempotent.annotation.Idempotent;
 import com.njydsz.common.safe.ratelimit.annotation.RateLimit;
@@ -69,6 +73,7 @@ import com.njydsz.nextwiki.server.service.ShareApplicationService;
 @Slf4j
 @RestController
 @RequestMapping("/nextwiki/shares")
+@Validated
 @RequiredArgsConstructor
 @Tag(name = "文件分享", description = "创建分享链接、验证访问、撤销分享、访问日志、定向分享")
 public class ShareController {
@@ -230,7 +235,7 @@ public class ShareController {
    * 查询分享链接的访问日志。
    *
    * @param shareId 分享链接 ID
-   * @param limit 返回条数限制（默认 50）
+   * @param limit 返回条数限制（默认 50，上限 {@link PageConstants#MAX_PAGE_SIZE}）
    * @param userId 当前用户 ID
    * @return 访问日志列表
    */
@@ -244,7 +249,7 @@ public class ShareController {
   @AuthApiPermission(apiCodes = PermissionCodes.NEXTWIKI_SHARE_LOG_VIEW)
   public YdszResponse<List<ShareAccessLogVO>> getAccessLogs(
       @PathVariable String shareId,
-      @RequestParam(defaultValue = "50") int limit,
+      @RequestParam(defaultValue = "50") @Min(1) @Max(PageConstants.MAX_PAGE_SIZE) int limit,
       @RequestHeader(AuthHeaderConstants.X_USER_ID) String userId) {
     return YdszResponse.success(shareApplicationService.getAccessLogs(shareId, limit));
   }

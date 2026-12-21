@@ -1,8 +1,14 @@
 package com.njydsz.workflow.web.controller;
 
+import java.lang.reflect.Method;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Collectors;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Validator;
+import org.aopalliance.intercept.MethodInterceptor;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -18,17 +24,25 @@ import org.springframework.aop.support.StaticMethodMatcherPointcut;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.support.StaticMessageSource;
 import org.springframework.core.MethodParameter;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.mock.env.MockEnvironment;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import org.springframework.validation.beanvalidation.MethodValidationAdapter;
+import org.springframework.validation.method.MethodValidationException;
 import org.springframework.validation.method.MethodValidationResult;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.njydsz.common.auth.context.AuthContextUtils;
 import com.njydsz.common.auth.model.LoginUser;
 import com.njydsz.common.core.context.RequestContext;
 import com.njydsz.common.core.response.PageResponse;
+import com.njydsz.common.core.response.YdszResponse;
+import com.njydsz.common.exception.code.CoreExceptionCode;
 import com.njydsz.common.exception.handler.MvcExceptionHandler;
 import com.njydsz.common.exception.handler.ValidationExceptionHandler;
 import com.njydsz.common.locales.util.MessageSourceHolder;
@@ -112,7 +126,7 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
     mockMvc = MockMvcBuilders.standaloneSetup(controller).setValidator(validator).build();
     adviceMockMvc = standaloneSetupWithAdvice(
         new MvcExceptionHandler(
-            new org.springframework.mock.env.MockEnvironment(),
+            new MockEnvironment(),
             messageSource(),
             absentProvider(),
             absentProvider(),
@@ -139,7 +153,7 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
   private static StaticMessageSource messageSource() {
     StaticMessageSource source = new StaticMessageSource();
     source.setUseCodeAsDefaultMessage(true);
-    source.addMessage("error.common.msg_1923bd82", java.util.Locale.CHINA, "未登录");
+    source.addMessage("error.common.msg_1923bd82", Locale.CHINA, "未登录");
     return source;
   }
 
@@ -172,23 +186,23 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
    * {@code HandlerMethodValidator} / {@code ExceptionHandlerExceptionResolver} 处理；
    * standalone 测试手工套代理后需要同样把该异常映射为 400 + {@code A01053}。
    */
-  @org.springframework.web.bind.annotation.RestControllerAdvice
+  @RestControllerAdvice
   private static class MethodValidationAdvice {
 
-    @org.springframework.web.bind.annotation.ExceptionHandler(
-        org.springframework.validation.method.MethodValidationException.class)
-    @org.springframework.web.bind.annotation.ResponseStatus(
-        org.springframework.http.HttpStatus.BAD_REQUEST)
-    public com.njydsz.common.core.response.YdszResponse<?> handleMethodValidation(
-        org.springframework.validation.method.MethodValidationException e,
-        jakarta.servlet.http.HttpServletRequest request) {
+    @ExceptionHandler(
+        MethodValidationException.class)
+    @ResponseStatus(
+        HttpStatus.BAD_REQUEST)
+    public YdszResponse<?> handleMethodValidation(
+        MethodValidationException e,
+        HttpServletRequest request) {
       String message =
           e.getAllErrors().stream()
               .map(resolvable -> resolvable.getDefaultMessage())
-              .collect(java.util.stream.Collectors.joining(", "));
+              .collect(Collectors.joining(", "));
       // 与 ValidationExceptionHandler 保持一致：400 + A01053（非法参数）+ 原始校验消息
-      return com.njydsz.common.core.response.YdszResponse.error(
-          com.njydsz.common.exception.code.CoreExceptionCode.ILLEGAL_ARGUMENT.getCode(), message);
+      return YdszResponse.error(
+          CoreExceptionCode.ILLEGAL_ARGUMENT.getCode(), message);
     }
   }
 
@@ -1081,16 +1095,16 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
       // 把 ConstraintViolationException 经 ValidationExceptionHandler 映射为 400 + A01053，
       // 从而对真实契约（方法级校验确实生效）做断言。
       MethodValidationAdapter adapter =
-          new MethodValidationAdapter((jakarta.validation.Validator) validator);
+          new MethodValidationAdapter((Validator) validator);
       Advisor validationAdvisor =
           new DefaultPointcutAdvisor(
               new StaticMethodMatcherPointcut() {
                 @Override
-                public boolean matches(java.lang.reflect.Method method, Class<?> targetClass) {
+                public boolean matches(Method method, Class<?> targetClass) {
                   return true;
                 }
               },
-              (org.aopalliance.intercept.MethodInterceptor) invocation -> {
+              (MethodInterceptor) invocation -> {
                 MethodParameter[] parameters = new MethodParameter[invocation.getArguments().length];
                 for (int i = 0; i < parameters.length; i++) {
                   parameters[i] = new MethodParameter(invocation.getMethod(), i);
@@ -1103,7 +1117,7 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
                         invocation.getArguments(),
                         adapter.determineValidationGroups(invocation.getThis(), invocation.getMethod()));
                 if (result.hasErrors()) {
-                  throw new org.springframework.validation.method.MethodValidationException(result);
+                  throw new MethodValidationException(result);
                 }
                 return invocation.proceed();
               });
@@ -1114,7 +1128,7 @@ class FlowTaskControllerSmokeTest extends BaseControllerMockTest {
           .setValidator(validator)
           .setControllerAdvice(
               new ValidationExceptionHandler(
-                  new org.springframework.mock.env.MockEnvironment(),
+                  new MockEnvironment(),
                   messageSource(),
                   absentProvider(),
                   absentProvider()),

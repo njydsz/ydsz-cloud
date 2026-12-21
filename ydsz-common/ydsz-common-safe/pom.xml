@@ -125,6 +125,13 @@
             <artifactId>mybatis</artifactId>
             <optional>true</optional>
         </dependency>
+        <!-- Feign Core：仅编译期需要 feign.RequestInterceptor 类型（内部调用标记头注入）。
+             optional=true 不向下游传递；未引入 Feign 的模块由 @ConditionalOnClass 跳过 InternalCallFeignAutoConfiguration。 -->
+        <dependency>
+            <groupId>io.github.openfeign</groupId>
+            <artifactId>feign-core</artifactId>
+            <optional>true</optional>
+        </dependency>
         <!-- Resilience4j 核心熔断能力（替代自研引擎 2026-09-01） -->
         <dependency>
             <groupId>io.github.resilience4j</groupId>

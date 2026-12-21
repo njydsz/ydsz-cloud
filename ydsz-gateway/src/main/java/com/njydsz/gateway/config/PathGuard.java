@@ -43,6 +43,7 @@ public final class PathGuard {
           GatewayConstants.HEADER_INTERNAL_SIG,
           GatewayConstants.HEADER_TENANT_ID,
           GatewayConstants.HEADER_X_DEVICE_TYPE,
+          GatewayConstants.HEADER_INTERNAL_CALL,
           HeaderConstants.X_FORWARDED_FOR,
           "X-Real-IP");
 

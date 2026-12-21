@@ -1,6 +1,7 @@
 package com.njydsz.message.web.controller.core;
 
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -12,6 +13,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.MediaType;
+import org.springframework.mock.env.MockEnvironment;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -88,7 +90,7 @@ class NotificationControllerSmokeTest extends BaseControllerMockTest {
         MockMvcBuilders.standaloneSetup(controller)
             .setControllerAdvice(
                 new MvcExceptionHandler(
-                    new org.springframework.mock.env.MockEnvironment(),
+                    new MockEnvironment(),
                     null,
                     absentProvider(),
                     absentProvider(),
@@ -553,7 +555,7 @@ class NotificationControllerSmokeTest extends BaseControllerMockTest {
             .andExpect(jsonPath("$.data.status").value("SUCCESS"))
             .andExpect(jsonPath("$.data.traceId").value("trace-broadcast-001"));
 
-        verify(realtimePushService).broadcast(eq("ALERT"), eq(java.util.Map.of("msg", "hello")));
+        verify(realtimePushService).broadcast(eq("ALERT"), eq(Map.of("msg", "hello")));
       } finally {
         WebSocketTraceContext.clearTraceId();
       }
@@ -596,7 +598,7 @@ class NotificationControllerSmokeTest extends BaseControllerMockTest {
             .andExpect(jsonPath("$.data.traceId").value("trace-realtime-001"));
 
         verify(realtimePushService)
-            .pushToUser(eq("user-001"), eq("TODO_COUNT"), eq(java.util.Map.of("count", 3)));
+            .pushToUser(eq("user-001"), eq("TODO_COUNT"), eq(Map.of("count", 3)));
       } finally {
         WebSocketTraceContext.clearTraceId();
       }

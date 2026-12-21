@@ -106,7 +106,8 @@ public class AuthEventSseController {
               "timestamp", LocalDateTime.now().toString()));
           return Boolean.TRUE;
         },
-        I18n.message("userinfo.SSE.连接确认发送失败.userId=", new Object[]{userId}));
+        I18n.message(
+            "userinfo.SSE.连接确认发送失败.userId=", new Object[]{userId}));
     if (!Boolean.TRUE.equals(sent)) {
       emitterRegistry.remove(userId, emitter);
       return emitter;
@@ -115,15 +116,18 @@ public class AuthEventSseController {
     // 连接完成/超时/错误时清理
     emitter.onCompletion(() -> {
       emitterRegistry.remove(userId, emitter);
-      log.debug(I18n.message("userinfo.SSE.连接正常关闭.userId=", new Object[]{userId}));
+      log.debug(I18n.message(
+          "userinfo.SSE.连接正常关闭.userId=", new Object[]{userId}));
     });
     emitter.onTimeout(() -> {
       emitterRegistry.remove(userId, emitter);
-      log.debug(I18n.message("userinfo.SSE.连接超时关闭.userId=", new Object[]{userId}));
+      log.debug(I18n.message(
+          "userinfo.SSE.连接超时关闭.userId=", new Object[]{userId}));
     });
     emitter.onError(ex -> {
       emitterRegistry.remove(userId, emitter);
-      log.debug(I18n.message("userinfo.SSE.连接异常关闭.userId=.error=", new Object[]{userId, ex.getMessage()}));
+      log.debug(I18n.message(
+          "userinfo.SSE.连接异常关闭.userId=.error=", new Object[]{userId, ex.getMessage()}));
     });
 
     log.info("SSE 连接建立: userId={}, 当前连接数={}", userId,

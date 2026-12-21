@@ -77,6 +77,7 @@ public class DagWorkflowController {
    * @return 统一响应结果，data 为保存后的工作流 ID（雪花算法字符串）
    */
   @PostMapping("/save")
+  @Operation(summary = "保存 DAG 工作流", description = "新建或更新 DAG 工作流定义，返回工作流编码")
   @AuthApiPermission(apiCodes = "agt:dag-workflow:add")
   public YdszResponse<String> save(@Valid @RequestBody DagWorkflowDTO dto) {
     String id = dagWorkflowService.save(dto);
@@ -93,6 +94,7 @@ public class DagWorkflowController {
    * @return 统一响应结果，data 为 {@link DagWorkflow}（含 id / workflowCode / workflowName / dsl / category 等字段）；不存在时返回 null
    */
   @GetMapping("/{code}")
+  @Operation(summary = "按编码查询 DAG 工作流", description = "根据工作流编码返回 DAG 定义详情")
   public YdszResponse<DagWorkflowVO> getByCode(@PathVariable String code) {
     return YdszResponse.success(dagWorkflowService.getByCode(code));
   }
@@ -107,6 +109,7 @@ public class DagWorkflowController {
    * @return 统一响应结果，data 为 {@link DagWorkflow} 列表；无匹配记录时返回空列表（非 null）
    */
   @GetMapping("/list")
+  @Operation(summary = "查询 DAG 工作流列表", description = "按分类筛选返回 DAG 工作流列表")
   public YdszResponse<List<DagWorkflowVO>> list(@RequestParam(required = false) String category) {
     return YdszResponse.success(dagWorkflowService.listByCategory(category));
   }
@@ -122,6 +125,7 @@ public class DagWorkflowController {
    * @return 统一响应结果，data 为 true 表示删除成功
    */
   @DeleteMapping("/{code}")
+  @Operation(summary = "删除 DAG 工作流", description = "根据工作流编码删除指定 DAG 定义")
   @AuthApiPermission(apiCodes = "agt:dag-workflow:delete")
   public YdszResponse<Boolean> delete(@PathVariable String code) {
     return YdszResponse.success(dagWorkflowService.deleteByCode(code));

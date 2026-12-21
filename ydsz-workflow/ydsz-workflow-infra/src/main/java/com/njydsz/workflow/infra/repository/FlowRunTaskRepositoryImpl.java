@@ -17,7 +17,6 @@ import com.njydsz.common.auth.util.SecurityUtils;
 import com.njydsz.workflow.domain.converter.WorkflowConverter;
 import com.njydsz.workflow.domain.dto.FlowRunTaskDTO;
 import com.njydsz.workflow.domain.entity.FlowRunTask;
-import com.njydsz.workflow.domain.query.FlowTaskQuery;
 import com.njydsz.workflow.domain.repository.FlowRunTaskRepository;
 import com.njydsz.workflow.domain.vo.FlowRunTaskVO;
 import com.njydsz.workflow.infra.mapper.FlowRunTaskMapper;
@@ -62,14 +61,6 @@ public class FlowRunTaskRepositoryImpl implements FlowRunTaskRepository {
 
   /** 流程定时器默认审批意见 */
   private static final String FLOW_TIMER_COMMENT = "FLOW_TIMER";
-
-  // ============================== 排序方向常量 ==============================
-
-  /** 排序方向：升序 */
-  private static final String ORDER_DIRECTION_ASC = "ASC";
-
-  /** 排序方向：降序 */
-  private static final String ORDER_DIRECTION_DESC = "DESC";
 
   private final FlowRunTaskMapper taskMapper;
 
@@ -222,40 +213,6 @@ public class FlowRunTaskRepositoryImpl implements FlowRunTaskRepository {
                 .eq(FlowRunTask::getIsDeleted, 0)
                 .orderByDesc(FlowRunTask::getCreatedAt)
                 .last("LIMIT " + limit)));
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public List<FlowRunTaskVO> findByCondition(FlowTaskQuery query) {
-    LambdaQueryWrapper<FlowRunTask> wrapper = new LambdaQueryWrapper<FlowRunTask>()
-        .eq(query.getFlowCode() != null, FlowRunTask::getFlowCode, query.getFlowCode())
-        .eq(query.getInstanceId() != null, FlowRunTask::getInstanceId, query.getInstanceId())
-        .eq(query.getNodeCode() != null, FlowRunTask::getNodeCode, query.getNodeCode())
-        .eq(query.getAssigneeId() != null, FlowRunTask::getAssigneeId, query.getAssigneeId())
-        .eq(query.getTaskStatus() != null, FlowRunTask::getTaskStatus, query.getTaskStatus())
-        .eq(query.getBusinessType() != null, FlowRunTask::getBusinessType, query.getBusinessType())
-        .eq(query.getBusinessId() != null, FlowRunTask::getBusinessId, query.getBusinessId())
-        .eq(query.getPriority() != null, FlowRunTask::getPriority, query.getPriority())
-        .ge(query.getCreatedAtFrom() != null, FlowRunTask::getCreatedAt, query.getCreatedAtFrom())
-        .le(query.getCreatedAtTo() != null, FlowRunTask::getCreatedAt, query.getCreatedAtTo())
-        .ge(query.getDueAtFrom() != null, FlowRunTask::getDueAt, query.getDueAtFrom())
-        .le(query.getDueAtTo() != null, FlowRunTask::getDueAt, query.getDueAtTo())
-        .eq(FlowRunTask::getIsDeleted, 0);
-
-    // 排序处理
-    if (ORDER_DIRECTION_ASC.equalsIgnoreCase(query.getOrderDirection())) {
-      wrapper.orderByAsc(
-          query.getOrderBy() != null ? FlowRunTask::getCreatedAt : FlowRunTask::getCreatedAt);
-    } else {
-      wrapper.orderByDesc(FlowRunTask::getCreatedAt);
-    }
-
-    // 分页
-    if (query.getLimit() > 0) {
-      wrapper.last("LIMIT " + query.getLimit() + " OFFSET " + query.getOffset());
-    }
-
-    return converter.flowRunTaskListToVO(taskMapper.selectList(wrapper));
   }
 
   /** {@inheritDoc} */

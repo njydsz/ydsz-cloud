@@ -1,0 +1,3 @@
+{
+  "_comment": "OpenAPI 缺口基线：键=Controller 相对路径，值=缺失 @Operation 数。只允许下降。"
+}

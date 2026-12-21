@@ -11,14 +11,19 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.MediaType;
+import org.springframework.mock.env.MockEnvironment;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.njydsz.common.exception.custom.BusinessException;
 import com.njydsz.common.exception.handler.MvcExceptionHandler;
 import com.njydsz.common.json.spring.JsonHttpMessageConverter;
 import com.njydsz.common.test.BaseControllerMockTest;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.userinfo.domain.enums.UserInfoExceptionCode;
 import com.njydsz.userinfo.domain.vo.SamlIdpConfigVO;
 import com.njydsz.userinfo.server.auth.SamlService;
@@ -49,6 +54,8 @@ class SamlControllerTest extends BaseControllerMockTest {
   @Mock private SamlService samlService;
   @Mock private SamlIdpConfigService samlIdpConfigService;
 
+  @Spy private final ControllerFallbackSupport fallbackSupport = new ControllerFallbackSupport();
+
   @InjectMocks private SamlController controller;
 
   private MockMvc mockMvc;
@@ -62,7 +69,7 @@ class SamlControllerTest extends BaseControllerMockTest {
         MockMvcBuilders.standaloneSetup(controller)
             .setControllerAdvice(
                 new MvcExceptionHandler(
-                    new org.springframework.mock.env.MockEnvironment(),
+                    new MockEnvironment(),
                     null,
                     absentProvider(),
                     absentProvider(),
@@ -87,8 +94,8 @@ class SamlControllerTest extends BaseControllerMockTest {
     return URLEncoder.encode(value, StandardCharsets.UTF_8);
   }
 
-  private static <T> org.springframework.beans.factory.ObjectProvider<T> absentProvider() {
-    return new org.springframework.beans.factory.ObjectProvider<>() {
+  private static <T> ObjectProvider<T> absentProvider() {
+    return new ObjectProvider<>() {
       @Override
       public T getIfAvailable() {
         return null;
@@ -128,8 +135,7 @@ class SamlControllerTest extends BaseControllerMockTest {
 
       mockMvc.perform(get(BASE + "/sso"))
           .andExpect(status().is3xxRedirection())
-          .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
-              .redirectedUrl("https://idp.example.com/sso?SAMLRequest=abc"));
+          .andExpect(MockMvcResultMatchers.redirectedUrl("https://idp.example.com/sso?SAMLRequest=abc"));
     }
 
     @Test
@@ -186,8 +192,7 @@ class SamlControllerTest extends BaseControllerMockTest {
       // entityId 是 URL，作为路径变量必须百分号编码，否则其中的斜杠会被当成路径分段导致 404
       mockMvc.perform(get(BASE + "/sso/{idpEntityId}", encode(entityId)))
           .andExpect(status().is3xxRedirection())
-          .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
-              .redirectedUrl("https://idp.example.com/sso?SAMLRequest=xyz"));
+          .andExpect(MockMvcResultMatchers.redirectedUrl("https://idp.example.com/sso?SAMLRequest=xyz"));
     }
 
     @Test

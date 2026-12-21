@@ -148,6 +148,7 @@ public class PartitionLeaderManager {
    * 定时续期所有持有的分区 Leader 租约，并尝试抢占未持有的分区。
    *
    * <p>默认每 10s 执行一次（与 Leader 续期间隔对齐）。
+   * <p><b>YDIZ-CONC-006 豁免说明</b>：分区租约自治：仅续期本节点已持有分区，抢占由分布式锁保护
    */
   @Scheduled(fixedDelayString = "${ydsz.cronjob.leader.renew-interval-seconds:10}s")
   public void renewAndAcquirePartitions() {

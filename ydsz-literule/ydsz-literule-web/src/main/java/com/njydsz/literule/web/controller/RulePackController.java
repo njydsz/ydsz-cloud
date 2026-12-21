@@ -114,6 +114,7 @@ public class RulePackController {
    * @return 规则集列表（按发布时间倒序）
    */
   @GetMapping("/packs")
+  @Operation(summary = "查询规则集列表", description = "分页/全量返回已发布的规则集（知识包）")
   public YdszResponse<List<RulePackVO>> listPacks() {
     return YdszResponse.success(
         rulePackProvider.listAll().stream().map(literuleWebConverter::entityToVO).toList());
@@ -128,6 +129,7 @@ public class RulePackController {
    * @return 匹配的规则集列表
    */
   @GetMapping("/packs/search")
+  @Operation(summary = "搜索规则集", description = "按关键字搜索规则集名称与描述")
   public YdszResponse<List<RulePackVO>> searchPacks(
       @RequestParam(value = "keyword", required = false) String keyword) {
     return YdszResponse.success(
@@ -143,6 +145,7 @@ public class RulePackController {
    * @return 最新版本规则集信息
    */
   @GetMapping("/packs/{packCode}/latest")
+  @Operation(summary = "查询规则集最新版本", description = "返回指定规则集的最新发布版本")
   public YdszResponse<RulePackVO> getLatestPack(@PathVariable String packCode) {
     return YdszResponse.success(
         literuleWebConverter.entityToVO(rulePackProvider.getLatest(packCode)));
@@ -155,6 +158,7 @@ public class RulePackController {
    * @return 版本列表（按版本号倒序）
    */
   @GetMapping("/packs/{packCode}/versions")
+  @Operation(summary = "查询规则集版本列表", description = "返回指定规则集的全部历史版本")
   public YdszResponse<List<RulePackVO>> listPackVersions(@PathVariable String packCode) {
     return YdszResponse.success(
         rulePackProvider.listVersions(packCode).stream()
@@ -170,6 +174,7 @@ public class RulePackController {
    * @return 指定版本的规则集信息
    */
   @GetMapping("/packs/{packCode}/versions/{version}")
+  @Operation(summary = "查询指定版本", description = "按版本号返回规则集的特定版本详情")
   public YdszResponse<RulePackVO> getPackVersion(
       @PathVariable String packCode, @PathVariable String version) {
     return YdszResponse.success(
@@ -194,6 +199,7 @@ public class RulePackController {
       content = "'rollbackPack'")
   @RateLimit(resource = "literule.rule_pack.rollbackPack", threshold = 50)
   @PostMapping("/packs/{packCode}/rollback")
+  @Operation(summary = "回滚规则集版本", description = "将已安装规则集回滚到指定历史版本")
   public YdszResponse<InstallResultVO> rollbackPack(
       @PathVariable String packCode,
       @RequestParam(value = "version") String version,
@@ -214,6 +220,7 @@ public class RulePackController {
    * @return 版本差异信息
    */
   @GetMapping("/packs/{packCode}/diff")
+  @Operation(summary = "规则集版本差异对比", description = "对比两个版本之间的规则内容差异")
   public YdszResponse<PackDiffVO> diffPack(
       @PathVariable String packCode,
       @RequestParam(value = "from") String fromVersion,
@@ -241,6 +248,7 @@ public class RulePackController {
       content = "'publishPack'")
   @RateLimit(resource = "literule.rule_pack.publishPack", threshold = 50)
   @PostMapping("/packs")
+  @Operation(summary = "发布规则集", description = "创建并发布新的规则集版本")
   public YdszResponse<RulePackVO> publishPack(
       @Valid @RequestBody RulePackVO pack,
       @RequestHeader(value = "X-Operator", defaultValue = "SYSTEM") String operator) {
@@ -266,6 +274,7 @@ public class RulePackController {
       content = "'installPack'")
   @RateLimit(resource = "literule.rule_pack.installPack", threshold = 50)
   @PostMapping("/packs/{packCode}/install")
+  @Operation(summary = "安装规则集", description = "从市场安装指定规则集到当前租户")
   public YdszResponse<InstallResultVO> installPack(
       @PathVariable String packCode,
       @RequestParam(value = "version", required = false) String version,
@@ -292,6 +301,7 @@ public class RulePackController {
       content = "'deletePack'")
   @RateLimit(resource = "literule.rule_pack.deletePack", threshold = 50)
   @DeleteMapping("/packs/{id}")
+  @Operation(summary = "删除规则集", description = "删除指定规则集（逻辑删除）")
   public YdszResponse<Void> deletePack(@PathVariable String id) {
     rulePackProvider.delete(id);
     return YdszResponse.success();
@@ -315,6 +325,7 @@ public class RulePackController {
       content = "'markOfficialPack'")
   @RateLimit(resource = "literule.rule_pack.markOfficialPack", threshold = 50)
   @PutMapping("/packs/{id}/official")
+  @Operation(summary = "标记官方规则集", description = "将规则集标记为官方推荐版本")
   public YdszResponse<Void> markOfficialPack(
       @PathVariable String id,
       @RequestParam(value = "official", defaultValue = "true") boolean official) {
@@ -340,6 +351,7 @@ public class RulePackController {
       content = "'ratePack'")
   @RateLimit(resource = "literule.rule_pack.ratePack", threshold = 50)
   @PutMapping("/packs/{id}/rate")
+  @Operation(summary = "规则集评分", description = "对规则集进行星级评分")
   public YdszResponse<Void> ratePack(
       @PathVariable String id, @RequestParam(value = "rating") double rating) {
     rulePackProvider.rate(id, rating);

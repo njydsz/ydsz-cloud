@@ -48,6 +48,7 @@ public class FileScheduler {
    * 定时清理过期的分片上传上下文（每小时执行一次）。
    *
    * <p>对于超时未完成的分片上传任务，其上下文数据会持续堆积在存储后端（如 Redis）， 定期清理可避免内存/存储资源的无意义占用。
+   * <p><b>YDIZ-CONC-006 豁免说明</b>：幂等清理：多节点重复删除同一批过期分片上下文，无副作用
    */
   @Scheduled(fixedRateString = "${ydsz.file.multipart-cleanup-interval-ms:3600000}")
   public void cleanExpiredMultipartContexts() {

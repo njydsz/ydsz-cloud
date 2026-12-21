@@ -41,6 +41,7 @@ public class DedupCleanupScheduler {
    * 定时清理过期去重 Key
    *
    * <p>每 10 分钟执行一次，清理内存中超时的去重记录
+   * <p><b>YDIZ-CONC-006 豁免说明</b>：节点本地缓存：仅清理本节点内存去重记录
    */
   @Scheduled(fixedDelay = 600_000, initialDelay = 600_000)
   public void cleanupExpiredKeys() {

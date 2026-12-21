@@ -314,6 +314,7 @@ public class RedissonLeaderElector implements LeaderElector {
    * 定时续期 Leader 租约（默认每 10s 续期一次，lease 30s）。
    *
    * <p>在 lease 到期前续期，避免误释放导致 Leader 切换。
+   * <p><b>YDIZ-CONC-006 豁免说明</b>：租约自治：仅续期本节点已持有的 Leader 锁
    */
   @Scheduled(fixedDelayString = "${ydsz.cronjob.leader.renew-interval-seconds:10}s")
   public void renewLeaseTask() {

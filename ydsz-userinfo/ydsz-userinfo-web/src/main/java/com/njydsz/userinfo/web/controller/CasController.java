@@ -332,7 +332,8 @@ public class CasController {
         },
         () -> ResponseEntity.status(HttpStatus.UNAUTHORIZED)
             .body(buildLoginPageHtml(service, "登录失败，请重试")),
-        I18n.message("userinfo.CAS.登录失败.username=.error=", new Object[]{username}));
+        I18n.message(
+            "userinfo.CAS.登录失败.username=.error=", new Object[]{username}));
   }
 
   /**

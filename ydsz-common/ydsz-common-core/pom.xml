@@ -92,6 +92,24 @@
             <scope>compile</scope>
             <optional>true</optional>
         </dependency>
+        <!-- spring-webmvc + servlet-api：仅本模块自测 BaseControllerMockTest 时需要 DispatcherServlet
+             （scope=test，不打包到主 jar；下游业务模块由 starter-web 提供） -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-webmvc</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- jackson-databind：standalone MockMvc 需要它把响应信封序列化为 JSON（scope=test） -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <scope>test</scope>
+        </dependency>
         <!-- mockito-core: 提供 @Mock / @InjectMocks（BaseControllerMockTest 继承链依赖，compile scope 打包） -->
         <dependency>
             <groupId>org.mockito</groupId>

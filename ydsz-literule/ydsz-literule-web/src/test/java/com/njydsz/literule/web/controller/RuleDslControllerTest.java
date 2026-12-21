@@ -5,12 +5,15 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.MediaType;
 import org.springframework.mock.env.MockEnvironment;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import com.njydsz.common.exception.handler.MvcExceptionHandler;
 import com.njydsz.common.test.BaseControllerMockTest;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.literule.domain.expression.ExpressionEngine;
 import com.njydsz.literule.domain.vo.RuleContextVO;
 import com.njydsz.literule.web.handler.LiteruleExceptionHandlerAccessor;
@@ -18,6 +21,8 @@ import com.njydsz.literule.web.handler.LiteruleExceptionHandlerAccessor;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -39,10 +44,28 @@ class RuleDslControllerTest extends BaseControllerMockTest {
   @BeforeEach
   void setUp() {
     evaluator = mock(ExpressionEngine.class);
-    RuleDslController controller = new RuleDslController(evaluator);
+    RuleDslController controller =
+        new RuleDslController(evaluator, new ControllerFallbackSupport());
     mockMvc = MockMvcBuilders.standaloneSetup(controller)
-        .setControllerAdvice(LiteruleExceptionHandlerAccessor.create(new MockEnvironment()))
+        .setControllerAdvice(
+            LiteruleExceptionHandlerAccessor.create(new MockEnvironment()),
+            new MvcExceptionHandler(
+                new MockEnvironment(), null, absentProvider(), absentProvider(), absentProvider()))
         .build();
+  }
+
+  private static <T> ObjectProvider<T> absentProvider() {
+    return new ObjectProvider<>() {
+      @Override
+      public T getIfAvailable() {
+        return null;
+      }
+
+      @Override
+      public T getIfUnique() {
+        return null;
+      }
+    };
   }
 
   @Nested
@@ -101,14 +124,16 @@ class RuleDslControllerTest extends BaseControllerMockTest {
     }
 
     @Test
-    @DisplayName("returns DSL_PARSE_ERROR for malformed YAML")
+    @DisplayName("degrades malformed YAML to a successful validation envelope")
     void should_report_malformed_yaml() throws Exception {
       mockMvc.perform(post("/literule/dsl/validate")
               .contentType(CONTENT_TYPE)
               .content("{\"content\":\"rules: [unterminated\",\"format\":\"yaml\"}"))
           .andExpect(status().isOk())
-          .andExpect(jsonPath("$.code").value("B93302"))
-          .andExpect(jsonPath("$.data").doesNotExist());
+          .andExpect(jsonPath("$.code").value(SUCCESS_CODE))
+          .andExpect(jsonPath("$.data.valid").value(false))
+          .andExpect(jsonPath("$.data.ruleCount").value(0))
+          .andExpect(jsonPath("$.data.errors.length()").value(1));
     }
   }
 
@@ -163,7 +188,7 @@ class RuleDslControllerTest extends BaseControllerMockTest {
       mockMvc.perform(post("/literule/dsl/parse")
               .contentType(CONTENT_TYPE)
               .content("{\"content\":\"rules: [unterminated\",\"format\":\"yaml\"}"))
-          .andExpect(status().isOk())
+          .andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.code").value("B93302"))
           .andExpect(jsonPath("$.data").doesNotExist());
     }
@@ -176,9 +201,7 @@ class RuleDslControllerTest extends BaseControllerMockTest {
     @Test
     @DisplayName("binds facts, evaluates the parsed rule, and maps triggered/severity fields")
     void should_preview_rule_result() throws Exception {
-      org.mockito.Mockito.lenient()
-          .when(evaluator.evalBoolean(eq("amount > 100"), any()))
-          .thenReturn(true);
+      lenient().when(evaluator.evalBoolean(eq("amount > 100"), any())).thenReturn(true);
 
       mockMvc.perform(post("/literule/dsl/preview")
               .contentType(CONTENT_TYPE)
@@ -202,8 +225,9 @@ class RuleDslControllerTest extends BaseControllerMockTest {
     @Test
     @DisplayName("keeps a failed rule isolated as an untriggered result")
     void should_handle_rule_evaluation_failure() throws Exception {
-      org.mockito.Mockito.doThrow(new IllegalStateException("invalid fact"))
-          .when(evaluator).evalBoolean(any(), any());
+      doThrow(new IllegalStateException("invalid fact"))
+          .when(evaluator)
+          .evalBoolean(any(), any());
 
       mockMvc.perform(post("/literule/dsl/preview")
               .contentType(CONTENT_TYPE)
@@ -235,7 +259,7 @@ class RuleDslControllerTest extends BaseControllerMockTest {
       mockMvc.perform(post("/literule/dsl/preview")
               .contentType(CONTENT_TYPE)
               .content("{\"content\":\"rules: [unterminated\",\"facts\":{}}"))
-          .andExpect(status().isOk())
+          .andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.code").value("B93302"))
           .andExpect(jsonPath("$.data").doesNotExist());
 

@@ -3,6 +3,7 @@ package com.njydsz.workflow.web.controller;
 import java.util.List;
 import java.util.Map;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -10,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
@@ -29,6 +31,7 @@ import com.njydsz.workflow.web.controller.FlowEfficiencyController;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -72,7 +75,7 @@ class FlowEfficiencyControllerTest extends BaseControllerMockTest {
     TenantContextHolder.set(TenantContext.builder("tenant-eff").build());
   }
 
-  @org.junit.jupiter.api.AfterEach
+  @AfterEach
   void tearDown() {
     RequestContext.clear();
     TenantContextHolder.clear();
@@ -236,7 +239,7 @@ class FlowEfficiencyControllerTest extends BaseControllerMockTest {
       mockMvc.perform(get("/workflow/engine/efficiency/approverRanking").param("limit", "abc"))
           .andExpect(status().isBadRequest());
 
-      org.mockito.Mockito.verifyNoInteractions(efficiencyService);
+      Mockito.verifyNoInteractions(efficiencyService);
     }
   }
 
@@ -298,7 +301,7 @@ class FlowEfficiencyControllerTest extends BaseControllerMockTest {
 
       ArgumentCaptor<String> tenantCaptor = ArgumentCaptor.forClass(String.class);
       verify(efficiencyService).healthScore(tenantCaptor.capture(),
-          org.mockito.ArgumentMatchers.isNull(), org.mockito.ArgumentMatchers.isNull());
+          isNull(), isNull());
       assertThat(tenantCaptor.getValue()).isEqualTo("tenant-eff");
     }
   }

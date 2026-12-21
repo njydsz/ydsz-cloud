@@ -142,6 +142,7 @@ public class DataCleanupServiceImpl implements DataCleanupService {
    * 定时执行全量 TTL 清理（每天由 Leader 节点执行）。
    *
    * <p>cron 可通过 {@code ydsz.cronjob.archival.cron} 配置覆盖。
+   * <p><b>YDIZ-CONC-006 豁免说明</b>：由 Leader 选举保证单点：方法体内 isLeader 守卫，非 Leader 直接返回
    */
   @Scheduled(cron = "${ydsz.cronjob.archival.cron:0 0 4 * * ?}")
   public void scheduledCleanup() {

@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
@@ -22,6 +23,7 @@ import com.njydsz.common.auth.model.LoginUser;
 import com.njydsz.common.core.context.RequestContext;
 import com.njydsz.common.core.response.PageResponse;
 import com.njydsz.common.test.BaseControllerMockTest;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.workflow.domain.dto.FlowDeployProcessDTO;
 import com.njydsz.workflow.domain.vo.FlowDefinitionDetailVO;
 import com.njydsz.workflow.domain.vo.FlowDefinitionVO;
@@ -86,6 +88,9 @@ class FlowDefinitionControllerSmokeTest extends BaseControllerMockTest {
 
   @Mock
   private FlowTaskService taskService;
+
+  @Spy
+  private final ControllerFallbackSupport fallbackSupport = new ControllerFallbackSupport();
 
   @InjectMocks
   private FlowDefinitionController controller;
@@ -167,8 +172,7 @@ class FlowDefinitionControllerSmokeTest extends BaseControllerMockTest {
     void should_reject_empty_zip() throws Exception {
       MockMultipartFile emptyFile = new MockMultipartFile("file", "empty.zip", "application/zip", new byte[0]);
 
-      mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-              .multipart("/workflow/engine/definition/batchDeployZip")
+      mockMvc.perform(multipart("/workflow/engine/definition/batchDeployZip")
               .file(emptyFile))
           .andExpect(status().isOk())
           .andExpect(jsonPath("$.code").value("A10002"));

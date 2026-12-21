@@ -7,6 +7,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -85,7 +87,7 @@ public class SecurityAlertController {
    * 获取待处理的告警列表。
    *
    * @param riskLevel 风险等级过滤（可为空）
-   * @param limit 数量限制（默认 50）
+   * @param limit 数量限制（默认 50，上限 {@link #MAX_PAGE_SIZE}）
    * @return 待处理告警列表
    */
   @GetMapping("/pending")
@@ -98,13 +100,14 @@ public class SecurityAlertController {
       @ApiResponse(responseCode = "500", description = "服务端内部错误")})
   public YdszResponse<List<SecurityAlert>> getPendingAlerts(
       @RequestParam(required = false) String riskLevel,
-      @RequestParam(defaultValue = "50") int limit) {
+      @RequestParam(defaultValue = "50") @Min(1) @Max(MAX_PAGE_SIZE) int limit) {
     SecurityAlert.RiskLevel riskLevelEnum = null;
     if (riskLevel != null && !riskLevel.isBlank()) {
       // 忽略无效的风险等级值
       riskLevelEnum = fallbackSupport.orNull(
           () -> SecurityAlert.RiskLevel.valueOf(riskLevel.toUpperCase()),
-          I18n.message("userinfo.SecurityAlert.忽略无效的风险等级值.riskLevel=", new Object[]{riskLevel}));
+          I18n.message(
+              "userinfo.SecurityAlert.忽略无效的风险等级值.riskLevel=", new Object[]{riskLevel}));
     }
     return YdszResponse.success(alertService.findPendingAlerts(riskLevelEnum, limit));
   }

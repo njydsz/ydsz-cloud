@@ -465,6 +465,7 @@ public class CronjobMetrics extends SentryMetricsAdapter {
    *
    * <p>采集 CPU 使用率、堆内存使用率、线程池活跃度，计算综合负载评分。
    * 仅采集与上报，不做调度控制决策。
+   * <p><b>YDIZ-CONC-006 豁免说明</b>：节点本地指标：仅采集本节点 CPU / 内存 / 线程池负载
    */
   @Scheduled(fixedDelayString = "#{${ydsz.cronjob.adaptive-batch.eval-interval-seconds:10} * 1000}")
   public void collectSystemLoadMetrics() {

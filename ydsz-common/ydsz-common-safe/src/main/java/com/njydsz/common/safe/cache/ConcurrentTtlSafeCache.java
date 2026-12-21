@@ -134,6 +134,7 @@ public class ConcurrentTtlSafeCache<K, V> implements SafeCache<K, V> {
    * 定时清理过期条目（由宿主应用 @EnableScheduling 驱动）
    *
    * <p>默认 60 秒间隔，可通过 ydsz.safe.clean-interval 配置
+   * <p><b>YDIZ-CONC-006 豁免说明</b>：节点本地缓存：仅清理本节点过期条目
    */
   @Scheduled(
       fixedRateString = "${ydsz.safe.clean-interval:60000}",

@@ -36,6 +36,7 @@ public class SearchDictionaryManager {
    * 定时检测词典文件 {@code lastModified} 并在变更时触发重加载。
    *
    * <p>第一次调用在容器启动后 {@code reloadIntervalSeconds} 秒执行，之后按固定间隔重复。 若本次未检测到变更则静默返回，不打日志。
+   * <p><b>YDIZ-CONC-006 豁免说明</b>：幂等重载：各节点独立重载本地词典，重复执行无副作用
    */
   @Scheduled(
       fixedDelayString = "${ydsz.search.dictionary-hot-reload.reload-interval-seconds:60}000",

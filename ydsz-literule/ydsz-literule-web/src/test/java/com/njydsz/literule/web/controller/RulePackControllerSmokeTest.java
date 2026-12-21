@@ -12,7 +12,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.njydsz.common.test.BaseControllerMockTest;
-import com.njydsz.literule.domain.vo.RulePackVO;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 import com.njydsz.literule.server.benchmark.RuleStressTestService;
 import com.njydsz.literule.server.converter.LiteruleWebConverter;
 import com.njydsz.literule.server.spi.RulePackProvider;
@@ -51,7 +51,9 @@ class RulePackControllerSmokeTest extends BaseControllerMockTest {
     // 构造器两个入参均为 ObjectProvider（泛型擦除后同类型），@InjectMocks 无法区分 → 手工构造
     ObjectProvider<RulePackProvider> rulePackProviderProvider = mock(ObjectProvider.class);
     when(rulePackProviderProvider.getIfAvailable()).thenReturn(rulePackProvider);
-    controller = new RulePackController(rulePackProviderProvider, ruleStressTestServiceProvider);
+    controller =
+        new RulePackController(
+            rulePackProviderProvider, ruleStressTestServiceProvider, new ControllerFallbackSupport());
     // @Resource 字段不参与构造器注入，需显式装配
     ReflectionTestUtils.setField(controller, "literuleWebConverter", literuleWebConverter);
     mockMvc = standaloneSetup(controller);

@@ -14,6 +14,7 @@ import com.njydsz.agent.domain.gateway.DagCheckpointStore;
 import com.njydsz.agent.server.agent.DagDslParser;
 import com.njydsz.agent.server.agent.DagOrchestrationExecutor;
 import com.njydsz.common.test.BaseControllerMockTest;
+import com.njydsz.common.web.support.ControllerFallbackSupport;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -46,7 +47,8 @@ class DagControllerSmokeTest extends BaseControllerMockTest {
     ObjectProvider<DagCheckpointStore> checkpointStoreProvider = mock(ObjectProvider.class);
     when(checkpointStoreProvider.getIfAvailable()).thenReturn(null);
 
-    DagController dagController = new DagController(dslParser, dagExecutor, checkpointStoreProvider);
+    DagController dagController =
+        new DagController(dslParser, dagExecutor, checkpointStoreProvider, new ControllerFallbackSupport());
     mockMvc = standaloneSetup(dagController);
   }
 

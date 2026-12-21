@@ -2,6 +2,8 @@ package com.njydsz.common.safe.internal;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+import com.njydsz.common.core.constant.HeaderConstants;
+
 /**
  * 内部接口调用校验配置（公共版，P0-2 下沉）。
  *
@@ -25,8 +27,8 @@ public class InternalCallProperties {
   /** 是否启用内部调用校验（默认关闭，兼容存量 Feign 客户端） */
   private boolean isEnabled = false;
 
-  /** 内部调用标记请求头名称 */
-  private String headerName = "X-Internal-Call";
+  /** 内部调用标记请求头名称（统一使用 {@link HeaderConstants#X_INTERNAL_CALL}） */
+  private String headerName = HeaderConstants.X_INTERNAL_CALL;
 
   /** 内部调用标记请求头期望值 */
   private String headerValue = "true";
